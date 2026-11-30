@@ -1,0 +1,168 @@
+name: Build PowerSlideSuper v1.0.0
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-powerslidesuper.yml'
+      - 'powerslidesuper/**'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: powerslidepro-powerslidesuper-v100
+  cancel-in-progress: false
+
+jobs:
+  stage:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          sparse-checkout: powerslidesuper
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: wasm32-unknown-unknown
+      - uses: taiki-e/install-action@v2
+        with:
+          tool: trunk
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: powerslidesuper/deckcraft-src
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install packaging and WASM dependencies
+        run: |
+          python -m pip install Pillow==11.3.0
+          if ! sudo env DEBIAN_FRONTEND=noninteractive apt-get install -y binaryen python3-fonttools; then
+            sudo apt-get update -o Acquire::Retries=2
+            sudo env DEBIAN_FRONTEND=noninteractive apt-get install -y binaryen python3-fonttools
+          fi
+      - name: Verify presentation bridge and generator input
+        run: |
+          node --check powerslidesuper/assets/js/powerslidepro-present-v1.js
+          node --check powerslidesuper/assets/js/powerslidepro-live-v1.js
+          node --check powerslidesuper/assets/js/powerslidepro-downloads.js
+          node --test powerslidesuper/powerslidepro-desktop/tests/presentation-windows.test.cjs
+          node --test powerslidesuper/deckcraft-src/apps/deckcraft-web/generator-paste.test.cjs
+      - name: Test fonts and non-destructive slide append
+        working-directory: powerslidesuper/deckcraft-src
+        run: |
+          cargo test -p deckcraft-fonts --test tahoe_font_group
+          cargo test -p deckcraft-engine --test tahoe_undo_group --test tahoe_bible_append
+          cargo test -p deckcraft-ui-egui --lib presenter_modal_lock_keeps_painter_opaque
+      - name: Rebuild the PowerSlideSuper renderer
+        run: |
+          set -euo pipefail
+          backup="$(mktemp -d)"
+          cp -a powerslidesuper/apps/deckcraft-web/fonts "$backup/fonts"
+          cp -a powerslidesuper/apps/deckcraft-web/song-library "$backup/song-library"
+          rm -rf powerslidesuper/apps/deckcraft-web
+          mkdir -p powerslidesuper/apps/deckcraft-web
+          (cd powerslidesuper/deckcraft-src/apps/deckcraft-web && trunk build --release)
+          cp -a "$backup/fonts" powerslidesuper/apps/deckcraft-web/fonts
+          cp -a "$backup/song-library" powerslidesuper/apps/deckcraft-web/song-library
+          test -s powerslidesuper/apps/deckcraft-web/index.html
+          test -s powerslidesuper/apps/deckcraft-web/generator-paste.js
+          test -s powerslidesuper/apps/deckcraft-web/font-manager.js
+          for f in songs allsong2 allsong3; do test -s "powerslidesuper/apps/deckcraft-web/song-library/$f.json"; done
+          node - <<'JS'
+          const fs=require('node:fs'),path=require('node:path');
+          const folder='powerslidesuper/apps/deckcraft-web';
+          const wasm=fs.readdirSync(folder).find(n=>n.endsWith('_bg.wasm'));
+          if(!wasm)throw Error('Missing renderer');
+          const bytes=fs.readFileSync(path.join(folder,wasm));
+          // Rust/LLVM and wasm-opt may fold strings into immediate comparisons,
+          // so literal UTF-8 byte searches in optimized WASM are not a feature test.
+          if(!WebAssembly.validate(bytes))throw Error('Invalid WebAssembly module');
+          const html=fs.readFileSync(path.join(folder,'index.html'),'utf8');
+          const modules=fs.readdirSync(folder).filter(n=>/^deckcraft-web-.*\.js$/.test(n));
+          if(!html.includes(wasm)||!modules.some(n=>html.includes(n)&&fs.statSync(path.join(folder,n)).size>0)){
+            throw Error('Renderer HTML does not reference its compiled WASM and JS modules');
+          }
+          const checks={
+            'apps/deckcraft-web/src/web.rs':['detachedSupported','tahoe-deckcraft-smart-request','+ Add Bible','grouped_undo("Add Bible"'],
+            'crates/ui-egui/src/show.rs':['tahoe-present-smart'],
+            'crates/ui-egui/src/backstage.rs':['desktopReveal']
+          };
+          for(const [relative,markers] of Object.entries(checks)){
+            const source=fs.readFileSync(path.join('powerslidesuper/deckcraft-src',relative),'utf8');
+            for(const marker of markers)if(!source.includes(marker))throw Error(relative+' missing '+marker);
+          }
+          console.log('Fresh renderer is valid and referenced by its HTML; source feature checks passed.');
+          JS
+      - name: Validate and stage the desktop application
+        working-directory: powerslidesuper/powerslidepro-desktop
+        run: |
+          node -e "if(require('./package.json').version!=='1.0.0')process.exit(1)"
+          npm run check
+          test -s payload/tahoe80/assets/powerslidepro-presenter.html
+          test -s payload/tahoe80/assets/js/powerslidepro-live-v1.js
+      - uses: actions/upload-artifact@v4
+        with:
+          name: powerslidesuper-100-desktop-source
+          path: powerslidesuper/powerslidepro-desktop/
+          if-no-files-found: error
+          retention-days: 2
+          include-hidden-files: true
+      - uses: actions/upload-artifact@v4
+        with:
+          name: powerslidesuper-100-web
+          path: |
+            powerslidesuper/apps/deckcraft-web/
+          if-no-files-found: error
+          retention-days: 7
+          include-hidden-files: true
+
+  package:
+    needs: stage
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            target: win
+          - os: macos-latest
+            target: mac
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: powerslidesuper-100-desktop-source
+          path: powerslidepro-desktop
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Check scripts and install dependencies
+        working-directory: powerslidepro-desktop
+        run: |
+          node --check main.cjs
+          node --check preload.cjs
+          node --check bible-window.cjs
+          npm install --no-audit --no-fund
+      - name: Build installers
+        working-directory: powerslidepro-desktop
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+          WIN_CSC_LINK: ${{ secrets.POWERSLIDESUPER_WIN_CSC_LINK }}
+          WIN_CSC_KEY_PASSWORD: ${{ secrets.POWERSLIDESUPER_WIN_CSC_KEY_PASSWORD }}
+        run: npm run dist:${{ matrix.target }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: powerslidesuper-100-${{ matrix.target }}
+          path: |
+            powerslidepro-desktop/dist/*.exe
+            powerslidepro-desktop/dist/*.dmg
+            powerslidepro-desktop/dist/latest.yml
+            powerslidepro-desktop/dist/*.blockmap
+          if-no-files-found: error
+          retention-days: 30

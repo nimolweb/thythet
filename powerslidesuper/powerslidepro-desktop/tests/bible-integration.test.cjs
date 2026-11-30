@@ -1,0 +1,6 @@
+'use strict';
+const test=require('node:test'), assert=require('node:assert/strict'), fs=require('node:fs'), path=require('node:path');
+const root=path.resolve(__dirname,'..');
+test('isolated package and release identity',()=>{const p=require('../package.json');assert.equal(p.build.appId,'com.thythet.powerslidesuper');assert.equal(p.build.publish[0].repo,'powerslidesuper');assert.equal(p.build.win.fileAssociations,undefined);assert.equal(p.build.mac.fileAssociations,undefined);});
+test('one shared set of Bible books and complete reader',()=>{const payload=path.join(root,'payload');assert.equal(fs.readdirSync(path.join(payload,'tahoe80/data/books')).filter(x=>x.endsWith('.json')).length,66);assert.equal(fs.existsSync(path.join(payload,'bibleapp/data/books')),false);for(const f of ['index.html','app.js','style.css','search-worker.js','data/manifest.json'])assert.ok(fs.existsSync(path.join(payload,'bibleapp',f)),f);});
+test('separate sandboxed window and native shortcut',()=>{const main=fs.readFileSync(path.join(root,'main.cjs'),'utf8');const bible=fs.readFileSync(path.join(root,'bible-window.cjs'),'utf8');assert.match(main,/Open Bible App/);assert.match(bible,/persist:powerslidesuper-bible/);assert.match(bible,/nodeIntegration:false/);assert.match(bible,/tahoe80/);});

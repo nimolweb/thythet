@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PowerSlidePro — Audience Screen</title>
+<style>
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#000;color:#fff;font:14px/1.45 system-ui,sans-serif}
+#screen{position:fixed;inset:0;width:100%;height:100%;border:0;display:block;background:#000}
+button{font:600 14px/1.25 system-ui,sans-serif;cursor:pointer;transition:background .16s,border-color .16s,transform .16s,box-shadow .16s}
+button:focus-visible{outline:2px solid #f7af80;outline-offset:3px}
+#message{position:absolute!important;width:1px;height:1px;overflow:hidden;white-space:nowrap;clip-path:inset(50%);margin:-1px;border:0;padding:0}
+#display-actions{position:fixed;right:12px;bottom:10px;display:flex;gap:7px;z-index:6;opacity:0;pointer-events:none;transition:opacity .15s}
+#display-actions.active,#display-actions:focus-within{opacity:1;pointer-events:auto}
+#display-actions button{font-size:11px;padding:7px 9px;background:#343842bb;color:#fff;border:1px solid #4b4e55;border-radius:8px}
+</style>
+</head>
+<body>
+<iframe id="screen" title="Audience slides" allow="fullscreen" allowfullscreen src="../apps/deckcraft-web/index.html?blank&audience=1&v=83fullscreen19"></iframe>
+<p id="message" role="status" aria-live="polite">Connecting to the presentation…</p>
+<div id="display-actions">
+<button id="fs-again" type="button">Fullscreen</button>
+<button id="move-screen" type="button">Move to Second Screen</button>
+<button id="retry-inline" type="button">Retry Connection</button>
+<button id="exit" type="button">End Show</button>
+</div>
+<script>
+(()=>{
+'use strict';
+const origin=location.origin, iframe=document.getElementById('screen');
+const status=document.getElementById('message');
+const notify=(type,extra={})=>{
+ try{if(window.opener&&!window.opener.closed)window.opener.postMessage({type,...extra},origin)}catch{}
+};
+let loaded=false,requested=false,latest=null,latestState=null,autoFullscreenAttempted=false;
+const controls=document.getElementById('display-actions');
+let hideTimer;
+function revealControls(){
+ controls.classList.add('active');clearTimeout(hideTimer);
+ hideTimer=setTimeout(()=>controls.classList.remove('active'),2500);
+}
+window.addEventListener('pointermove',revealControls,{passive:true});
+window.addEventListener('keydown',event=>{if(event.key==='Tab')revealControls();},true);
+function bindSlideControls(){
+ try{const doc=iframe.contentDocument;if(!doc)return;
+ doc.addEventListener('pointermove',revealControls,{passive:true});
+ doc.addEventListener('keydown',event=>{
+   if(event.key==='Tab')revealControls();
+   if(event.key==='Escape'&&document.fullscreenElement){event.preventDefault();event.stopImmediatePropagation();void document.exitFullscreen();}
+ },true);}catch{}
+}
+iframe.addEventListener('load',bindSlideControls);bindSlideControls();
+const toSlide=data=>iframe.contentWindow?.postMessage(data,origin);
+const signalReady=()=>notify('pspro-audience-ready');
+function statusUpdate(message){status.textContent=message;document.getElementById('retry-inline').title=message;document.getElementById('move-screen').title=message;}
+function requestDocument(){
+ signalReady();
+ requested=true;
+ statusUpdate(loaded?'Requesting current presentation…':'Waiting for PowerSlidePro renderer…');
+}
+window.addEventListener('message',event=>{
+ if(event.origin!==origin)return;
+ const data=event.data||{};
+ if(event.source===window.opener){
+   if(data.type==='pspro-audience-try-fullscreen'){
+     if(!autoFullscreenAttempted){autoFullscreenAttempted=true;void enterFullscreen(true);}
+   }else if(data.type==='pspro-audience-data'){
+     latest=data;
+     if(loaded){
+       statusUpdate('Opening the audience presentation…');
+       toSlide({type:'tahoe-deckcraft-audience-load',
+        name:data.name||'Audience.deckcraft',data:data.data,index:String(data.index||0)});
+     }
+   }else if(data.type==='pspro-audience-error'){
+     statusUpdate('Presentation export failed: '+(data.message||'Unknown error')+'. Click Retry Connection.');
+   }else if(data.type==='pspro-audience-state'){
+     latestState={type:'tahoe-deckcraft-audience-state',index:String(data.index||0),blank:data.blank||''};
+     if(loaded)toSlide(latestState);
+   }else if(data.type==='pspro-audience-end'){
+     window.close();
+   }
+ }else if(event.source===iframe.contentWindow&&data.type==='tahoe-deckcraft-audience'){
+   switch(data.action){
+     case 'ready':
+       loaded=true;
+       if(latest){
+         statusUpdate('Loading slides…');
+         toSlide({type:'tahoe-deckcraft-audience-load',
+           name:latest.name||'Audience.deckcraft',data:latest.data,index:String(latest.index||0)});
+       }else requestDocument();
+       break;
+     case 'loaded':
+       loaded=true;
+       statusUpdate('Slides ready.');
+       
+       if(latestState)toSlide(latestState);
+       notify('pspro-audience-loaded');
+       // Native fullscreen is managed by Electron; web fullscreen is attempted once by the opener.
+       break;
+     case 'error':
+       statusUpdate('Unable to load slides: '+(data.data||'Unknown error')+'. Click Retry Connection.');
+       break;
+     case 'state':
+       notify('pspro-audience-control',{index:data.index,blank:data.blank||''});
+       break;
+     case 'end':
+       notify('pspro-audience-control',{end:true});
+       break;
+   }
+ }
+});
+async function enterFullscreen(automatic=false){
+ try{
+  if(window.opener?.PowerSlideDesktop?.audienceFullscreen){if(!automatic)notify('pspro-audience-fullscreen');return;}
+  if(!document.fullscreenElement)await document.documentElement.requestFullscreen({navigationUI:'hide'});
+  iframe.focus();
+ }catch(e){
+  statusUpdate('Browser requires a click for fullscreen. Move the mouse and select Fullscreen.');
+  if(automatic)revealControls();
+ }
+}
+document.getElementById('fs-again').onclick=()=>enterFullscreen(false);
+document.getElementById('retry-inline').onclick=requestDocument;
+document.getElementById('exit').onclick=()=>{
+ notify('pspro-audience-control',{end:true});window.close();
+};
+document.getElementById('move-screen').onclick=async()=>{
+ try{
+  if(window.opener?.PowerSlideDesktop?.selectDisplay){notify('pspro-audience-move');return;}
+  if(typeof window.getScreenDetails!=='function'){
+   statusUpdate('Your browser does not support automatic screen placement. Drag the window manually.');
+   return;
+  }
+  const details=await window.getScreenDetails();
+  const second=details.screens?.find(screen=>!screen.isPrimary);
+  if(!second){statusUpdate('No extended second monitor detected. Check Windows display settings.');return}
+  window.moveTo(second.availLeft??second.left,second.availTop??second.top);
+  window.resizeTo(second.availWidth??second.width,second.availHeight??second.height);
+ }catch(error){
+  statusUpdate('Automatic placement requires browser permission. Move the window to screen 2 manually.');
+   }
+};
+window.addEventListener('beforeunload',()=>notify('pspro-audience-closed'));
+setTimeout(()=>{
+ if(!requested){requestDocument();}
+},600);
+setTimeout(()=>{
+ if(!latest&&!loaded)statusUpdate('Still waiting for the PowerSlidePro renderer. If this persists, click Retry Connection.');
+},18000);
+})();
+</script>
+</body>
+</html>
