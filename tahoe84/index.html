@@ -1236,6 +1236,16 @@ body.theme-gray .desktop-app-window{background:rgba(228,230,233,.75)}
 #deckCraftWindow{border-radius:var(--desktop-app-radius,12px)}
 #deckCraftFrame{top:0!important;left:0!important;right:0!important;bottom:0!important;width:100%;height:100%!important;background:#f4f5f6}
 #deckCraftWindow .deckcraft-window-chrome{display:none!important}
+#powerSlideSuperLauncher{left:auto;right:22px;top:auto;bottom:max(252px,calc(env(safe-area-inset-bottom) + 240px))}
+#powerSlideSuperLauncher img{width:38px;height:38px;object-fit:contain;border-radius:10px;pointer-events:none}
+#powerSlideSuperLauncher .super-icon-badge{position:absolute;right:4px;bottom:4px;width:18px;height:18px;border-radius:6px;background:#176bd8;color:white;display:grid;place-items:center;font-size:12px;pointer-events:none}
+#powerSlideSuperMenu{display:none;position:absolute;z-index:21;inset:0 0 auto;height:36px;align-items:center;justify-content:space-between;gap:10px;padding:0 12px;background:#edf2f8;color:#25354c;border-bottom:1px solid #cfd9e7;box-sizing:border-box;font:600 12px system-ui}
+#deckCraftWindow.powerslidesuper-mode #powerSlideSuperMenu{display:flex}
+#deckCraftWindow.powerslidesuper-mode #deckCraftFrame{top:36px!important;height:calc(100% - 36px)!important}
+#powerSlideSuperBibleBtn{display:inline-flex;align-items:center;gap:6px;border:1px solid #a8c8f3;border-radius:7px;background:#e3efff;color:#155bb6;padding:4px 10px;font:600 12px system-ui;cursor:pointer}
+#powerSlideSuperBibleBtn:focus-visible{outline:2px solid #176bd8;outline-offset:2px}
+body.theme-dark #powerSlideSuperMenu,body.theme-navy #powerSlideSuperMenu{background:#252e40;color:#f1f5ff;border-color:#46546b}
+@media(max-width:760px){#powerSlideSuperLauncher{left:88px;right:auto;bottom:max(234px,calc(env(safe-area-inset-bottom) + 222px))}}
 .deckcraft-window-chrome{
  position:absolute;z-index:20;left:0;right:0;top:0;height:var(--deckcraft-bar);
  display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:12px;padding:0 15px;
@@ -3586,6 +3596,7 @@ body #postsWindow #postsFrame{background:none!important;background-color:transpa
 <button class="desktop-app-launcher" id="powerSlideNextLauncher" aria-label="Open PowerSlide Next" title="PowerSlide Next"><i class="ri-slideshow-4-fill"></i></button>
 <button class="desktop-app-launcher" id="allSongNextLauncher" aria-label="Open AllSong" title="AllSong"><i class="ri-music-2-fill"></i></button>
 <button class="desktop-app-launcher" id="deckCraftLauncher" aria-label="Open PowerSlidePro" title="PowerSlidePro"><img src="assets/powerslidepro-logo.png" alt=""></button>
+<button class="desktop-app-launcher" id="powerSlideSuperLauncher" aria-label="Open PowerSlideSuper" title="PowerSlideSuper · PowerSlidePro + HolyBible" style="display:none"><img src="assets/powerslidepro-logo.png" alt=""><span class="super-icon-badge" aria-hidden="true"><i class="ri-book-open-line"></i></span></button>
 <button class="desktop-app-launcher" id="vectorLauncher" aria-label="Open Vector" title="Vector"><img src="assets/vector-icon.svg" alt=""></button>
 <button class="desktop-app-launcher" id="photoLauncher" aria-label="Open Photo" title="Photo"><img src="assets/photo-icon.svg" alt=""></button>
 <button class="desktop-app-launcher" id="pdfLauncher" aria-label="Open PDF" title="PDF"><img src="assets/pdf-icon.svg" alt=""></button>
@@ -4051,6 +4062,7 @@ body #postsWindow #postsFrame{background:none!important;background-color:transpa
     <button id="deckCraftClose" type="button"></button><button id="deckCraftMin" type="button"></button>
     <button id="deckCraftZoom" type="button"></button><button id="deckCraftFullscreen" type="button"><i class="ri-fullscreen-line"></i></button>
   </header>
+  <div id="powerSlideSuperMenu" role="toolbar" aria-label="PowerSlideSuper menu"><span>PowerSlideSuper</span><button id="powerSlideSuperBibleBtn" type="button"><i class="ri-book-open-line" aria-hidden="true"></i> Bible App</button></div>
   <iframe id="deckCraftFrame" src="about:blank" data-src="apps/deckcraft-web/index.html?blank&v=80initial" title="PowerSlidePro" loading="lazy" allow="clipboard-read; clipboard-write; fullscreen"></iframe>
   <i class="desktop-app-drag-edge top" data-app-drag></i><i class="desktop-app-drag-edge bottom" data-app-drag></i><i class="desktop-app-drag-edge left" data-app-drag></i><i class="desktop-app-drag-edge right" data-app-drag></i>
   <i class="desktop-app-resize n" data-app-resize="n"></i><i class="desktop-app-resize s" data-app-resize="s"></i><i class="desktop-app-resize w" data-app-resize="w"></i><i class="desktop-app-resize e" data-app-resize="e"></i><i class="desktop-app-resize nw" data-app-resize="nw"></i><i class="desktop-app-resize ne" data-app-resize="ne"></i><i class="desktop-app-resize sw" data-app-resize="sw"></i><i class="desktop-app-resize se" data-app-resize="se"></i>
@@ -4609,14 +4621,16 @@ function saveDesktopAppState(id){
  const c=desktopApps[id],el=$(c.window);if(!el||innerWidth<=760)return;const r=el.getBoundingClientRect();
  state.settings[c.stateKey]={left:Math.round(r.left)+"px",top:Math.round(r.top)+"px",width:Math.round(r.width)+"px",height:Math.round(r.height)+"px",transform:"none",...(id==="posts"?{postsFeedFitV3:true}:{})};save()
 }
-function openDesktopApp(id){
+function openDesktopApp(id,superMode=false){
  const c=desktopApps[id];if(!c)return;if(!canUseDesktopApps())return showToast("Pro access required");
- const el=$(c.window);restoreDesktopAppState(id);el.classList.add("open");$(c.launcher)?.classList.add("active");focusTahoeWindow(el);
+ const el=$(c.window);
+ if(id==="deckcraft"){el.classList.toggle("powerslidesuper-mode",superMode);el.setAttribute("aria-label",superMode?"PowerSlideSuper":"PowerSlidePro");$("#powerSlideSuperLauncher")?.classList.toggle("active",superMode);}
+ restoreDesktopAppState(id);el.classList.add("open");$(c.launcher)?.classList.toggle("active",id!=="deckcraft"||!superMode);focusTahoeWindow(el);
  // WebGPU/WebGL canvases must be created after the app window has a real on-screen size.
  // Loading an iframe while its Tahoe window is display:none can leave PowerSlidePro at 0×0 and stuck during renderer startup.
  requestAnimationFrame(()=>{ensureDesktopAppLoaded(id);setTimeout(()=>sendDesktopAppTheme(id),0)})
 }
-function closeDesktopApp(id){const c=desktopApps[id],el=$(c?.window);el?.classList.remove("open");$(c?.launcher)?.classList.remove("active");if(id==="deckcraft")el?.classList.remove("deckcraft-present-mode","app-fullscreen-fallback");if(["word","grid","effect","pdf","photo","vector","thechat","posts","prayinfo","listenword","qt","bibleweb","holybible","kid3pro","allsongweb"].includes(id))el?.classList.remove("app-fullscreen-fallback")}
+function closeDesktopApp(id){const c=desktopApps[id],el=$(c?.window);el?.classList.remove("open");$(c?.launcher)?.classList.remove("active");if(id==="deckcraft"){el?.classList.remove("deckcraft-present-mode","app-fullscreen-fallback","powerslidesuper-mode");el?.setAttribute("aria-label","PowerSlidePro");$("#powerSlideSuperLauncher")?.classList.remove("active");}if(["word","grid","effect","pdf","photo","vector","thechat","posts","prayinfo","listenword","qt","bibleweb","holybible","kid3pro","allsongweb"].includes(id))el?.classList.remove("app-fullscreen-fallback")}
 function zoomDesktopApp(id){
  const c=desktopApps[id],el=$(c.window);if(!el)return;
  if(el.dataset.zoomed==="1"){el.dataset.zoomed="0";restoreDesktopAppState(id)}
@@ -4663,6 +4677,8 @@ function bindDesktopApps(){
  bindFloatingControl($("#bibleLauncher"),"bibleLauncherPos",()=>openDesktopApp("bible"),{left:92,bottom:22});
  bindFloatingControl($("#powerSlideLauncher"),"powerSlideLauncherPos",()=>openDesktopApp("powerslide"),{left:162,bottom:22});
  bindFloatingControl($("#deckCraftLauncher"),"deckCraftLauncherPos",()=>openDesktopApp("deckcraft"),{left:442,bottom:22});
+ bindFloatingControl($("#powerSlideSuperLauncher"),"powerSlideSuperLauncherPos",()=>openDesktopApp("deckcraft",true),{});
+ $("#powerSlideSuperBibleBtn").onclick=()=>openDesktopApp("holybible");
  bindFloatingControl($("#vectorLauncher"),"vectorLauncherPos",()=>openDesktopApp("vector"),{left:1020,bottom:22});
  bindFloatingControl($("#photoLauncher"),"photoLauncherPos",()=>openDesktopApp("photo"),{left:1090,bottom:22});
  bindFloatingControl($("#pdfLauncher"),"pdfLauncherPos",()=>openDesktopApp("pdf"),{left:1160,bottom:22});
@@ -5245,31 +5261,31 @@ function applyProReadOnly(){
 
 function updateShellAccess(){
  const p=state.profile||{},owner=isOwnerAdmin(),logged=!!p.authenticated&&!p.anonymous,a=firebaseRuntime.currentAccess||{},blocked=!!a.blocked&&!owner,pro=!!a.pro&&!owner;
- const gate=$("#authGate"),portal=$("#userPortal"),finderLauncher=$("#finderLauncher"),bibleLauncher=$("#bibleLauncher"),bibleNextLauncher=$("#bibleNextLauncher"),powerLauncher=$("#powerSlideLauncher"),powerNextLauncher=$("#powerSlideNextLauncher"),allSongLauncher=$("#allSongNextLauncher"),deckCraftLauncher=$("#deckCraftLauncher"),theChatLauncher=$("#theChatLauncher"),postsLauncher=$("#postsLauncher"),prayInfoLauncher=$("#prayInfoLauncher"),listenWordLauncher=$("#listenWordLauncher"),qtLauncher=$("#qtLauncher"),bibleWebLauncher=$("#bibleWebLauncher"),holyBibleLauncher=$("#holyBibleLauncher"),kid3ProLauncher=$("#kid3ProLauncher"),allSongWebLauncher=$("#allSongWebLauncher");
+ const gate=$("#authGate"),portal=$("#userPortal"),finderLauncher=$("#finderLauncher"),bibleLauncher=$("#bibleLauncher"),bibleNextLauncher=$("#bibleNextLauncher"),powerLauncher=$("#powerSlideLauncher"),powerNextLauncher=$("#powerSlideNextLauncher"),allSongLauncher=$("#allSongNextLauncher"),deckCraftLauncher=$("#deckCraftLauncher"),powerSlideSuperLauncher=$("#powerSlideSuperLauncher"),theChatLauncher=$("#theChatLauncher"),postsLauncher=$("#postsLauncher"),prayInfoLauncher=$("#prayInfoLauncher"),listenWordLauncher=$("#listenWordLauncher"),qtLauncher=$("#qtLauncher"),bibleWebLauncher=$("#bibleWebLauncher"),holyBibleLauncher=$("#holyBibleLauncher"),kid3ProLauncher=$("#kid3ProLauncher"),allSongWebLauncher=$("#allSongWebLauncher");
  gate?.classList.toggle("hidden",logged);
- if(!canUseDesktopApps()){closeDesktopApp("holybible");closeDesktopApp("kid3pro");const frame=$("#kid3ProFrame");if(frame&&frame.getAttribute("src")!=="about:blank")frame.src="about:blank";}
+ if(!canUseDesktopApps()){if($("#deckCraftWindow")?.classList.contains("powerslidesuper-mode"))closeDesktopApp("deckcraft");closeDesktopApp("holybible");closeDesktopApp("kid3pro");const frame=$("#kid3ProFrame");if(frame&&frame.getAttribute("src")!=="about:blank")frame.src="about:blank";}
  if(blocked){
    portal?.classList.remove("show");win.style.visibility="hidden";
-   [finderLauncher,bibleLauncher,bibleNextLauncher,powerLauncher,powerNextLauncher,allSongLauncher,deckCraftLauncher,theChatLauncher,postsLauncher,prayInfoLauncher,listenWordLauncher,qtLauncher,bibleWebLauncher,holyBibleLauncher,kid3ProLauncher,allSongWebLauncher].forEach(x=>{if(x)x.style.display="none"});return
+   [finderLauncher,bibleLauncher,bibleNextLauncher,powerLauncher,powerNextLauncher,allSongLauncher,deckCraftLauncher,powerSlideSuperLauncher,theChatLauncher,postsLauncher,prayInfoLauncher,listenWordLauncher,qtLauncher,bibleWebLauncher,holyBibleLauncher,kid3ProLauncher,allSongWebLauncher].forEach(x=>{if(x)x.style.display="none"});return
  }
  if(owner){
    portal?.classList.remove("show");win.style.visibility="";
-   [finderLauncher,bibleLauncher,bibleNextLauncher,powerLauncher,powerNextLauncher,allSongLauncher,deckCraftLauncher,theChatLauncher,postsLauncher,prayInfoLauncher,listenWordLauncher,qtLauncher,bibleWebLauncher,holyBibleLauncher,kid3ProLauncher,allSongWebLauncher].forEach(x=>{if(x)x.style.display=""});
+   [finderLauncher,bibleLauncher,bibleNextLauncher,powerLauncher,powerNextLauncher,allSongLauncher,deckCraftLauncher,powerSlideSuperLauncher,theChatLauncher,postsLauncher,prayInfoLauncher,listenWordLauncher,qtLauncher,bibleWebLauncher,holyBibleLauncher,kid3ProLauncher,allSongWebLauncher].forEach(x=>{if(x)x.style.display=""});
    win.classList.remove("pro-readonly");applyProReadOnly();return
  }
  if(logged&&pro){
    portal?.classList.remove("show");win.style.visibility="";
    if(finderLauncher)finderLauncher.style.display="";
-   if(bibleLauncher)bibleLauncher.style.display="";if(bibleNextLauncher)bibleNextLauncher.style.display="";if(powerLauncher)powerLauncher.style.display="";if(powerNextLauncher)powerNextLauncher.style.display="";if(allSongLauncher)allSongLauncher.style.display="";if(deckCraftLauncher)deckCraftLauncher.style.display="";if(theChatLauncher)theChatLauncher.style.display="";if(postsLauncher)postsLauncher.style.display="";if(prayInfoLauncher)prayInfoLauncher.style.display="";if(listenWordLauncher)listenWordLauncher.style.display="";if(qtLauncher)qtLauncher.style.display="";if(bibleWebLauncher)bibleWebLauncher.style.display="";if(holyBibleLauncher)holyBibleLauncher.style.display="";if(kid3ProLauncher)kid3ProLauncher.style.display="";if(allSongWebLauncher)allSongWebLauncher.style.display="";
+   if(bibleLauncher)bibleLauncher.style.display="";if(bibleNextLauncher)bibleNextLauncher.style.display="";if(powerLauncher)powerLauncher.style.display="";if(powerNextLauncher)powerNextLauncher.style.display="";if(allSongLauncher)allSongLauncher.style.display="";if(deckCraftLauncher)deckCraftLauncher.style.display="";if(powerSlideSuperLauncher)powerSlideSuperLauncher.style.display="";if(theChatLauncher)theChatLauncher.style.display="";if(postsLauncher)postsLauncher.style.display="";if(prayInfoLauncher)prayInfoLauncher.style.display="";if(listenWordLauncher)listenWordLauncher.style.display="";if(qtLauncher)qtLauncher.style.display="";if(bibleWebLauncher)bibleWebLauncher.style.display="";if(holyBibleLauncher)holyBibleLauncher.style.display="";if(kid3ProLauncher)kid3ProLauncher.style.display="";if(allSongWebLauncher)allSongWebLauncher.style.display="";
    applyProReadOnly();return
  }
  if(logged){
    win.classList.remove("pro-readonly");win.style.visibility="hidden";
-   [finderLauncher,bibleLauncher,bibleNextLauncher,powerLauncher,powerNextLauncher,allSongLauncher,deckCraftLauncher,theChatLauncher,postsLauncher,prayInfoLauncher,listenWordLauncher,qtLauncher,bibleWebLauncher,holyBibleLauncher,kid3ProLauncher,allSongWebLauncher].forEach(x=>{if(x)x.style.display="none"});
+   [finderLauncher,bibleLauncher,bibleNextLauncher,powerLauncher,powerNextLauncher,allSongLauncher,deckCraftLauncher,powerSlideSuperLauncher,theChatLauncher,postsLauncher,prayInfoLauncher,listenWordLauncher,qtLauncher,bibleWebLauncher,holyBibleLauncher,kid3ProLauncher,allSongWebLauncher].forEach(x=>{if(x)x.style.display="none"});
    portal?.classList.add("show");renderUserPortal();return
  }
  portal?.classList.remove("show");win.classList.remove("pro-readonly");win.style.visibility="hidden";
- [finderLauncher,bibleLauncher,bibleNextLauncher,powerLauncher,powerNextLauncher,allSongLauncher,deckCraftLauncher,theChatLauncher,postsLauncher,prayInfoLauncher,listenWordLauncher,qtLauncher,bibleWebLauncher,holyBibleLauncher,kid3ProLauncher,allSongWebLauncher].forEach(x=>{if(x)x.style.display="none"})
+ [finderLauncher,bibleLauncher,bibleNextLauncher,powerLauncher,powerNextLauncher,allSongLauncher,deckCraftLauncher,powerSlideSuperLauncher,theChatLauncher,postsLauncher,prayInfoLauncher,listenWordLauncher,qtLauncher,bibleWebLauncher,holyBibleLauncher,kid3ProLauncher,allSongWebLauncher].forEach(x=>{if(x)x.style.display="none"})
 }
 function renderUserPortal(){const p=state.profile||{},a=firebaseRuntime.currentAccess||{},mods=a.modules||{dashboard:true,finder:false},av=portalAvatarHTML(p),name=p.displayName||"User",email=p.email||"";["#userPortalTopAvatar","#userPortalAvatar"].forEach(sel=>{const el=$(sel);if(el)el.innerHTML=av});$("#userPortalTopName").textContent=name;$("#userPortalTopEmail").textContent=email;$("#userPortalName").textContent=name;$("#userPortalEmail").textContent=email;$("#userPortalAccess").innerHTML=`<span class="user-chip">${esc(a.role||"viewer")}</span>${a.pro?'<span class="user-chip pro">PRO</span>':""}`;const m=$("#userPortalModules");if(!m)return;m.innerHTML=`<article class="user-module"><i class="ri-user-3-line"></i><h3>My Dashboard</h3><p>Your account, role, access level, and profile status.</p></article>`+`<article class="user-module ${mods.finder?"":"locked"}"><i class="${mods.finder?"ri-folder-3-line":"ri-lock-line"}"></i><h3>File Finder</h3><p>${mods.finder?"View files shared by the administrator. Read-only access.":"The administrator has not enabled File Finder for this account."}</p>${mods.finder?'<button class="ff-btn primary" id="userOpenFinder">Open Files</button>':""}</article>`;$("#userOpenFinder")?.addEventListener("click",()=>{portal.classList.remove("show");openFinderWindow();$("#finderWindow").classList.add("user-readonly")})}
 function applyProfile(){
@@ -5398,6 +5414,7 @@ const DESKTOP_LAUNCHER_META=[
  {id:"allSongNextLauncher",key:"allSongNextLauncherPos",name:"AllSong",type:"content"},
  {id:"powerSlideNextLauncher",key:"powerSlideNextLauncherPos",name:"PowerSlide",type:"presentation"},
  {id:"deckCraftLauncher",key:"deckCraftLauncherPos",name:"PowerSlidePro",type:"presentation"},
+ {id:"powerSlideSuperLauncher",key:"powerSlideSuperLauncherPos",name:"PowerSlideSuper",type:"presentation"},
  {id:"vectorLauncher",key:"vectorLauncherPos",name:"Vector",type:"content"},
  {id:"photoLauncher",key:"photoLauncherPos",name:"Photo",type:"content"},
  {id:"pdfLauncher",key:"pdfLauncherPos",name:"PDF",type:"content"},
@@ -5456,7 +5473,7 @@ function arrangeDesktopIcons(mode="auto",sort="type"){
  state.settings.desktopArrangeMode=mode;state.settings.desktopArrangeSort=sort;save();showToast(mode==="auto"?"Desktop icons arranged":`Icons arranged ${mode}`)
 }
 function resetDesktopIconLayout(){
- const bottomOrder=["finderLauncher","bibleNextLauncher","allSongNextLauncher","powerSlideNextLauncher","deckCraftLauncher","vectorLauncher","photoLauncher","pdfLauncher","effectLauncher","gridLauncher","wordLauncher","theChatLauncher","postsLauncher","prayInfoLauncher","listenWordLauncher","qtLauncher","bibleWebLauncher","holyBibleLauncher","kid3ProLauncher","allSongWebLauncher","bibleLauncher","powerSlideLauncher"],mobile=innerWidth<=760,size=mobile?56:62,gap=mobile?8:10,left=mobile?14:14,bottom=mobile?14:22;
+ const bottomOrder=["finderLauncher","bibleNextLauncher","allSongNextLauncher","powerSlideNextLauncher","deckCraftLauncher","vectorLauncher","photoLauncher","pdfLauncher","effectLauncher","gridLauncher","wordLauncher","theChatLauncher","postsLauncher","prayInfoLauncher","listenWordLauncher","qtLauncher","bibleWebLauncher","holyBibleLauncher","kid3ProLauncher","allSongWebLauncher","powerSlideSuperLauncher","bibleLauncher","powerSlideLauncher"],mobile=innerWidth<=760,size=mobile?56:62,gap=mobile?8:10,left=mobile?14:14,bottom=mobile?14:22;
  const cols=Math.max(1,Math.floor((innerWidth-left*2+gap)/(size+gap)));
  bottomOrder.forEach((id,i)=>{const item=desktopLauncherItems(true).find(x=>x.id===id);if(!item)return;const el=item.el;const col=i%cols,row=Math.floor(i/cols);setDesktopLauncherPoint(item,left+col*(size+gap),Math.max(4,innerHeight-el.offsetHeight-bottom-row*(size+gap)),{persist:false,animate:true})});
  const dash=desktopLauncherItems(true).find(x=>x.id==="minimizedLauncher");if(dash)setDesktopLauncherPoint(dash,Math.max(4,innerWidth-(dash.el.offsetWidth||62)-(mobile?14:22)),mobile?14:22,{persist:false,animate:true});
@@ -5637,7 +5654,7 @@ function firebasePathURL(){
  return `${db}/${path}.json${auth}`;
 }
 function globalSettingsPayload(){
- const localOnly=new Set(["fastMode","vectorLauncherPos","photoLauncherPos","pdfLauncherPos","effectLauncherPos","gridLauncherPos","wordLauncherPos","postsLauncherPos","prayInfoLauncherPos","listenWordLauncherPos","qtLauncherPos","bibleWebLauncherPos","holyBibleLauncherPos","holyBibleWindowState","kid3ProLauncherPos","kid3ProWindowState","allSongWebLauncherPos","finderLauncherPos","bibleLauncherPos","powerSlideLauncherPos","bibleNextLauncherPos","powerSlideNextLauncherPos","allSongNextLauncherPos","deckCraftLauncherPos","theChatLauncherPos","dashboardLauncherPos","desktopSnapToGrid","desktopArrangeMode","desktopArrangeSort","bibleWindowState","powerSlideWindowState","deckCraftWindowState","theChatWindowState","preZoomSize","preZoomDim","preZoomPos","iconEditorTarget","bibleLast"]);
+ const localOnly=new Set(["fastMode","vectorLauncherPos","photoLauncherPos","pdfLauncherPos","effectLauncherPos","gridLauncherPos","wordLauncherPos","postsLauncherPos","prayInfoLauncherPos","listenWordLauncherPos","qtLauncherPos","bibleWebLauncherPos","holyBibleLauncherPos","holyBibleWindowState","kid3ProLauncherPos","kid3ProWindowState","allSongWebLauncherPos","finderLauncherPos","bibleLauncherPos","powerSlideLauncherPos","bibleNextLauncherPos","powerSlideNextLauncherPos","allSongNextLauncherPos","deckCraftLauncherPos","powerSlideSuperLauncherPos","theChatLauncherPos","dashboardLauncherPos","desktopSnapToGrid","desktopArrangeMode","desktopArrangeSort","bibleWindowState","powerSlideWindowState","deckCraftWindowState","theChatWindowState","preZoomSize","preZoomDim","preZoomPos","iconEditorTarget","bibleLast"]);
  return Object.fromEntries(Object.entries(state.settings||{}).filter(([k])=>!localOnly.has(k)));
 }
 function globalConfigPayload(){
@@ -5688,6 +5705,7 @@ function mergeGlobalConfig(g){
      powerSlideNextLauncherPos:state.settings?.powerSlideNextLauncherPos,
      allSongNextLauncherPos:state.settings?.allSongNextLauncherPos,
      deckCraftLauncherPos:state.settings?.deckCraftLauncherPos,
+     powerSlideSuperLauncherPos:state.settings?.powerSlideSuperLauncherPos,
      theChatLauncherPos:state.settings?.theChatLauncherPos,
      vectorLauncherPos:state.settings?.vectorLauncherPos,
      photoLauncherPos:state.settings?.photoLauncherPos,
