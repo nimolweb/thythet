@@ -100,7 +100,6 @@ pub fn status_bar(app: &mut SlideApp, ui: &mut Ui) {
             app.ui.notes = !quick_on;
             if !quick_on {
                 ui.ctx().memory_mut(|m| m.surrender_focus(egui::Id::new("notes_edit")));
-                app.ui.notes_height = app.ui.notes_height.max(100.0);
             }
         }
         let _ = Stroke::NONE;
@@ -161,6 +160,27 @@ pub fn notes_pane(app: &mut SlideApp, ui: &mut Ui) {
         || notes.text().starts_with("TAHOE79_SONG_PART_V2\n") {
         deckcraft_model::text::TextBody::default()
     }else{notes};
+    // The inline DOM panel does not participate in egui layout. Reserve its
+    // full rectangle explicitly, otherwise an empty panel shrinks on release.
+    // Give Search its own resize memory so Notes keeps its original height.
+    if quick {
+        egui::Panel::bottom("powerslidesuper-inline-search-pane")
+            .resizable(true)
+            .default_size(128.0)
+            .size_range(100.0..=400.0)
+            .frame(egui::Frame::NONE.fill(t.chrome).inner_margin(egui::Margin::symmetric(8, 6)))
+            .show(ui, |ui| {
+                let rect = ui.max_rect();
+                ui.set_min_size(rect.size());
+                ui.allocate_rect(rect, Sense::hover());
+                ui.painter().line_segment(
+                    [pos2(rect.min.x - 8.0, rect.min.y - 6.0), pos2(rect.max.x + 8.0, rect.min.y - 6.0)],
+                    Stroke::new(1.0, t.separator),
+                );
+                ui.ctx().data_mut(|d| d.insert_temp(egui::Id::new("powerslidesuper-inline-rect"), rect));
+            });
+        return;
+    }
     egui::Panel::bottom("notes")
         .resizable(true)
         .default_size(app.ui.notes_height)
@@ -171,10 +191,6 @@ pub fn notes_pane(app: &mut SlideApp, ui: &mut Ui) {
             let rect = ui.max_rect();
             ui.painter()
                 .line_segment([pos2(rect.min.x - 8.0, rect.min.y - 6.0), pos2(rect.max.x + 8.0, rect.min.y - 6.0)], Stroke::new(1.0, t.separator));
-            if quick {
-                ui.ctx().data_mut(|d| d.insert_temp(egui::Id::new("powerslidesuper-inline-rect"), rect));
-                return;
-            }
             // Keep a local draft per slide, following the notes while the field isn't focused.
             if app.notes_buf.0 != uid || app.notes_buf.1 != idx || (!focused && app.notes_buf.2.body != notes) {
                 app.notes_buf = (uid, idx, crate::notes::Draft::new(&notes));
