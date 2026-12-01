@@ -953,6 +953,18 @@ impl eframe::App for WebShell {
         // The presenter is painted below the modal; its navigation is locked while the dialog is open.
         ui.ctx().data_mut(|d| d.insert_temp(egui::Id::new("tahoe-present-smart-open"), self.smart.open && self.app.show.is_some()));
         ui.ctx().data_mut(|d| d.insert_temp(egui::Id::new("powerslidesuper-scripture-enabled"), self.scripture_enabled && !self.audience_mode && !self.presenter_popup && !self.live_mode));
+        // Only the Tahoe84 browser host opts into unified window chrome.
+        // The packaged desktop renderer and other hosts keep their existing title row.
+        let tahoe84 = !self.desktop_theme && query().trim_start_matches('?').split('&').any(|p| p == "tahoe84=1");
+        let web_super = tahoe84 && self.scripture_enabled && !self.audience_mode && !self.presenter_popup && !self.live_mode;
+        ui.ctx().data_mut(|d| d.insert_temp(egui::Id::new("tahoe84-super-toolbar"), web_super));
+        if tahoe84 && !self.audience_mode && !self.presenter_popup && !self.live_mode {
+            let ready_id = egui::Id::new("tahoe84-super-toolbar-ready");
+            if !ui.ctx().data(|d| d.get_temp::<bool>(ready_id)).unwrap_or(false) {
+                ui.ctx().data_mut(|d| d.insert_temp(ready_id, true));
+                post_parent_window("super-toolbar-ready");
+            }
+        }
         let inline_rect = egui::Id::new("powerslidesuper-inline-rect");
         ui.ctx().data_mut(|d| d.remove::<egui::Rect>(inline_rect));
         self.app.ui(ui);
@@ -1094,6 +1106,9 @@ impl eframe::App for WebShell {
             }
             if take(egui::Id::new("powerslidesuper-scripture-quick")) && self.scripture_enabled {
                 post_parent_window("search-scripture");
+            }
+            if take(egui::Id::new("tahoe84-bible-app")) && web_super {
+                post_parent_window("open-bible-app");
             }
             if take(egui::Id::new("tahoe-song-quick")) {
                 self.song.open = true;

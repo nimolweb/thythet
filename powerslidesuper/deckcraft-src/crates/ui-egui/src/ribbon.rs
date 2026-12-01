@@ -73,7 +73,10 @@ pub fn title_bar(app: &mut SlideApp, ui: &mut Ui) {
         }
         // Keep the left toolbar strictly outside the audience/present actions region.
         // At narrow widths the title gets the remaining space, never overlays buttons.
+        let web_super = cfg!(target_arch = "wasm32") && ui.ctx().data(|d|
+            d.get_temp::<bool>(egui::Id::new("tahoe84-super-toolbar"))).unwrap_or(false);
         let web_narrow = cfg!(target_arch = "wasm32") && rect.width() < 760.0;
+        let compact_qat = web_narrow || (web_super && rect.width() < 960.0);
         let web_tiny = cfg!(target_arch = "wasm32") && rect.width() < 540.0;
         let web_micro = cfg!(target_arch = "wasm32") && rect.width() < 430.0;
         let right_reserved = if web_tiny { 106.0 } else if web_narrow { 164.0 }
@@ -105,11 +108,11 @@ pub fn title_bar(app: &mut SlideApp, ui: &mut Ui) {
             if !web_micro { child.separator(); }
         }
         // Prioritize all three generators in narrow Tahoe windows.
-        if !web_narrow {
+        if !compact_qat {
             crate::qat::show(app, &mut child);
         }
         if cfg!(target_arch = "wasm32") {
-            if !web_narrow { child.separator(); }
+            if !compact_qat { child.separator(); }
             if child.add(egui::Button::new("Smart").min_size(vec2(if web_micro { 40.0 } else { 51.0 }, control_h - 4.0)))
                 .on_hover_text("Smart Generate · Bible program and sermon text (slide 0)").clicked()
             {
@@ -131,7 +134,18 @@ pub fn title_bar(app: &mut SlideApp, ui: &mut Ui) {
                     ui.ctx().data_mut(|d| d.insert_temp(egui::Id::new("powerslidesuper-scripture-quick"), true));
                 }
             }
-            if web_narrow && !web_micro {
+            if web_super {
+                let label = if web_micro { "App" } else { "Bible App" };
+                if child.add(egui::Button::new(RichText::new(label).color(Color32::from_rgb(21, 91, 182)))
+                    .fill(Color32::from_rgb(227, 239, 255))
+                    .stroke(Stroke::new(1.0, Color32::from_rgb(168, 200, 243)))
+                    .corner_radius(5.0)
+                    .min_size(vec2(if web_micro { 30.0 } else { 70.0 }, control_h - 4.0)))
+                    .on_hover_text("Open Bible App").clicked() {
+                    ui.ctx().data_mut(|d| d.insert_temp(egui::Id::new("tahoe84-bible-app"), true));
+                }
+            }
+            if compact_qat && !web_micro {
                 child.menu_button("⋯", |menu_ui| {
                     menu_ui.label("Quick Access");
                     menu_ui.horizontal(|row| crate::qat::show(app, row));
@@ -152,9 +166,14 @@ pub fn title_bar(app: &mut SlideApp, ui: &mut Ui) {
             let title_left = child.next_widget_position().x + 8.0;
             let title_right = rect.right() - right_reserved - 4.0;
             let available = (title_right - title_left).max(0.0);
-            let width = available.min(390.0);
+            let width = if web_super && available >= 110.0 {
+                (available - 48.0).max(86.0).min(390.0)
+            } else { available.min(390.0) };
+            let center_x = if web_super && available - width < 96.0 {
+                title_right - width * 0.5
+            } else { (title_left + title_right) * 0.5 };
             let title_rect = Rect::from_center_size(
-                pos2((title_left + title_right) * 0.5, rect.center().y),
+                pos2(center_x, rect.center().y),
                 vec2(width, height - 3.0),
             );
             if width >= 86.0 {
@@ -270,7 +289,11 @@ pub fn title_bar(app: &mut SlideApp, ui: &mut Ui) {
                     pos2(start.max(rect.left()), rect.top()),
                     pos2(end.min(rect.right()), rect.bottom()),
                 );
-                let drag = ui.interact(zone, ui.id().with(("tahoe-title-move", n)), Sense::drag());
+                let sense = if web_super { Sense::click_and_drag() } else { Sense::drag() };
+                let drag = ui.interact(zone, ui.id().with(("tahoe-title-move", n)), sense);
+                if web_super && drag.double_clicked() {
+                    ui.ctx().data_mut(|d| d.insert_temp(egui::Id::new(("tahoe-deckcraft-window", "zoom")), true));
+                }
                 if drag.hovered() || drag.dragged() {
                     ui.ctx().set_cursor_icon(if drag.dragged() {
                         egui::CursorIcon::Grabbing

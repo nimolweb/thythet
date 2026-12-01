@@ -1241,6 +1241,9 @@ body.theme-gray .desktop-app-window{background:rgba(228,230,233,.75)}
 #powerSlideSuperMenu{display:none;position:absolute;z-index:21;inset:0 0 auto;height:36px;align-items:center;justify-content:space-between;gap:10px;padding:0 12px;background:#edf2f8;color:#25354c;border-bottom:1px solid #cfd9e7;box-sizing:border-box;font:600 12px system-ui}
 #deckCraftWindow.powerslidesuper-mode #powerSlideSuperMenu{display:flex}
 #deckCraftWindow.powerslidesuper-mode #deckCraftFrame{top:36px!important;height:calc(100% - 36px)!important}
+/* Keep the legacy header only until the updated WASM toolbar announces readiness. */
+#deckCraftWindow.super-unified-toolbar #powerSlideSuperMenu{display:none!important}
+#deckCraftWindow.super-unified-toolbar #deckCraftFrame{top:0!important;height:100%!important}
 #powerSlideSuperBibleBtn{display:inline-flex;align-items:center;gap:6px;border:1px solid #a8c8f3;border-radius:7px;background:#e3efff;color:#155bb6;padding:4px 10px;font:600 12px system-ui;cursor:pointer}
 #powerSlideSuperBibleBtn:focus-visible{outline:2px solid #176bd8;outline-offset:2px}
 #superScriptureDialog{padding:0;border:2px solid #526478;border-radius:14px;width:min(940px,96vw);height:min(790px,94dvh);max-width:none;max-height:none;overflow:hidden;background:#1b2932;color:#eaf0f8}
@@ -4066,8 +4069,8 @@ body #postsWindow #postsFrame{background:none!important;background-color:transpa
     <button id="deckCraftClose" type="button"></button><button id="deckCraftMin" type="button"></button>
     <button id="deckCraftZoom" type="button"></button><button id="deckCraftFullscreen" type="button"><i class="ri-fullscreen-line"></i></button>
   </header>
-  <div id="powerSlideSuperMenu" role="toolbar" aria-label="PowerSlideSuper menu"><span>PowerSlideSuper</span><button id="powerSlideSuperBibleBtn" type="button"><i class="ri-book-open-line" aria-hidden="true"></i> Bible App</button></div>
-  <iframe id="deckCraftFrame" src="about:blank" data-src="apps/deckcraft-web/index.html?blank&v=super109web1" title="PowerSlidePro" loading="lazy" allow="clipboard-read; clipboard-write; fullscreen"></iframe>
+  <div id="powerSlideSuperMenu" data-app-drag role="toolbar" aria-label="PowerSlideSuper menu"><span>PowerSlideSuper</span><button id="powerSlideSuperBibleBtn" type="button"><i class="ri-book-open-line" aria-hidden="true"></i> Bible App</button></div>
+  <iframe id="deckCraftFrame" src="about:blank" data-src="apps/deckcraft-web/index.html?blank&tahoe84=1&v=super109toolbar1" title="PowerSlidePro" loading="lazy" allow="clipboard-read; clipboard-write; fullscreen"></iframe>
   <i class="desktop-app-drag-edge top" data-app-drag></i><i class="desktop-app-drag-edge bottom" data-app-drag></i><i class="desktop-app-drag-edge left" data-app-drag></i><i class="desktop-app-drag-edge right" data-app-drag></i>
   <i class="desktop-app-resize n" data-app-resize="n"></i><i class="desktop-app-resize s" data-app-resize="s"></i><i class="desktop-app-resize w" data-app-resize="w"></i><i class="desktop-app-resize e" data-app-resize="e"></i><i class="desktop-app-resize nw" data-app-resize="nw"></i><i class="desktop-app-resize ne" data-app-resize="ne"></i><i class="desktop-app-resize sw" data-app-resize="sw"></i><i class="desktop-app-resize se" data-app-resize="se"></i>
 </section>
@@ -4712,6 +4715,7 @@ function bindDesktopApps(){
  bindFloatingControl($("#deckCraftLauncher"),"deckCraftLauncherPos",()=>openDesktopApp("deckcraft"),{left:442,bottom:22});
  bindFloatingControl($("#powerSlideSuperLauncher"),"powerSlideSuperLauncherPos",()=>openDesktopApp("deckcraft",true),{});
  $("#powerSlideSuperBibleBtn").onclick=()=>openDesktopApp("holybible");
+ $("#powerSlideSuperMenu").ondblclick=e=>{if(innerWidth>760&&!e.target.closest("button,input,select,a"))zoomDesktopApp("deckcraft")};
  bindFloatingControl($("#vectorLauncher"),"vectorLauncherPos",()=>openDesktopApp("vector"),{left:1020,bottom:22});
  bindFloatingControl($("#photoLauncher"),"photoLauncherPos",()=>openDesktopApp("photo"),{left:1090,bottom:22});
  bindFloatingControl($("#pdfLauncher"),"pdfLauncherPos",()=>openDesktopApp("pdf"),{left:1160,bottom:22});
@@ -4796,6 +4800,13 @@ function bindDesktopApps(){
    }
    if(d.type==="tahoe-scripture-result"){
     if(e.origin===location.origin&&e.source===$("#deckCraftFrame")?.contentWindow)$("#superScriptureFrame")?.contentWindow?.postMessage({type:"pssuper-scripture-result",id:d.id,status:d.status},location.origin);
+    return;
+   }
+   if(d.type==="tahoe-app-command"&&["super-toolbar-ready","open-bible-app"].includes(d.command)){
+    if(e.origin!==location.origin||e.source!==$("#deckCraftFrame")?.contentWindow||d.app!=="deckcraft")return;
+    const win=$("#deckCraftWindow");
+    if(d.command==="super-toolbar-ready")win?.classList.add("super-unified-toolbar");
+    else if(win?.classList.contains("powerslidesuper-mode")&&canUseDesktopApps())openDesktopApp("holybible");
     return;
    }
    if(d.type==="tahoe-app-command"&&d.command==="search-scripture"){
@@ -7064,7 +7075,7 @@ function handlePwaLaunchShortcut(){
 }
 window.addEventListener("load",handlePwaLaunchShortcut,{once:true});
 
-if('serviceWorker' in navigator&&location.protocol!=='file:'){window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js?v=84-super109web1',{scope:'./',updateViaCache:'none'}).catch(()=>{}),{once:true})}
+if('serviceWorker' in navigator&&location.protocol!=='file:'){window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js?v=84-super109toolbar1',{scope:'./',updateViaCache:'none'}).catch(()=>{}),{once:true})}
 
 /* Bind core controls before optional app modules: one failed module must never freeze Tahoe. */
 const tahoeSafeInit=(label,fn)=>{try{fn()}catch(e){console.error("[Tahoe startup] "+label,e);try{sessionStorage.setItem("tahoe.lastStartupError",label+": "+String(e?.message||e))}catch{}}};
