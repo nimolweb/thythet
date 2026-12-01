@@ -36,9 +36,9 @@
   <script src="./font-manager.js" defer></script>
   
 <script type="module">
-import init, * as bindings from './deckcraft-web-53ea148ead87f05f.js';
+import init, * as bindings from './deckcraft-web-8729a73693a00328.js';
 
-const wasm = await init({ module_or_path: './deckcraft-web-34222203dc2087ce_bg.wasm' });
+const wasm = await init({ module_or_path: './deckcraft-web-505ce5a7337190d8_bg.wasm' });
 
 
 window.wasmBindings = bindings;
@@ -54,7 +54,7 @@ dispatchEvent(new CustomEvent("TrunkApplicationStarted", {detail: {wasm}}));
     #deckcraft_loading { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
       color: #b8b8b8; font: 14px system-ui, sans-serif; pointer-events: none; }
   </style>
-<link rel="modulepreload" href="./deckcraft-web-53ea148ead87f05f.js" crossorigin="anonymous" integrity="sha384-bIvycmKzfP85/PaSjz6U8M3XJB4zblj0mOWy/xAtMTRrKA/vQMf+rPiLwhJthP5A"><link rel="preload" href="./deckcraft-web-34222203dc2087ce_bg.wasm" crossorigin="anonymous" integrity="sha384-+Nn3ZJlqcZfJTasPUUITxd5twWRSLP5ZiQVYietF3G6sxekGIAfPakr0L7DpoZof" as="fetch" type="application/wasm"></head>
+<link rel="modulepreload" href="./deckcraft-web-8729a73693a00328.js" crossorigin="anonymous" integrity="sha384-MsIDdHIcIOWDHvOa/Jh1wO8SKucqQzb7D+ukjcMdZkAonSQGhF/WuBpYeQheq6xM"><link rel="preload" href="./deckcraft-web-505ce5a7337190d8_bg.wasm" crossorigin="anonymous" integrity="sha384-MHuaZV22AzFfY0X9uz/TtgQDus0/7y4lJwC3Goa9Ejx/lQDBCjVvOjNMWVPbnb7c" as="fetch" type="application/wasm"></head>
 <body>
   <canvas id="deckcraft_canvas"></canvas>
   <div id="deckcraft_loading">Loading PowerSlidePro&hellip;</div>
