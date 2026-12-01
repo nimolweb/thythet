@@ -1,4 +1,4 @@
-name: Build PowerSlideSuper v1.0.4
+name: Build PowerSlideSuper v1.0.5
 
 on:
   workflow_dispatch:
@@ -12,7 +12,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: powerslidepro-powerslidesuper-v104
+  group: powerslidepro-powerslidesuper-v105
   cancel-in-progress: false
 
 jobs:
@@ -101,28 +101,37 @@ jobs:
           }
           console.log('Fresh renderer is valid and referenced by its HTML; source feature checks passed.');
           JS
+      - name: Prepare pinned Inter fonts for offline use
+        run: bash powerslidesuper/powerslidepro-desktop/scripts/prepare-inter.sh
       - name: Validate and stage the desktop application
         working-directory: powerslidesuper/powerslidepro-desktop
         run: |
-          node -e "if(require('./package.json').version!=='1.0.4')process.exit(1)"
+          node -e "if(require('./package.json').version!=='1.0.5')process.exit(1)"
           npm run check
           test -s payload/tahoe80/assets/powerslidepro-presenter.html
           test -s payload/tahoe80/assets/js/powerslidepro-live-v1.js
       - uses: actions/upload-artifact@v4
         with:
-          name: powerslidesuper-104-desktop-source
+          name: powerslidesuper-105-desktop-source
           path: powerslidesuper/powerslidepro-desktop/
           if-no-files-found: error
           retention-days: 2
           include-hidden-files: true
       - uses: actions/upload-artifact@v4
         with:
-          name: powerslidesuper-104-web
+          name: powerslidesuper-105-web
           path: |
             powerslidesuper/apps/deckcraft-web/
           if-no-files-found: error
           retention-days: 7
           include-hidden-files: true
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: powerslidesuper-105-inter
+          path: powerslidesuper/bibleapp-web/assets/fonts/inter/
+          if-no-files-found: error
+          retention-days: 7
 
   package:
     needs: stage
@@ -139,7 +148,7 @@ jobs:
     steps:
       - uses: actions/download-artifact@v4
         with:
-          name: powerslidesuper-104-desktop-source
+          name: powerslidesuper-105-desktop-source
           path: powerslidepro-desktop
       - uses: actions/setup-node@v4
         with:
@@ -160,7 +169,7 @@ jobs:
         run: npm run dist:${{ matrix.target }}
       - uses: actions/upload-artifact@v4
         with:
-          name: powerslidesuper-104-${{ matrix.target }}
+          name: powerslidesuper-105-${{ matrix.target }}
           path: |
             powerslidepro-desktop/dist/*.exe
             powerslidepro-desktop/dist/*.dmg
@@ -183,8 +192,12 @@ jobs:
             powerslidesuper
       - uses: actions/download-artifact@v4
         with:
-          name: powerslidesuper-104-web
+          name: powerslidesuper-105-web
           path: /tmp/powerslidesuper-web
+      - uses: actions/download-artifact@v4
+        with:
+          name: powerslidesuper-105-inter
+          path: /tmp/powerslidesuper-inter
       - name: Publish the compatible renderer in Tahoe84 only
         env:
           SOURCE_SHA: ${{ github.sha }}
@@ -199,6 +212,11 @@ jobs:
           cp -a /tmp/powerslidesuper-web tahoe84/apps/deckcraft-web
           git add -A tahoe84/apps/deckcraft-web
           git add -f tahoe84/apps/deckcraft-web
+          mkdir -p tahoe84/scripture/assets/fonts/inter
+          cp -a /tmp/powerslidesuper-inter/. tahoe84/scripture/assets/fonts/inter/
+          for weight in 400 600 700; do test -s "tahoe84/scripture/assets/fonts/inter/inter-latin-${weight}-normal.woff2"; done
+          test -s tahoe84/scripture/assets/fonts/inter/OFL.txt
+          git add -f tahoe84/scripture/assets/fonts/inter
           if ! git diff --cached --quiet; then
             git commit -m "Build Tahoe84 compatible PowerSlideSuper Scripture renderer"
             git push origin HEAD:main

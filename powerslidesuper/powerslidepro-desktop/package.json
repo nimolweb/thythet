@@ -1,6 +1,6 @@
 {
   "name": "powerslidesuper",
-  "version": "1.0.4",
+  "version": "1.0.5",
   "private": true,
   "description": "PowerSlideSuper — PowerSlidePro presentation editor and Bible App",
   "main": "main.cjs",
@@ -52,7 +52,9 @@
       "allowToChangeInstallationDirectory": true,
       "createDesktopShortcut": true,
       "createStartMenuShortcut": true,
-      "perMachine": true
+      "perMachine": true,
+      "installerIcon": "build/icon.ico",
+      "uninstallerIcon": "build/icon.ico"
     },
     "artifactName": "PowerSlideSuper-${version}-${os}-${arch}.${ext}",
     "publish": [

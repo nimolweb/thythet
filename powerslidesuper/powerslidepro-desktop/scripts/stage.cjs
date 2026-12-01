@@ -22,6 +22,8 @@ fs.rmSync(output, { recursive: true, force: true });
   'data/books'
 ].forEach(copy);
 fs.copyFileSync(path.join(tahoe, 'powerslidepro-desktop', 'shell.html'), dst('index.html'));
+fs.mkdirSync(dst('brand'),{recursive:true});
+fs.copyFileSync(path.join(__dirname,'..','build','icon.png'),dst('brand/icon.png'));
 const books = fs.readdirSync(dst('data/books')).filter((f) => f.endsWith('.json'));
 const web = fs.readdirSync(dst('apps/deckcraft-web'));
 const khmer = fs.readdirSync(dst('assets/fonts/khmer-os')).filter((f) => f.endsWith('.ttf'));
@@ -42,6 +44,7 @@ const bibleSrc=path.join(tahoe,'bibleapp-web');
 const bibleDst=path.resolve(__dirname,'..','payload','bibleapp');
 fs.rmSync(bibleDst,{recursive:true,force:true});
 fs.cpSync(bibleSrc,bibleDst,{recursive:true});
+for(const name of ['inter-latin-400-normal.woff2','inter-latin-600-normal.woff2','inter-latin-700-normal.woff2','OFL.txt']){const f=path.join(bibleDst,'assets/fonts/inter',name);if(!fs.existsSync(f)||fs.statSync(f).size<100)throw Error('Missing bundled Inter asset: '+name);}
 if(fs.existsSync(path.join(bibleDst,'data','books')))throw Error('Duplicate Bible books');
 const manifest=JSON.parse(fs.readFileSync(path.join(bibleDst,'data','manifest.json'),'utf8'));
 if(manifest.books.length!==66||manifest.books.some(b=>!fs.existsSync(dst('data/books/'+b.id+'.json'))))throw Error('Bible manifest mismatch');

@@ -53,7 +53,7 @@ function createBibleIntegration(payload, focusEditor, getEditor) {
   });
   function openSearch(){
     if(searchWin&&!searchWin.isDestroyed()){if(searchWin.isMinimized())searchWin.restore();searchWin.show();searchWin.focus();return;}
-    searchWin=new BrowserWindow({title:'Search Scripture — PowerSlideSuper',width:920,height:760,minWidth:480,minHeight:420,show:false,webPreferences:{session:ses,preload:path.join(__dirname,'bible-preload.cjs'),sandbox:true,contextIsolation:true,nodeIntegration:false,webSecurity:true}});
+    searchWin=new BrowserWindow({icon:path.join(__dirname,'build','icon.png'),title:'Search Scripture — PowerSlideSuper',width:920,height:760,minWidth:480,minHeight:420,show:false,webPreferences:{session:ses,preload:path.join(__dirname,'bible-preload.cjs'),sandbox:true,contextIsolation:true,nodeIntegration:false,webSecurity:true}});
     searchWin.webContents.setWindowOpenHandler(()=>({action:'deny'}));
     searchWin.webContents.on('will-navigate',(event,url)=>{if(url!==URL_ROOT+'scripture-search.html')event.preventDefault();});
     searchWin.once('ready-to-show',()=>searchWin?.show());
@@ -62,7 +62,7 @@ function createBibleIntegration(payload, focusEditor, getEditor) {
   }
   function openBible(){
     if(win&&!win.isDestroyed()){if(win.isMinimized())win.restore();win.show();win.focus();return;}
-    win=new BrowserWindow({title:'Bible App — PowerSlideSuper',width:1280,height:820,minWidth:800,minHeight:560,show:false,webPreferences:{session:ses,preload:path.join(__dirname,'bible-preload.cjs'),sandbox:true,contextIsolation:true,nodeIntegration:false,webSecurity:true}});
+    win=new BrowserWindow({icon:path.join(__dirname,'build','icon.png'),title:'Bible App — PowerSlideSuper',width:1280,height:820,minWidth:800,minHeight:560,show:false,webPreferences:{session:ses,preload:path.join(__dirname,'bible-preload.cjs'),sandbox:true,contextIsolation:true,nodeIntegration:false,webSecurity:true}});
     win.webContents.setWindowOpenHandler(({url})=>{external(url);return {action:'deny'};});
     win.webContents.on('will-navigate',(event,url)=>{if(!url.startsWith(URL_ROOT)){event.preventDefault();external(url);}});
     win.once('ready-to-show',()=>{if(win&&!win.isDestroyed())win.show();});

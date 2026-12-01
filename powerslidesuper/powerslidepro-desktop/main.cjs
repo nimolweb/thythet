@@ -323,6 +323,7 @@ function createMainWindow() {
       return {
         action: 'allow',
         overrideBrowserWindowOptions: {
+          icon: APP_ICON,
           title: isPresenter?'PowerSlidePro — Presenter View':'PowerSlidePro — Audience',
           width: isPresenter?1240:1280, height: isPresenter?820:720, backgroundColor: '#000', show: false,
           webPreferences: {
@@ -341,6 +342,7 @@ function createMainWindow() {
 }
 
 if (ownsInstance) app.whenReady().then(async () => {
+  if (process.platform === 'win32') app.setAppUserModelId('com.thythet.powerslidesuper');
   server = http.createServer(respond);
   try {
     await new Promise((resolve, reject) => {

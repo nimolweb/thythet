@@ -13,3 +13,11 @@ assert warm/len(opaque)>0.22,(warm,len(opaque))
 app=Image.open(root/"build"/"icon.ico").convert("RGBA")
 assert app.size == (256,256)
 print("Confirmed orange document icon distinct from application icon:",p.name,"warm fraction",round(warm/len(opaque),3))
+
+# Validate the app icon against the approved image, not the document icon.
+from PIL import ImageChops
+source=Image.open(root/'brand'/'powerslidesuper-logo.webp').convert('RGBA')
+expected=source.resize((256,256),Image.Resampling.LANCZOS)
+assert ImageChops.difference(app,expected).getbbox() is None or app.tobytes()==expected.tobytes(), 'Application ICO differs from the approved artwork'
+assert (root/'build'/'icon.icns').stat().st_size>100
+print('PowerSlideSuper application icons generated from the approved orange logo.')

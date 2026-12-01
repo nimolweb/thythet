@@ -1,14 +1,14 @@
 #!/usr/bin/env python3
-"""Generate separate app and document icons for PowerSlidePro installers."""
+"""Generate separate app and document icons for PowerSlideSuper installers."""
 from pathlib import Path
 from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[1]
-SOURCE = ROOT / 'brand' / 'icon-source.png'
+SOURCE = ROOT / 'brand' / 'powerslidesuper-logo.webp'
 BUILD = ROOT / 'build'
 BUILD.mkdir(parents=True, exist_ok=True)
 if not SOURCE.is_file():
-    raise SystemExit('Missing PowerSlidePro branding image')
+    raise SystemExit('Missing approved PowerSlideSuper branding image')
 
 logo = Image.open(SOURCE).convert('RGBA')
 if logo.width != logo.height:
@@ -23,7 +23,7 @@ square(256).save(BUILD / 'icon.ico', format='ICO', sizes=[
     (16,16),(24,24),(32,32),(48,48),(64,64),(128,128),(256,256)])
 square(1024).save(BUILD / 'icon.icns', format='ICNS')
 # Dedicated document icon: the user's ORANGE cross + slide artwork.
-# Keep it separate from the PowerSlidePro application icon.
+# Keep it separate from the PowerSlideSuper application icon.
 DOCUMENT_SOURCE = ROOT / 'brand' / 'deckcraft-file-source.png'
 if not DOCUMENT_SOURCE.is_file():
     raise SystemExit('Missing .deckcraft file-type artwork')
