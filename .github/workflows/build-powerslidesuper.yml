@@ -7,6 +7,8 @@ on:
     paths:
       - '.github/workflows/build-powerslidesuper.yml'
       - 'powerslidesuper/**'
+      - 'tahoe84/index.html'
+      - 'tahoe84/sw.js'
 
 permissions:
   contents: read
@@ -207,7 +209,7 @@ jobs:
           set -euo pipefail
           test -s /tmp/powerslidesuper-web/index.html
           git fetch origin "$SOURCE_SHA" --depth=1
-          git diff --quiet "$SOURCE_SHA" HEAD -- powerslidesuper/deckcraft-src powerslidesuper/powerslidepro-desktop powerslidesuper/bibleapp-web tahoe84/index.html
+          git diff --quiet "$SOURCE_SHA" HEAD -- powerslidesuper/deckcraft-src powerslidesuper/powerslidepro-desktop powerslidesuper/bibleapp-web
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           rm -rf tahoe84/apps/deckcraft-web
