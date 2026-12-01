@@ -64,15 +64,15 @@ async function init(){
 function mount(){
  root=make("section","");root.id="pssuper-inline-scripture";root.setAttribute("aria-label","Quick Bible Search");
  const style=make("style");style.textContent=`
- #pssuper-inline-scripture{position:fixed;z-index:2147481000;display:flex;flex-direction:column;box-sizing:border-box;overflow:hidden;gap:3px;background:#f5f5f7;color:#25252a;font:12px/1.35 system-ui,sans-serif;padding:0 2px;--qs-border:#c5c7ce}
+ #pssuper-inline-scripture{position:fixed;z-index:2147481000;display:flex;flex-direction:column;box-sizing:border-box;overflow:hidden;gap:3px;background:#f5f5f7;color:#25252a;font:12px/1.35 system-ui,sans-serif;padding:4px 3px 2px;--qs-border:#c5c7ce}
  #pssuper-inline-scripture[hidden],#pssuper-inline-scripture [hidden]{display:none!important}
  #pssuper-inline-scripture.dark{background:#26282d;color:#eee;--qs-border:#666}
- #pssuper-inline-scripture .qs-top{display:flex;align-items:center;gap:5px;flex:none}
+ #pssuper-inline-scripture .qs-top{display:flex;align-items:center;gap:5px;flex:none;min-width:0;padding:1px 0 2px}
  #pssuper-inline-scripture svg{width:20px;height:20px;display:block}
  #pssuper-inline-scripture input{box-sizing:border-box;height:25px;min-width:0;border:1px solid var(--qs-border);border-radius:15px;padding:2px 9px;background:transparent;color:inherit;font:inherit}
- #pssuper-inline-scripture input:first-of-type{flex:2}
- #pssuper-inline-scripture input:nth-of-type(2){flex:3}
- #pssuper-inline-scripture input:focus{outline:1px solid #169bd5}
+ #pssuper-inline-scripture input:first-of-type{flex:0 1 min(32%,220px);width:min(32%,220px);max-width:220px}
+ #pssuper-inline-scripture input:nth-of-type(2){flex:1 1 0;width:0}
+ #pssuper-inline-scripture input:focus{border-color:#169bd5;outline:1px solid #169bd5;outline-offset:0}
  #pssuper-inline-scripture button{font:inherit;color:inherit;cursor:pointer;border:0;background:transparent}
  #pssuper-inline-scripture button:focus-visible{outline:2px solid #1677dd}
  #pssuper-inline-scripture .qs-action{padding:1px;flex:0 0 23px;height:23px;border-radius:5px}
