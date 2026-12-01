@@ -167,6 +167,11 @@ window.addEventListener("message",e=>{
     detached=true;detaching=false;if(latest)toPresenter(stateMessage());refreshButton();break;
    case "focus":
     if(presenterVisible())presenter.focus();break;
+   case "scripture-now": {
+    latest={index:d.index||"0",blank:""};
+    const message={type:"pspro-audience-data",name:d.name,data:d.data,index:latest.index};
+    toPresenter(message);toAudience(message);sendState();toPresenter(stateMessage());break;
+   }
    case "data": {
     const message={type:"pspro-audience-data",name:d.name,data:d.data,index:latest?.index||d.index};
     toPresenter(message);toAudience(message);break;

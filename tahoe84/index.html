@@ -4637,7 +4637,7 @@ function openSuperScripture(){
   const dlg=document.createElement("dialog");dlg.id="superScriptureDialog";dlg.setAttribute("aria-label","Search Scripture");
   const bar=document.createElement("header"),title=document.createElement("strong"),close=document.createElement("button"),frame=document.createElement("iframe");
   title.textContent="Search Scripture";close.type="button";close.textContent="×";close.setAttribute("aria-label","Close Search Scripture");close.onclick=()=>dlg.close();
-  frame.id="superScriptureFrame";frame.title="Search Scripture";frame.src="../powerslidesuper/bibleapp-web/scripture-search.html?web=1";frame.allow="clipboard-read; clipboard-write";bar.append(title,close);dlg.append(bar,frame);document.body.append(dlg);scriptureDialog=dlg;
+  frame.id="superScriptureFrame";frame.title="Search Scripture";frame.src="scripture/scripture-search.html?web=1";frame.allow="clipboard-read; clipboard-write";bar.append(title,close);dlg.append(bar,frame);document.body.append(dlg);scriptureDialog=dlg;
  }
  if(!scriptureDialog.open)scriptureDialog.showModal();
 }
@@ -4767,10 +4767,19 @@ function bindDesktopApps(){
  $("#deckCraftClose").onclick=()=>closeDesktopApp("deckcraft");$("#deckCraftMin").onclick=()=>closeDesktopApp("deckcraft");$("#deckCraftZoom").onclick=()=>zoomDesktopApp("deckcraft");$("#deckCraftFullscreen").onclick=()=>toggleDesktopFullscreen("deckcraft");
  window.addEventListener("message",async e=>{
    const d=e.data;if(!d)return;
+   if(d.type==="pssuper-scripture-parse"){
+    if(e.origin!==location.origin||e.source!==$("#superScriptureFrame")?.contentWindow||!canUseDesktopApps()||!$("#deckCraftWindow")?.classList.contains("powerslidesuper-mode"))return;
+    if(typeof d.id!=="string"||d.id.length>100||typeof d.text!=="string"||d.text.length>24000)return;
+    $("#deckCraftFrame").contentWindow.postMessage({type:"tahoe-scripture-parse",id:d.id,text:d.text},location.origin);return;
+   }
+   if(d.type==="tahoe-scripture-plan"){
+    if(e.origin===location.origin&&e.source===$("#deckCraftFrame")?.contentWindow)$("#superScriptureFrame")?.contentWindow?.postMessage({type:"pssuper-scripture-plan",id:d.id,plan:d.plan},location.origin);
+    return;
+   }
    if(d.type==="pssuper-scripture-add"){
     if(e.origin!==location.origin||e.source!==$("#superScriptureFrame")?.contentWindow||!canUseDesktopApps()||!$("#deckCraftWindow")?.classList.contains("powerslidesuper-mode"))return;
-    if(typeof d.id!=="string"||d.id.length>100||typeof d.refs!=="string"||d.refs.length>5000||!d.refs.split("\n").every(x=>/^[A-Z0-9]{3} [1-9]\d*:[1-9]\d*$/.test(x)))return;
-    $("#deckCraftFrame").contentWindow.postMessage({type:"tahoe-scripture-add",id:d.id,refs:d.refs},location.origin);return;
+    if(typeof d.id!=="string"||d.id.length>100||typeof d.refs!=="string"||d.refs.length>5000||!d.refs.split("\n").every(x=>/^[A-Z0-9]{3} [1-9]\d*:[1-9]\d*(?:-[1-9]\d*)?$/.test(x)))return;
+    $("#deckCraftFrame").contentWindow.postMessage({type:"tahoe-scripture-add",id:d.id,refs:d.refs,show:d.show===true?"1":"0"},location.origin);return;
    }
    if(d.type==="tahoe-scripture-result"){
     if(e.origin===location.origin&&e.source===$("#deckCraftFrame")?.contentWindow)$("#superScriptureFrame")?.contentWindow?.postMessage({type:"pssuper-scripture-result",id:d.id,status:d.status},location.origin);
@@ -7284,8 +7293,8 @@ addEventListener("resize",()=>{pinDashboardLauncher();
 </script>
 <script src="assets/js/powerslidepro-cloud.js?v=77compact-dialogs"></script>
 <script src="assets/js/powerslidepro-save-v93.js?v=77compact-dialogs"></script>
-<script src="assets/js/powerslidepro-present-v1.js?v=83fullscreen19"></script>
-<script defer src="assets/js/powerslidepro-downloads.js?v=powerslidesuper-orange1"></script>
+<script src="assets/js/powerslidepro-present-v1.js?v=super102"></script>
+<script defer src="assets/js/powerslidepro-downloads.js?v=super102"></script>
 <script src="assets/js/powerslidepro-live-v1.js?v=83liveedit1"></script>
 <script src="assets/js/thechat-native-shell-v1.js?v=83-unread-badge1"></script>
 

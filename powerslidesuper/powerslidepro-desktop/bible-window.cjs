@@ -33,12 +33,19 @@ function createBibleIntegration(payload, focusEditor, getEditor) {
   ses.setPermissionRequestHandler((_contents,permission,callback)=>callback(permission==='clipboard-sanitized-write'));
   ipcMain.on('pssuper:focus-editor',event=>{if(win&&!win.isDestroyed()&&event.sender===win.webContents)focusEditor();});
   function external(url){try{const u=new URL(url);if(u.protocol==='https:'&&['github.com','www.github.com'].includes(u.hostname))void shell.openExternal(u.href);}catch{}}
-  ipcMain.on('pssuper:scripture-add',(event,id,refs)=>{
+  ipcMain.on('pssuper:scripture-add',(event,id,refs,show)=>{
     if(!searchWin||searchWin.isDestroyed()||event.sender!==searchWin.webContents)return;
-    if(typeof id!=='string'||id.length>100||typeof refs!=='string'||refs.length>5000||!refs.split('\n').every(x=>/^[A-Z0-9]{3} [1-9]\d*:[1-9]\d*$/.test(x)))return;
+    if(typeof id!=='string'||id.length>100||typeof refs!=='string'||refs.length>5000||!refs.split('\n').every(x=>/^[A-Z0-9]{3} [1-9]\d*:[1-9]\d*(?:-[1-9]\d*)?$/.test(x)))return;
     const editor=getEditor();
     if(!editor||editor.isDestroyed()){event.sender.send('pssuper:scripture-result',id,'Open a presentation first.');return;}
-    editor.webContents.send('pssuper:scripture-add',id,refs);
+    editor.webContents.send('pssuper:scripture-add',id,refs,show===true);
+  });
+  ipcMain.on('pssuper:scripture-parse',(event,id,text)=>{
+    if(!searchWin||searchWin.isDestroyed()||event.sender!==searchWin.webContents||typeof id!=='string'||id.length>100||typeof text!=='string'||text.length>24000)return;
+    const editor=getEditor();if(editor&&!editor.isDestroyed())editor.webContents.send('pssuper:scripture-parse',id,text);
+  });
+  ipcMain.on('pssuper:scripture-plan',(event,id,plan)=>{
+    const editor=getEditor();if(editor&&!editor.isDestroyed()&&event.sender===editor.webContents&&searchWin&&!searchWin.isDestroyed()&&typeof id==='string'&&typeof plan==='string'&&plan.length<=200000)searchWin.webContents.send('pssuper:scripture-plan',id,plan);
   });
   ipcMain.on('pssuper:scripture-result',(event,id,status)=>{
     const editor=getEditor();

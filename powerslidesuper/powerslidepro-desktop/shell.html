@@ -200,7 +200,8 @@ function toast(text){
 function send(type,other,target=iframe.contentWindow){
  target?.postMessage(Object.assign({type},other||{}),origin);
 }
-host?.onScriptureAdd?.((id,refs)=>send('tahoe-scripture-add',{id,refs}));
+host?.onScriptureAdd?.((id,refs,show)=>send('tahoe-scripture-add',{id,refs,show:show?'1':'0'}));
+host?.onScriptureParse?.((id,text)=>send('tahoe-scripture-parse',{id,text}));
 function safeName(name){
  return (String(name||'Presentation').replace(/[\\/:*?"<>|]/g,'_').trim().slice(0,90)||'Presentation')+'.deckcraft';
 }
@@ -263,6 +264,8 @@ window.addEventListener('message',async e=>{
    return;
  }else if(data.type==='tahoe-deckcraft-present'){
    window.dispatchEvent(new CustomEvent('powerslidepro-present',{detail:{active:!!data.active,detachedSupported:!!data.detachedSupported}}));
+ }else if(data.type==='tahoe-scripture-plan'){
+   host?.scripturePlan?.(data.id,data.plan);
  }else if(data.type==='tahoe-scripture-result'){
    host?.scriptureResult?.(data.id,data.status);
  }else if(data.type==='tahoe-app-command'){

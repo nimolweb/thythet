@@ -48,7 +48,8 @@ thread_local! {
     static LIVE_FLUSH_PENDING: RefCell<bool> = const { RefCell::new(false) };
     static LIVE_FORCE_PENDING: RefCell<bool> = const { RefCell::new(false) };
     static DETACH_PENDING: RefCell<Vec<String>> = const { RefCell::new(Vec::new()) };
-    static SCRIPTURE_PENDING: RefCell<Vec<(String, String)>> = const { RefCell::new(Vec::new()) };
+    static SCRIPTURE_PENDING: RefCell<Vec<(String, String, bool)>> = const { RefCell::new(Vec::new()) };
+    static SCRIPTURE_PARSE_PENDING: RefCell<Vec<(String, String)>> = const { RefCell::new(Vec::new()) };
     static SCRIPTURE_ENABLED: RefCell<Option<bool>> = const { RefCell::new(None) };
     static REMOTE_SMART_PENDING: RefCell<Vec<String>> = const { RefCell::new(Vec::new()) };
     static REMOTE_SMART_RESULT: RefCell<Option<String>> = const { RefCell::new(None) };
@@ -133,10 +134,16 @@ fn install_cloud_open_receiver() {
             "tahoe-scripture-enabled" => {
                 SCRIPTURE_ENABLED.with(|p| *p.borrow_mut() = Some(val("enabled") == "1"));
             }
+            "tahoe-scripture-parse" => {
+                let (id, text) = (val("id"), val("text"));
+                if !id.is_empty() && id.len() <= 100 && text.len() <= 24000 {
+                    SCRIPTURE_PARSE_PENDING.with(|q| q.borrow_mut().push((id, text)));
+                }
+            }
             "tahoe-scripture-add" => {
                 let (id, refs) = (val("id"), val("refs"));
                 if !id.is_empty() && id.len() <= 100 && !refs.is_empty() && refs.len() <= 5000 {
-                    SCRIPTURE_PENDING.with(|q| q.borrow_mut().push((id, refs)));
+                    SCRIPTURE_PENDING.with(|q| q.borrow_mut().push((id, refs, val("show") == "1")));
                 }
             }
             "tahoe-deckcraft-smart-request" => {
@@ -407,6 +414,8 @@ pub fn start() {
                         scripture_enabled: q.contains("super=1"),
                         scripture_smart: SmartGenerator::default(),
                         scripture_id: String::new(),
+                        scripture_show: false,
+                        scripture_first: 0,
                         remote_smart: SmartGenerator::default(),
                         audience_ready_sent: false,
                         last_show_state: String::new(),
@@ -458,6 +467,8 @@ struct WebShell {
     scripture_enabled: bool,
     scripture_smart: SmartGenerator,
     scripture_id: String,
+    scripture_show: bool,
+    scripture_first: usize,
     remote_smart: SmartGenerator,
     audience_ready_sent: bool,
     last_show_state: String,
@@ -548,8 +559,15 @@ impl eframe::App for WebShell {
             post_parent_presentation("end", "", 0, "");
         }
         SCRIPTURE_ENABLED.with(|p| { if let Some(enabled) = p.borrow_mut().take() { self.scripture_enabled = enabled; } });
+        SCRIPTURE_PARSE_PENDING.with(|q| {
+            for (id, text) in std::mem::take(&mut *q.borrow_mut()) {
+                if self.scripture_enabled && !self.audience_mode && !self.presenter_popup && !self.live_mode {
+                    post_scripture_parse(&id, &scripture_address_plan(&text));
+                }
+            }
+        });
         SCRIPTURE_PENDING.with(|q| {
-            for (id, refs) in std::mem::take(&mut *q.borrow_mut()) {
+            for (id, refs, show_now) in std::mem::take(&mut *q.borrow_mut()) {
                 if !self.scripture_enabled || self.audience_mode || self.presenter_popup || self.live_mode || self.scripture_smart.running || self.smart.running || self.remote_smart.running {
                     post_scripture_result(&id, "Presentation unavailable or another generation is running.");
                     continue;
@@ -558,13 +576,15 @@ impl eframe::App for WebShell {
                 let valid = refs.lines().all(|line| {
                     let Some(reference) = parse_smart_bible_ref(line) else { return false; };
                     line.starts_with(&format!("{} ", reference.book_id)) && reference.chapter > 0
-                        && reference.verse_start > 0 && reference.verse_start == reference.verse_end
+                        && reference.verse_start > 0 && reference.verse_start <= reference.verse_end
                 });
                 if !valid { post_scripture_result(&id, "Invalid Scripture reference."); continue; }
                 self.scripture_smart = SmartGenerator::default();
                 self.scripture_smart.input = refs;
                 request_selected_desktop_font(&self.scripture_smart.font_family);
                 self.scripture_id = id;
+                self.scripture_show = show_now;
+                self.scripture_first = self.app.session.active().map(|d| d.doc.slides.len()).unwrap_or(0);
                 self.scripture_smart.request(ctx, &self.app, false, true);
                 if !self.scripture_smart.running {
                     post_scripture_result(&self.scripture_id, &self.scripture_smart.status);
@@ -575,6 +595,27 @@ impl eframe::App for WebShell {
         if self.scripture_smart.running {
             self.scripture_smart.poll(ctx, &mut self.app);
             if !self.scripture_smart.running {
+                if self.scripture_show && self.scripture_smart.status.starts_with("Added ") {
+                    let index = self.scripture_first;
+                    if let Some(doc) = self.app.session.active().filter(|d| index < d.doc.slides.len()).map(|d| d.doc.clone()) {
+                        let _ = self.app.run("slide.go", json!({"index":index}));
+                        if let Some(show) = self.app.show.as_mut() {
+                            let now = ctx.input(|i| i.time);
+                            show.remote_goto(&doc, index, now);
+                            show.remote_blank("");
+                        } else if self.detached_uid.is_none() {
+                            self.app.close_backstage();
+                            self.app.start_show(index, false);
+                        }
+                        let name = self.app.session.active().map(|d| format!("{}.deckcraft", d.title())).unwrap_or_else(|| "Presentation.deckcraft".into());
+                        if let Ok(v) = self.app.run("file.saveBytes", json!({"format":"deckcraft"})) {
+                            if let Some(data) = v.get("data").and_then(serde_json::Value::as_str) {
+                                post_parent_presentation("scripture-now", data, index, &name);
+                            }
+                        }
+                    }
+                }
+                self.scripture_show = false;
                 post_scripture_result(&self.scripture_id, &self.scripture_smart.status);
                 self.scripture_id.clear();
             }
@@ -2608,7 +2649,12 @@ fn normalize_digits(s: &str) -> String {
 }
 
 fn repair_smart_refs(s: &str) -> String {
-    normalize_digits(s).replace('៖', ":").replace('–', "-").replace('—', "-")
+    let normalized = normalize_digits(s).replace('៖', ":").replace('–', "-").replace('—', "-");
+    let chars: Vec<char> = normalized.chars().collect();
+    chars.iter().enumerate().map(|(i, &c)| {
+        if matches!(c, ';' | '.') && chars[..i].iter().rev().find(|c| !c.is_whitespace()).is_some_and(|c| c.is_ascii_digit())
+            && chars[i+1..].iter().find(|c| !c.is_whitespace()).is_some_and(|c| c.is_ascii_digit()) { ':' } else { c }
+    }).collect()
 }
 
 fn normalize_book_key(s: &str) -> String {
@@ -2731,7 +2777,7 @@ fn display_smart_book_name(id: &str, name: &str) -> String {
 /// Repair Refs now expands recognized abbreviations as well as Khmer digits and
 /// verse-range punctuation. Non-reference lines, including headings, are preserved.
 fn expand_smart_refs(input: &str) -> String {
-    input.split('\n').map(|original| {
+    smart_reference_lines(input).iter().map(|original| {
         let cleaned = repair_smart_refs(original);
         let Some(reference) = parse_smart_bible_ref(&cleaned) else { return cleaned };
         let book = display_smart_book_name(&reference.book_id, &reference.book_name);
@@ -2772,13 +2818,14 @@ fn parse_smart_bible_ref(line: &str) -> Option<SmartBibleRef> {
     let (book_id, book_name) = resolve_smart_book(book_raw)?;
     let mut parts = right.splitn(2, '-');
     let verse_start: usize = parts.next()?.trim().parse().ok()?;
-    let verse_end: usize = parts.next().and_then(|x| x.trim().parse().ok()).unwrap_or(verse_start);
+    let verse_end: usize = match parts.next() { Some(x) => x.trim().parse().ok()?, None => verse_start };
+    if chapter == 0 || verse_start == 0 || verse_end < verse_start { return None; }
     Some(SmartBibleRef {
         book_id: book_id.to_string(),
         book_name: book_name.to_string(),
         chapter,
         verse_start,
-        verse_end: verse_end.max(verse_start),
+        verse_end,
     })
 }
 
@@ -2793,6 +2840,66 @@ fn is_service_time_heading(line: &str) -> bool {
         .any(|word| compact.contains(word) && compact.chars().any(|c| c.is_ascii_digit()) && compact.contains(':'))
 }
 
+// Shared line normalization for Smart Generate, Repair Refs and Search Address.
+fn smart_reference_lines(input: &str) -> Vec<String> {
+    let mut result = Vec::new();
+    for raw in input.lines() {
+        let line = raw.trim();
+        if is_service_time_heading(line) || line.starts_with("ចំណងជើង") || !line.contains(',') {
+            result.push(line.to_owned());
+            continue;
+        }
+        let mut group = Vec::new();
+        let mut previous: Option<SmartBibleRef> = None;
+        let mut valid = true;
+        for part in line.split(',').map(str::trim).filter(|s| !s.is_empty()) {
+            let cleaned = repair_smart_refs(part);
+            let parsed = parse_smart_bible_ref(&cleaned).or_else(|| {
+                let p = previous.as_ref()?;
+                if !cleaned.chars().all(|c| c.is_ascii_digit() || c == '-' || c.is_whitespace()) { return None; }
+                parse_smart_bible_ref(&format!("{} {}:{}", p.book_id, p.chapter, cleaned))
+            });
+            if let Some(r) = parsed {
+                group.push(format!("{} {}:{}-{}", r.book_id, r.chapter, r.verse_start, r.verse_end));
+                previous = Some(r);
+            } else { valid = false; break; }
+        }
+        if valid && !group.is_empty() { result.extend(group); } else { result.push(line.to_owned()); }
+    }
+    result
+}
+
+fn scripture_address_plan(input: &str) -> String {
+    let mut rows = Vec::new();
+    for line in smart_reference_lines(input) {
+        let line = line.trim();
+        if line.is_empty() || line == "." { continue; }
+        if is_service_time_heading(line) || line.starts_with("ចំណងជើង") {
+            rows.push(json!({"kind":"heading","text":line})); continue;
+        }
+        if let Some(r) = parse_smart_bible_ref(line) {
+            rows.push(json!({"kind":"ref","id":r.book_id,"name":r.book_name,"chapter":r.chapter,"start":r.verse_start,"end":r.verse_end})); continue;
+        }
+        let cleaned = repair_smart_refs(line);
+        if !cleaned.contains(':') {
+            // Exact book names take precedence over a trailing chapter digit.
+            if let Some((id,name,_)) = bible_data::BOOKS.iter().find(|(id,name,_)| cleaned.eq_ignore_ascii_case(id) || numbered_book_key(&cleaned)==numbered_book_key(name)) {
+                rows.push(json!({"kind":"book","id":id,"name":name})); continue;
+            }
+            let split = cleaned.trim_end_matches(|c:char| c.is_ascii_digit()).len();
+            if split < cleaned.len() {
+                if let (Some((id,name)),Ok(chapter)) = (resolve_smart_book(cleaned[..split].trim()),cleaned[split..].parse::<usize>()) {
+                    if chapter > 0 { rows.push(json!({"kind":"chapter","id":id,"name":name,"chapter":chapter})); continue; }
+                }
+            } else if let Some((id,name)) = resolve_smart_book(&cleaned) {
+                rows.push(json!({"kind":"book","id":id,"name":name})); continue;
+            }
+        }
+        rows.push(json!({"kind":"warning","text":format!("Unrecognized or ambiguous reference: {line}")}));
+    }
+    serde_json::Value::Array(rows).to_string()
+}
+
 fn parse_smart_tokens(input: &str) -> Result<Vec<SmartToken>, String> {
     let mut out = Vec::new();
     let mut text = Vec::<String>::new();
@@ -2805,9 +2912,9 @@ fn parse_smart_tokens(input: &str) -> Result<Vec<SmartToken>, String> {
             text.clear();
         }
     };
-    for raw in input.lines() {
+    for raw in smart_reference_lines(input) {
         let line = raw.trim();
-        if line.is_empty() {
+        if line.is_empty() || line == "." {
             flush(&mut out, &mut text);
             continue;
         }
@@ -3010,6 +3117,15 @@ fn text_body_plain(body: &deckcraft_engine::model::text::TextBody) -> String {
         .join("\n")
 }
 
+fn post_scripture_parse(id: &str, plan: &str) {
+    let Some(win) = web_sys::window() else { return };
+    let Ok(Some(parent)) = win.parent() else { return };
+    let payload = js_sys::Object::new();
+    for (key,value) in [("type","tahoe-scripture-plan"),("id",id),("plan",plan)] {
+        let _ = js_sys::Reflect::set(&payload, &key.into(), &value.into());
+    }
+    let _ = parent.post_message(&payload.into(), &win.location().origin().unwrap_or_default());
+}
 fn post_scripture_result(id: &str, status: &str) {
     let Some(win) = web_sys::window() else { return };
     let Ok(Some(parent)) = win.parent() else { return };

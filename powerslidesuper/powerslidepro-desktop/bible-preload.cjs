@@ -1,3 +1,3 @@
 'use strict';
 const {contextBridge,ipcRenderer}=require('electron');
-contextBridge.exposeInMainWorld('powerSlideSuper',{openEditor:()=>ipcRenderer.send('pssuper:focus-editor'),addScripture:(id,refs)=>ipcRenderer.send('pssuper:scripture-add',id,refs),onScriptureResult:callback=>{if(typeof callback==='function')ipcRenderer.on('pssuper:scripture-result',(_event,id,status)=>callback(id,status));}});
+contextBridge.exposeInMainWorld('powerSlideSuper',{openEditor:()=>ipcRenderer.send('pssuper:focus-editor'),addScripture:(id,refs,show)=>ipcRenderer.send('pssuper:scripture-add',id,refs,show===true),parseScripture:(id,text)=>ipcRenderer.send('pssuper:scripture-parse',id,text),onScripturePlan:callback=>{if(typeof callback==='function')ipcRenderer.on('pssuper:scripture-plan',(_event,id,plan)=>callback(id,plan));},onScriptureResult:callback=>{if(typeof callback==='function')ipcRenderer.on('pssuper:scripture-result',(_event,id,status)=>callback(id,status));}});

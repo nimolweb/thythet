@@ -1,4 +1,4 @@
-name: Build PowerSlideSuper v1.0.1
+name: Build PowerSlideSuper v1.0.2
 
 on:
   workflow_dispatch:
@@ -12,7 +12,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: powerslidepro-powerslidesuper-v101
+  group: powerslidepro-powerslidesuper-v102
   cancel-in-progress: false
 
 jobs:
@@ -102,20 +102,20 @@ jobs:
       - name: Validate and stage the desktop application
         working-directory: powerslidesuper/powerslidepro-desktop
         run: |
-          node -e "if(require('./package.json').version!=='1.0.1')process.exit(1)"
+          node -e "if(require('./package.json').version!=='1.0.2')process.exit(1)"
           npm run check
           test -s payload/tahoe80/assets/powerslidepro-presenter.html
           test -s payload/tahoe80/assets/js/powerslidepro-live-v1.js
       - uses: actions/upload-artifact@v4
         with:
-          name: powerslidesuper-101-desktop-source
+          name: powerslidesuper-102-desktop-source
           path: powerslidesuper/powerslidepro-desktop/
           if-no-files-found: error
           retention-days: 2
           include-hidden-files: true
       - uses: actions/upload-artifact@v4
         with:
-          name: powerslidesuper-101-web
+          name: powerslidesuper-102-web
           path: |
             powerslidesuper/apps/deckcraft-web/
           if-no-files-found: error
@@ -137,7 +137,7 @@ jobs:
     steps:
       - uses: actions/download-artifact@v4
         with:
-          name: powerslidesuper-101-desktop-source
+          name: powerslidesuper-102-desktop-source
           path: powerslidepro-desktop
       - uses: actions/setup-node@v4
         with:
@@ -158,7 +158,7 @@ jobs:
         run: npm run dist:${{ matrix.target }}
       - uses: actions/upload-artifact@v4
         with:
-          name: powerslidesuper-101-${{ matrix.target }}
+          name: powerslidesuper-102-${{ matrix.target }}
           path: |
             powerslidepro-desktop/dist/*.exe
             powerslidepro-desktop/dist/*.dmg
@@ -181,7 +181,7 @@ jobs:
             powerslidesuper
       - uses: actions/download-artifact@v4
         with:
-          name: powerslidesuper-101-web
+          name: powerslidesuper-102-web
           path: /tmp/powerslidesuper-web
       - name: Publish the compatible renderer in Tahoe84 only
         env:
