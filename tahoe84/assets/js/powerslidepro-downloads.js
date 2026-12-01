@@ -193,7 +193,7 @@ btn.addEventListener('click',()=>{
  const bibleVerify=el('a','sw-download','Verify HolyBible SHA-256');bibleVerify.href=BIBLE_CHECKSUM;bibleVerify.target='_blank';bibleVerify.rel='noopener noreferrer';
  const superHeading=el('div','sw-platform-heading','Combined desktop software');
  const superApp=el('section','sw-app'),superLogo=el('img','sw-logo');
- superLogo.src='assets/powerslidepro-logo.png';superLogo.alt='PowerSlideSuper';
+ superLogo.src='assets/powerslidesuper-logo.webp';superLogo.alt='PowerSlideSuper';
  const superInfo=el('div');superInfo.append(el('div','sw-app-title','PowerSlideSuper'),el('div','sw-app-sub','PowerSlidePro + BibleApp · One installer · 66 books'));
  const superBadge=el('span','sw-beta','v'+SUPER_VERSION+' · TEST');
  superApp.append(superLogo,superInfo,superBadge);
