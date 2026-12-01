@@ -1,0 +1,366 @@
+{
+  "status": "pending-license-review",
+  "selectedCount": 39,
+  "excludedFiles": [
+    "KhmerOSb.ttf",
+    "KhmerOScontent.ttf",
+    "KhmerOSsiemreap.ttf",
+    "KhmerOSsys.ttf",
+    "KhmerOSmuollight.ttf"
+  ],
+  "notes": "Selection only. No font files are published by this manifest. Application fonts remain unchanged. Do not publish the ZIP until redistribution rights, exact file provenance, and license notices for every selected font have been documented.",
+  "upstream": "https://github.com/KhmerSoftwareInitiative/khmer-unicode-fonts",
+  "fonts": [
+    {
+      "name": "Battambang",
+      "file": "Battambang-Regular.ttf",
+      "weight": 400,
+      "gitBlob": null,
+      "source": "https://raw.githubusercontent.com/google/fonts/main/ofl/battambang/Battambang-Regular.ttf",
+      "licenseReview": "Verify exact Google Fonts download and OFL",
+      "upstreamPath": null
+    },
+    {
+      "name": "Kantumruy Pro",
+      "file": "KantumruyPro[wght].ttf",
+      "weight": 400,
+      "gitBlob": null,
+      "source": "https://raw.githubusercontent.com/google/fonts/main/ofl/kantumruypro/KantumruyPro[wght].ttf",
+      "licenseReview": "Verify exact Google Fonts download and OFL",
+      "upstreamPath": null
+    },
+    {
+      "name": "Hanuman",
+      "file": "Hanuman[wght].ttf",
+      "weight": 400,
+      "gitBlob": null,
+      "source": "https://raw.githubusercontent.com/google/fonts/main/ofl/hanuman/Hanuman[wght].ttf",
+      "licenseReview": "Verify exact Google Fonts download and OFL",
+      "upstreamPath": null
+    },
+    {
+      "name": "Noto Sans Khmer",
+      "file": "NotoSansKhmer[wdth,wght].ttf",
+      "weight": 400,
+      "gitBlob": null,
+      "source": "https://raw.githubusercontent.com/google/fonts/main/ofl/notosanskhmer/NotoSansKhmer[wdth,wght].ttf",
+      "licenseReview": "Verify exact Google Fonts download and OFL",
+      "upstreamPath": null
+    },
+    {
+      "name": "Khmer OS Siemreap",
+      "file": "khmer-os/!KhmerOSSiemreap.ttf",
+      "weight": 400,
+      "gitBlob": "4493b64256fdab7595cc71e987b6faac5420c78b",
+      "source": "powerslidesuper/assets/fonts/khmer-os/!KhmerOSSiemreap.ttf",
+      "licenseReview": "Pending individual redistribution review",
+      "upstreamPath": null
+    },
+    {
+      "name": "Khmer OS Battambang-Kh Auto",
+      "file": "khmer-os/Khmer OS Battambang-Kh Auto.ttf",
+      "weight": 400,
+      "gitBlob": "ada8d32ff189a0a195444696c4031e267cad2753",
+      "source": "powerslidesuper/assets/fonts/khmer-os/Khmer OS Battambang-Kh Auto.ttf",
+      "licenseReview": "Pending individual redistribution review",
+      "upstreamPath": null
+    },
+    {
+      "name": "Khmer OS Content-Kh Auto",
+      "file": "khmer-os/Khmer OS Content-Kh Auto.ttf",
+      "weight": 400,
+      "gitBlob": "95b87fc4e11b186d91c0a840b469923ae1c5adb7",
+      "source": "powerslidesuper/assets/fonts/khmer-os/Khmer OS Content-Kh Auto.ttf",
+      "licenseReview": "Pending individual redistribution review",
+      "upstreamPath": null
+    },
+    {
+      "name": "Khmer OS Fasthand-Kh Auto",
+      "file": "khmer-os/Khmer OS Fasthand-Kh Auto.ttf",
+      "weight": 400,
+      "gitBlob": "acffe02e877ee0e6087c2f4b11e95b4473078838",
+      "source": "powerslidesuper/assets/fonts/khmer-os/Khmer OS Fasthand-Kh Auto.ttf",
+      "licenseReview": "Pending individual redistribution review",
+      "upstreamPath": null
+    },
+    {
+      "name": "Khmer OS Freehand-Kh Auto",
+      "file": "khmer-os/Khmer OS Freehand-Kh Auto.ttf",
+      "weight": 400,
+      "gitBlob": "f18ba0f8f42fa7bb8921012dee642b013c2cac2e",
+      "source": "powerslidesuper/assets/fonts/khmer-os/Khmer OS Freehand-Kh Auto.ttf",
+      "licenseReview": "Pending individual redistribution review",
+      "upstreamPath": null
+    },
+    {
+      "name": "Khmer OS Pheatra C1",
+      "file": "khmer-os/Khmer OS Pheatra C1.ttf",
+      "weight": 400,
+      "gitBlob": "666e645648b4343a75d95482436455687fce9136",
+      "source": "powerslidesuper/assets/fonts/khmer-os/Khmer OS Pheatra C1.ttf",
+      "licenseReview": "Pending individual redistribution review",
+      "upstreamPath": null
+    },
+    {
+      "name": "Khmer OS Pheatra C5",
+      "file": "khmer-os/Khmer OS Pheatra C5.ttf",
+      "weight": 400,
+      "gitBlob": "660775fa70258af21b14bd73d813c77699ed7539",
+      "source": "powerslidesuper/assets/fonts/khmer-os/Khmer OS Pheatra C5.ttf",
+      "licenseReview": "Pending individual redistribution review",
+      "upstreamPath": null
+    },
+    {
+      "name": "Khmer OS Siemreap-Kh Auto",
+      "file": "khmer-os/Khmer OS Siemreap-Kh Auto.ttf",
+      "weight": 400,
+      "gitBlob": "69a0927c91ed1588cc7305db858aced1add75a56",
+      "source": "powerslidesuper/assets/fonts/khmer-os/Khmer OS Siemreap-Kh Auto.ttf",
+      "licenseReview": "Pending individual redistribution review",
+      "upstreamPath": null
+    },
+    {
+      "name": "Khmer OS-Kh Auto",
+      "file": "khmer-os/Khmer OS-Kh Auto.ttf",
+      "weight": 400,
+      "gitBlob": "7fa25b2d6308b1ee6dff03365dad49577491e2c4",
+      "source": "powerslidesuper/assets/fonts/khmer-os/Khmer OS-Kh Auto.ttf",
+      "licenseReview": "Pending individual redistribution review",
+      "upstreamPath": null
+    },
+    {
+      "name": "Khmer OS",
+      "file": "khmer-os/KhmerOS.ttf",
+      "weight": 400,
+      "gitBlob": "7aa5bdcd5b743ac61dc407bc5f4b2fdf91a3d26a",
+      "source": "powerslidesuper/assets/fonts/khmer-os/KhmerOS.ttf",
+      "licenseReview": "Pending individual redistribution review",
+      "upstreamPath": null
+    },
+    {
+      "name": "Khmer OS Apsra",
+      "file": "khmer-os/KhmerOSApsra.ttf",
+      "weight": 400,
+      "gitBlob": "fed19bba23617af4b552f97e55b9e4f099ed14f7",
+      "source": "powerslidesuper/assets/fonts/khmer-os/KhmerOSApsra.ttf",
+      "licenseReview": "Pending individual redistribution review",
+      "upstreamPath": null
+    },
+    {
+      "name": "Khmer OS Bassac",
+      "file": "khmer-os/KhmerOSBassac.ttf",
+      "weight": 400,
+      "gitBlob": "32b4424ff962feabaffd211d562ad0c78f30ebb4",
+      "source": "powerslidesuper/assets/fonts/khmer-os/KhmerOSBassac.ttf",
+      "licenseReview": "Pending individual redistribution review",
+      "upstreamPath": null
+    },
+    {
+      "name": "Khmer OS Battambang",
+      "file": "khmer-os/KhmerOSBattambang-Bold.ttf",
+      "weight": 700,
+      "gitBlob": "ac1221205eb6adc95e8a4b34965eabc0538db405",
+      "source": "powerslidesuper/assets/fonts/khmer-os/KhmerOSBattambang-Bold.ttf",
+      "licenseReview": "Pending individual redistribution review",
+      "upstreamPath": null
+    },
+    {
+      "name": "Khmer OS battambang",
+      "file": "khmer-os/KhmerOSbattambang.ttf",
+      "weight": 400,
+      "gitBlob": "473b1f9ab28d4eb5213ee02122e85cbf29df8750",
+      "source": "powerslidesuper/assets/fonts/khmer-os/KhmerOSbattambang.ttf",
+      "licenseReview": "Exact match in upstream LGPL collection",
+      "upstreamPath": "fonts/v5.0/KhmerOS_battambang.ttf"
+    },
+    {
+      "name": "Khmer OS bokor",
+      "file": "khmer-os/KhmerOSbokor.ttf",
+      "weight": 400,
+      "gitBlob": "6ca62ef90d421e11e3c4144516b5e51e06088d5e",
+      "source": "powerslidesuper/assets/fonts/khmer-os/KhmerOSbokor.ttf",
+      "licenseReview": "Exact match in upstream LGPL collection",
+      "upstreamPath": "fonts/v5.0/KhmerOS_bokor.ttf"
+    },
+    {
+      "name": "Khmer OS classic",
+      "file": "khmer-os/KhmerOSclassic.ttf",
+      "weight": 400,
+      "gitBlob": "188ce0695839bc81d5b760306445e03ca3cf4367",
+      "source": "powerslidesuper/assets/fonts/khmer-os/KhmerOSclassic.ttf",
+      "licenseReview": "Pending individual redistribution review",
+      "upstreamPath": null
+    },
+    {
+      "name": "Khmer OS Content",
+      "file": "khmer-os/KhmerOSContent-Bold.ttf",
+      "weight": 700,
+      "gitBlob": "7540d0b1abb6a4f9850422dce5242afa7b998818",
+      "source": "powerslidesuper/assets/fonts/khmer-os/KhmerOSContent-Bold.ttf",
+      "licenseReview": "Pending individual redistribution review",
+      "upstreamPath": null
+    },
+    {
+      "name": "Khmer OS Dangrek",
+      "file": "khmer-os/KhmerOSDangrek.ttf",
+      "weight": 400,
+      "gitBlob": "d3a9378819768c776ee435b3d28953c7981b4583",
+      "source": "powerslidesuper/assets/fonts/khmer-os/KhmerOSDangrek.ttf",
+      "licenseReview": "Pending individual redistribution review",
+      "upstreamPath": null
+    },
+    {
+      "name": "Khmer OS fasthand",
+      "file": "khmer-os/KhmerOSfasthand.ttf",
+      "weight": 400,
+      "gitBlob": "8f0060afd206dae18498829ef6bdd2c652c0a4de",
+      "source": "powerslidesuper/assets/fonts/khmer-os/KhmerOSfasthand.ttf",
+      "licenseReview": "Exact match in upstream LGPL collection",
+      "upstreamPath": "fonts/v5.0/KhmerOS_fasthand.ttf"
+    },
+    {
+      "name": "Khmer OS freehand",
+      "file": "khmer-os/KhmerOSfreehand.ttf",
+      "weight": 400,
+      "gitBlob": "177f963c5cdbc37e6c23dc4cc1e56b9811d7b198",
+      "source": "powerslidesuper/assets/fonts/khmer-os/KhmerOSfreehand.ttf",
+      "licenseReview": "Exact match in upstream LGPL collection",
+      "upstreamPath": "fonts/v5.0/KhmerOS_freehand.ttf"
+    },
+    {
+      "name": "Khmer OS Kangrey",
+      "file": "khmer-os/KhmerOSKangrey.ttf",
+      "weight": 400,
+      "gitBlob": "d6d60e38dba39c7dd8b83250afd8b0daecd40c34",
+      "source": "powerslidesuper/assets/fonts/khmer-os/KhmerOSKangrey.ttf",
+      "licenseReview": "Pending individual redistribution review",
+      "upstreamPath": null
+    },
+    {
+      "name": "Khmer OS kiensvay",
+      "file": "khmer-os/KhmerOSkiensvay.ttf",
+      "weight": 400,
+      "gitBlob": "2d781e168102daed79e950a67371ac5ca7a98590",
+      "source": "powerslidesuper/assets/fonts/khmer-os/KhmerOSkiensvay.ttf",
+      "licenseReview": "Pending individual redistribution review",
+      "upstreamPath": null
+    },
+    {
+      "name": "Khmer OS Koulen",
+      "file": "khmer-os/KhmerOSKoulen.ttf",
+      "weight": 400,
+      "gitBlob": "919563a62667135d1dcb3c3265595c6acf1c2cd1",
+      "source": "powerslidesuper/assets/fonts/khmer-os/KhmerOSKoulen.ttf",
+      "licenseReview": "Pending individual redistribution review",
+      "upstreamPath": null
+    },
+    {
+      "name": "Khmer OS metalchrieng",
+      "file": "khmer-os/KhmerOSmetalchrieng.ttf",
+      "weight": 400,
+      "gitBlob": "388bcfe64277ea7f5b7b6700a33fd7e9296bf649",
+      "source": "powerslidesuper/assets/fonts/khmer-os/KhmerOSmetalchrieng.ttf",
+      "licenseReview": "Exact match in upstream LGPL collection",
+      "upstreamPath": "fonts/v5.0/KhmerOS_metalchrieng.ttf"
+    },
+    {
+      "name": "Khmer OS Moul",
+      "file": "khmer-os/KhmerOSMoul.ttf",
+      "weight": 400,
+      "gitBlob": "c2fc40f269d6a621d7ca9ca77248dc23bb9ceda5",
+      "source": "powerslidesuper/assets/fonts/khmer-os/KhmerOSMoul.ttf",
+      "licenseReview": "Exact match in upstream LGPL collection",
+      "upstreamPath": "additional/macos/KhmerOSMoul.ttf"
+    },
+    {
+      "name": "Khmer OS MoulLight",
+      "file": "khmer-os/KhmerOSMoulLight.ttf",
+      "weight": 400,
+      "gitBlob": "84c07308ff51bfd78304a00f64e4ddcf45ea375c",
+      "source": "powerslidesuper/assets/fonts/khmer-os/KhmerOSMoulLight.ttf",
+      "licenseReview": "Pending individual redistribution review",
+      "upstreamPath": null
+    },
+    {
+      "name": "Khmer OS Moulpali",
+      "file": "khmer-os/KhmerOSMoulpali.ttf",
+      "weight": 400,
+      "gitBlob": "bdd480ada46ebed5892d1a189266a143e2f1cc67",
+      "source": "powerslidesuper/assets/fonts/khmer-os/KhmerOSMoulpali.ttf",
+      "licenseReview": "Pending individual redistribution review",
+      "upstreamPath": null
+    },
+    {
+      "name": "Khmer OS muol",
+      "file": "khmer-os/KhmerOSmuol.ttf",
+      "weight": 400,
+      "gitBlob": "08c49bfa1c72d25ae1d5037014aa37207c1db7dc",
+      "source": "powerslidesuper/assets/fonts/khmer-os/KhmerOSmuol.ttf",
+      "licenseReview": "Exact match in upstream LGPL collection",
+      "upstreamPath": "fonts/v5.0/KhmerOS_muol.ttf"
+    },
+    {
+      "name": "Khmer OS muollight-Kh Auto",
+      "file": "khmer-os/KhmerOSmuollight-Kh Auto.ttf",
+      "weight": 400,
+      "gitBlob": "60f7c630155f48831a0329ed41c8b8733171144e",
+      "source": "powerslidesuper/assets/fonts/khmer-os/KhmerOSmuollight-Kh Auto.ttf",
+      "licenseReview": "Pending individual redistribution review",
+      "upstreamPath": null
+    },
+    {
+      "name": "Khmer OS muolpali",
+      "file": "khmer-os/KhmerOSmuolpali.ttf",
+      "weight": 400,
+      "gitBlob": "66490c59f4f5e454ce7443cfce3e8b5780fedcae",
+      "source": "powerslidesuper/assets/fonts/khmer-os/KhmerOSmuolpali.ttf",
+      "licenseReview": "Exact match in upstream LGPL collection",
+      "upstreamPath": "fonts/v5.0/KhmerOS_muolpali.ttf"
+    },
+    {
+      "name": "Khmer OS New",
+      "file": "khmer-os/KhmerOSNew-Bold.ttf",
+      "weight": 700,
+      "gitBlob": "777c164abbc823c847c6cb3cd90d6389085a5b1c",
+      "source": "powerslidesuper/assets/fonts/khmer-os/KhmerOSNew-Bold.ttf",
+      "licenseReview": "Pending individual redistribution review",
+      "upstreamPath": null
+    },
+    {
+      "name": "Khmer OS New",
+      "file": "khmer-os/KhmerOSNew-Regular.ttf",
+      "weight": 400,
+      "gitBlob": "bd8fa7976844e5b6a58f24f589870aecb83124a2",
+      "source": "powerslidesuper/assets/fonts/khmer-os/KhmerOSNew-Regular.ttf",
+      "licenseReview": "Pending individual redistribution review",
+      "upstreamPath": null
+    },
+    {
+      "name": "Khmer OS niroth",
+      "file": "khmer-os/KhmerOSniroth.ttf",
+      "weight": 400,
+      "gitBlob": "7949cf01e712c99d533b51db7720bf00751b60c8",
+      "source": "powerslidesuper/assets/fonts/khmer-os/KhmerOSniroth.ttf",
+      "licenseReview": "Pending individual redistribution review",
+      "upstreamPath": null
+    },
+    {
+      "name": "Khmer OS watphnom",
+      "file": "khmer-os/KhmerOSwatphnom.ttf",
+      "weight": 400,
+      "gitBlob": "d5b3840303c5824c77b4e575f17509ebe17e0451",
+      "source": "powerslidesuper/assets/fonts/khmer-os/KhmerOSwatphnom.ttf",
+      "licenseReview": "Pending individual redistribution review",
+      "upstreamPath": null
+    },
+    {
+      "name": "KunKhmer",
+      "file": "khmer-os/KunKhmer.ttf",
+      "weight": 400,
+      "gitBlob": "0eac0c42dc2db4227c183329bbfe1518369a23d6",
+      "source": "powerslidesuper/assets/fonts/khmer-os/KunKhmer.ttf",
+      "licenseReview": "Pending individual redistribution review",
+      "upstreamPath": null
+    }
+  ]
+}

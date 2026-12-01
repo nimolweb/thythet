@@ -372,6 +372,9 @@ pub fn start() {
                     // Install the Khmer face in both, or dialogs/edit boxes still show tofu squares.
                     app.ui_fonts.faces.extend(khmer_ui_faces.iter().cloned());
                     let q = query();
+                    let desktop_theme = q.split('&').any(|p| p=="desktop=1");
+                    let dark = if desktop_theme { q.split('&').any(|p| p=="theme=dark") } else { web_sys::window().and_then(|w| w.local_storage().ok().flatten()).and_then(|s| s.get_item("powerslidesuper-ui-theme").ok().flatten()).as_deref()==Some("dark") };
+                    let _ = app.run("view.dark", json!({"on":dark}));
                     app.ui.desktop_ui_fonts=q.contains("macui=1") || q.contains("winui=1");
                     app.ui.windows_ui_fonts=q.contains("winui=1");
                     if !q.contains("blank") {
@@ -407,6 +410,8 @@ pub fn start() {
                     bible.font_family = if db.has_family(BIBLE_DEFAULT_FONT) { BIBLE_DEFAULT_FONT.to_owned() } else { default_khmer_family.clone() };
                     Ok(Box::new(WebShell { app, inbox, smart, bible, song, song_tools, typography: TypographyPanel::default(), presenting: false,
                         last_interface_font: "Default".into(),
+                        last_dark: dark,
+                        desktop_theme,
                         cloud_seen_docs: std::collections::HashSet::new(),
                         audience_mode: q.contains("audience=1"),
                         presenter_popup: q.contains("presenter=1"),
@@ -460,6 +465,8 @@ struct WebShell {
     typography: TypographyPanel,
     presenting: bool,
     last_interface_font: String,
+    last_dark: bool,
+    desktop_theme: bool,
     cloud_seen_docs: std::collections::HashSet<u64>,
     audience_mode: bool,
     presenter_popup: bool,
@@ -922,6 +929,23 @@ impl eframe::App for WebShell {
         ui.ctx().data_mut(|d| d.insert_temp(egui::Id::new("tahoe-present-smart-open"), self.smart.open && self.app.show.is_some()));
         ui.ctx().data_mut(|d| d.insert_temp(egui::Id::new("powerslidesuper-scripture-enabled"), self.scripture_enabled && !self.audience_mode && !self.presenter_popup && !self.live_mode));
         self.app.ui(ui);
+        let dark = self.app.ui.brightness == deckcraft_ui_egui::theme::Brightness::Dark;
+        if dark != self.last_dark {
+            self.last_dark = dark;
+            let value = if dark { "dark" } else { "light" };
+            if !self.audience_mode && !self.presenter_popup && !self.live_mode {
+                if let Some(win) = web_sys::window() {
+                    if self.desktop_theme {
+                        if let Ok(Some(parent)) = win.parent() {
+                            let data = js_sys::Object::new();
+                            let _ = js_sys::Reflect::set(&data, &"type".into(), &"pssuper-theme-preference".into());
+                            let _ = js_sys::Reflect::set(&data, &"theme".into(), &value.into());
+                            let _ = parent.post_message(&data, &win.location().origin().unwrap_or_default());
+                        }
+                    } else if let Ok(Some(storage)) = win.local_storage() { let _ = storage.set_item("powerslidesuper-ui-theme", value); }
+                }
+            }
+        }
         DESKTOP_SAVE_AS_PENDING.with(|p| {
             if std::mem::replace(&mut *p.borrow_mut(), false) {
                 if let Some(d) = self.app.session.active() {

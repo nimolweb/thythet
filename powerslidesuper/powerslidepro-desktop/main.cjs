@@ -450,6 +450,15 @@ if (ownsInstance) app.whenReady().then(async () => {
     if (!mainWindow || event.sender!==mainWindow.webContents)return null;
     return installedFonts.read(family);
   });
+  ipcMain.handle('pssuper:theme-get', event => {
+    if(!mainWindow||event.sender!==mainWindow.webContents)return 'light';
+    try{return JSON.parse(fs.readFileSync(path.join(app.getPath('userData'),'appearance.json'),'utf8')).theme==='dark'?'dark':'light';}catch{return 'light';}
+  });
+  ipcMain.handle('pssuper:theme-set',(event,theme)=>{
+    if(!mainWindow||event.sender!==mainWindow.webContents||!['light','dark'].includes(theme))return false;
+    const file=path.join(app.getPath('userData'),'appearance.json');
+    try{fs.writeFileSync(file+'.tmp',JSON.stringify({theme}));fs.renameSync(file+'.tmp',file);return true;}catch{return false;}
+  });
   ipcMain.handle('pspro:ui-font-get', event => {
     if (!['darwin','win32'].includes(process.platform) || !mainWindow || event.sender!==mainWindow.webContents) return 'Default';
     return uiFontPrefs.get();

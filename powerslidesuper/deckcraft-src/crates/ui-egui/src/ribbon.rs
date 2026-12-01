@@ -243,8 +243,8 @@ pub fn title_bar(app: &mut SlideApp, ui: &mut Ui) {
         }
         if !web_narrow && icon_toggle(
             &mut right,
-            if app.ui.brightness == theme::Brightness::Dark { Icon::Sparkle } else { Icon::Palette },
-            "Light/Dark appearance",
+            if app.ui.brightness == theme::Brightness::Dark { Icon::Sun } else { Icon::Moon },
+            if app.ui.brightness == theme::Brightness::Dark { "Switch to light mode" } else { "Switch to dark mode" },
             true,
             false,
         )
@@ -2539,7 +2539,7 @@ fn view(app: &mut SlideApp, ui: &mut Ui) {
             app.ui.grayscale = !gs;
         }
         let dark = app.ui.brightness == theme::Brightness::Dark;
-        if big_button_ex(ui, Icon::Palette, "Dark\nMode", true, false, dark).0.clicked() {
+        if big_button_ex(ui, if dark { Icon::Sun } else { Icon::Moon }, if dark { "Light\nMode" } else { "Dark\nMode" }, true, false, dark).0.clicked() {
             let _ = app.run("view.dark", json!({}));
         }
     });

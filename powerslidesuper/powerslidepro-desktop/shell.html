@@ -65,7 +65,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#24262a;color:#fff;fon
 const iframe=document.getElementById('deckCraftFrame');
 const origin=location.origin;
 const host=window.PowerSlideDesktop;
-iframe.src='apps/deckcraft-web/index.html?blank&desktop=1&super=1'+(host?.platform==='darwin'?'&macui=1':host?.platform==='win32'?'&winui=1':'');
+(async()=>{let theme='light';try{if(await host?.getTheme?.()==='dark')theme='dark';}catch{}iframe.src='apps/deckcraft-web/index.html?blank&desktop=1&super=1&theme='+theme+(host?.platform==='darwin'?'&macui=1':host?.platform==='win32'?'&winui=1':'');})();
 let savingAs=false,toastTimer;
 let preferredExport='',activeExport=null,allImagesWrites=Promise.resolve(),allImagesError=null;
 const validExportFormats=new Set(['deckcraft','pptx','pdf','png','jpg','png-all','jpg-all']);
@@ -209,6 +209,7 @@ function safeName(name){
 window.TahoePowerSlidePresenterServices=async (data,reply)=>{
  if(!data||typeof reply!=='function')return;
  const target={postMessage:reply};
+ if(data.type==='pssuper-theme-preference'){if(!isLive&&['light','dark'].includes(data.theme))try{await host?.setTheme?.(data.theme);}catch{}return;}
  if(data.type==='tahoe-generator-paste-request'){
   const id=data.id,request=data.request;
   if(!['tahoe-song-khmer-input','tahoe-smart-khmer-input'].includes(id)||!Number.isSafeInteger(request)||request<1||request>=1000000000)return;

@@ -93,7 +93,7 @@ async function refreshSuperRelease(current,section,badge,verify,releaseLink){
   const response=await fetch('https://api.github.com/repos/thythet/powerslidesuper/releases?per_page=100',{headers:{Accept:'application/vnd.github+json'},cache:'no-store'});
   if(!response.ok)return;
   const list=await response.json();if(!Array.isArray(list))return;
-  const candidates=list.map(r=>({r,version:/^v(\d+\.\d+\.\d+)$/.exec(r.tag_name)?.[1]})).filter(x=>x.version&&!x.r.draft&&x.r.published_at&&compareVersions(x.version,SUPER_VERSION)<=0&&compareVersions(x.version,'1.0.5')>=0).sort((a,b)=>compareVersions(a.version,b.version));
+  const candidates=list.map(r=>({r,version:/^v(\d+\.\d+\.\d+)$/.exec(r.tag_name)?.[1]})).filter(x=>x.version&&!x.r.draft&&x.r.published_at&&compareVersions(x.version,SUPER_VERSION)<=0&&compareVersions(x.version,'1.0.6')>=0).sort((a,b)=>compareVersions(a.version,b.version));
   for(const {r,version} of candidates){
    const files=Array.isArray(r.assets)?r.assets:[];
    const prefix='https://github.com/thythet/powerslidesuper/releases/download/'+r.tag_name+'/';
@@ -219,6 +219,18 @@ btn.addEventListener('click',()=>{
  const keyboardHelp=el('details','sw-keyboard-help');
  keyboardHelp.append(el('summary',null,'How to install on macOS'),
    el('p',null,'Unzip the download. Copy both Khmer Mac.keylayout and Khmer Mac.icns into ~/Library/Keyboard Layouts/ (create the folder if needed). Log out and sign in again, then add Khmer Mac in System Settings → Keyboard → Text Input → Edit → Add Input Source.'));
+ const fontHeading=el('div','sw-platform-heading','Khmer fonts');
+ const fontApp=el('section','sw-app sw-keyboard-app');
+ const fontIcon=el('span','sw-keyboard-icon');fontIcon.textContent='ក';
+ const fontInfo=el('div','sw-keyboard-info');
+ fontInfo.append(el('div','sw-app-title','Khmer Font Bundle'),el('div','sw-app-sub','Windows & macOS · 39 selected fonts · ZIP'));
+ const fontStatus=el('span','sw-status','License review pending');
+ fontApp.append(fontIcon,fontInfo,fontStatus);
+ const fontHelp=el('details','sw-keyboard-help');
+ fontHelp.append(el('summary',null,'Included fonts & installation guide'),el('p',null,'The selected font bundle will be available only after redistribution permissions are verified. Windows: extract the ZIP and install the TTF files. macOS: extract and install in Font Book.'));
+ const selectionLink=el('a',null,'View selected font list');selectionLink.href='downloads/khmer-font-bundle-selection.json';selectionLink.target='_blank';selectionLink.rel='noopener noreferrer';fontHelp.append(selectionLink);
+ const fontSource=el('a',null,'Original Khmer OS fonts and license');fontSource.href='https://github.com/KhmerSoftwareInitiative/khmer-unicode-fonts';fontSource.target='_blank';fontSource.rel='noopener noreferrer';fontHelp.append(el('p'));
+ fontHelp.lastChild.append(fontSource);
  const footer=el('footer','sw-footer');
  footer.append(el('p',null,'Built and Prepared by Thet'));
  const links=el('div','sw-links');
@@ -227,7 +239,7 @@ btn.addEventListener('click',()=>{
  const checksum=el('a',null,'Verify SHA-256');checksum.id='pspro-download-checksums';checksum.hidden=true;
  checksum.target='_blank';checksum.rel='noopener noreferrer';
  links.append(releases,checksum);footer.append(links);
- d.append(x,app,heading,win,arm,intel,bibleHeading,bibleApp,bibleRows,bibleVerify,bibleHelp,superHeading,superApp,superRows,superFooter,keyboardHeading,keyboardApp,keyboardHelp,footer);
+ d.append(x,app,heading,win,arm,intel,bibleHeading,bibleApp,bibleRows,bibleVerify,bibleHelp,superHeading,superApp,superRows,superFooter,keyboardHeading,keyboardApp,keyboardHelp,fontHeading,fontApp,fontHelp,footer);
  overlay.append(d);document.body.append(overlay);
  overlay.onclick=e=>{if(e.target===overlay)close();};
  x.focus();const discovered=discoverReleases();loadReleases(discovered);refreshBibleRelease(discovered,overlay,bibleRows,bibleVersionBadge,bibleVerify);refreshSuperRelease(overlay,superRows,superBadge,superVerify,superRelease);

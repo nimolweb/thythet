@@ -301,6 +301,8 @@ icons! {
     Image => "image",
     Sparkle => "sparkle",
     Palette => "palette",
+    Moon => "moon",
+    Sun => "sun",
     Grid => "grid",
     List => "list",
     Collapse => "collapse",
@@ -2329,6 +2331,18 @@ fn draw(p: &Pen<'_>, icon: Icon) {
         I::Sparkle => {
             p.sparkle((10.5, 13.0), 9.0, PU);
             p.sparkle((19.0, 5.0), 3.8, Y);
+        }
+        I::Moon => {
+            let mut pts = arc_pts((11.8, 12.0), 8.8, 8.8, -105.0, -365.0);
+            pts.extend(cubic_pts((20.57, 12.77), (12.4, 15.0), (7.2, 10.0), (9.52, 3.5), 16));
+            p.line(&pts, K);
+        }
+        I::Sun => {
+            p.circle((12.0,12.0),4.0,N,K);
+            for i in 0..8 {
+                let a = i as f32 * PI / 4.0;
+                p.seg((12.0+7.0*a.cos(),12.0+7.0*a.sin()),(12.0+10.0*a.cos(),12.0+10.0*a.sin()),K);
+            }
         }
         I::Palette => {
             let mut pts = arc_pts((12.0, 12.0), 9.8, 9.5, 70.0, 380.0);
