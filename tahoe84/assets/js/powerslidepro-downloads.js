@@ -14,6 +14,18 @@ document.head.appendChild(style);document.body.appendChild(btn);
 let overlay=null,lastFocus=null;
 function el(tag,cls,text){const n=document.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;return n;}
 function close(){if(!overlay)return;overlay.remove();overlay=null;lastFocus?.focus();lastFocus=null;}
+function macHelp(appName){
+ const help=el('details','sw-keyboard-help');
+ const command='xattr -dr com.apple.quarantine "/Applications/'+appName+'.app"';
+ const code=el('code',null,command);
+ const copy=el('button','sw-download','Copy command');copy.type='button';
+ copy.onclick=async()=>{try{await navigator.clipboard.writeText(command);copy.textContent='Copied';}catch{copy.textContent='Select command to copy';}};
+ help.append(el('summary',null,'macOS installation help — '+appName),
+ el('p',null,'Move the app from its DMG into Applications. Verify the official installer SHA-256 first. If macOS blocks the trusted app, try System Settings → Privacy & Security → Open Anyway. If quarantine is still the issue, use this app-specific Terminal command. This removes the quarantine attribute, not the system-wide Gatekeeper setting.'),
+ code,el('p'));
+ help.lastChild.append(copy);
+ return help;
+}
 const rows=[];
 const MAC_SUFFIXES={'mac-arm64.dmg':['mac-M-Series.dmg','mac-arm64.dmg'],'mac-x64.dmg':['mac-Intel.dmg','mac-x64.dmg']};
 function installerAsset(files,product,version,suffix,valid){return (MAC_SUFFIXES[suffix]||[suffix]).map(name=>files.find(a=>a.name===product+'-'+version+'-'+name&&valid(a))).find(Boolean);}
@@ -62,32 +74,32 @@ function bibleDownloadRow(asset){
 }
 
 // PowerSlideSuper has its own release repository; verified published test release.
-const SUPER_VERSION='1.0.4';
+const SUPER_VERSION='1.0.6';
 const SUPER_ASSETS=[
   {
     "icon": "ri-windows-fill",
     "title": "Windows 10 / 11",
-    "detail": "64-bit · EXE · v1.0.4",
-    "url": "https://github.com/thythet/powerslidesuper/releases/download/v1.0.4/PowerSlideSuper-1.0.4-win-x64.exe",
-    "name": "PowerSlideSuper-1.0.4-win-x64.exe"
+    "detail": "64-bit · EXE · v1.0.6",
+    "url": "https://github.com/thythet/powerslidesuper/releases/download/v1.0.6/PowerSlideSuper-1.0.6-win-x64.exe",
+    "name": "PowerSlideSuper-1.0.6-win-x64.exe"
   },
   {
     "icon": "ri-apple-fill",
     "title": "macOS · M-Series (Apple Silicon)",
-    "detail": "Apple Silicon · DMG · v1.0.4",
-    "url": "https://github.com/thythet/powerslidesuper/releases/download/v1.0.4/PowerSlideSuper-1.0.4-mac-arm64.dmg",
-    "name": "PowerSlideSuper-1.0.4-mac-arm64.dmg"
+    "detail": "Apple Silicon · DMG · v1.0.6",
+    "url": "https://github.com/thythet/powerslidesuper/releases/download/v1.0.6/PowerSlideSuper-1.0.6-mac-arm64.dmg",
+    "name": "PowerSlideSuper-1.0.6-mac-arm64.dmg"
   },
   {
     "icon": "ri-apple-fill",
     "title": "macOS · Intel Mac",
-    "detail": "Intel processor · DMG · v1.0.4",
-    "url": "https://github.com/thythet/powerslidesuper/releases/download/v1.0.4/PowerSlideSuper-1.0.4-mac-x64.dmg",
-    "name": "PowerSlideSuper-1.0.4-mac-x64.dmg"
+    "detail": "Intel processor · DMG · v1.0.6",
+    "url": "https://github.com/thythet/powerslidesuper/releases/download/v1.0.6/PowerSlideSuper-1.0.6-mac-x64.dmg",
+    "name": "PowerSlideSuper-1.0.6-mac-x64.dmg"
   }
 ];
-const SUPER_CHECKSUM="https://github.com/thythet/powerslidesuper/releases/download/v1.0.4/SHA256SUMS.txt";
-const SUPER_RELEASE="https://github.com/thythet/powerslidesuper/releases/tag/v1.0.4";
+const SUPER_CHECKSUM="https://github.com/thythet/powerslidesuper/releases/download/v1.0.6/SHA256SUMS.txt";
+const SUPER_RELEASE="https://github.com/thythet/powerslidesuper/releases/tag/v1.0.6";
 async function refreshSuperRelease(current,section,badge,verify,releaseLink){
  try{
   const response=await fetch('https://api.github.com/repos/thythet/powerslidesuper/releases?per_page=100',{headers:{Accept:'application/vnd.github+json'},cache:'no-store'});
@@ -186,10 +198,9 @@ btn.addEventListener('click',()=>{
  const bibleVersionBadge=el('span','sw-beta','v'+BIBLE_VERSION);
  bibleApp.append(bibleLogo,bibleInfo,bibleVersionBadge);
  const bibleRows=el('div');bibleRows.append(...BIBLE_ASSETS.map(bibleDownloadRow));
- const bibleHelp=el('details','sw-keyboard-help');
- const bibleCmd=el('code',null,'xattr -dr com.apple.quarantine "/Applications/Bible App.app"');
- bibleHelp.append(el('summary',null,'macOS installation help'),el('p',null,'Open the correct DMG and move Bible App to Applications. If macOS blocks the app, first verify the installer checksum and use System Settings → Privacy & Security → Open Anyway if available. Only for this trusted release, if quarantine is still the issue, run in Terminal:'),el('p'));
- bibleHelp.lastChild.append(bibleCmd);
+ const bibleHelp=macHelp('Bible App');
+ const proHelp=macHelp('PowerSlidePro');
+ const superHelp=macHelp('PowerSlideSuper');
  const bibleVerify=el('a','sw-download','Verify HolyBible SHA-256');bibleVerify.href=BIBLE_CHECKSUM;bibleVerify.target='_blank';bibleVerify.rel='noopener noreferrer';
  const superHeading=el('div','sw-platform-heading','Combined desktop software');
  const superApp=el('section','sw-app'),superLogo=el('img','sw-logo');
@@ -239,7 +250,7 @@ btn.addEventListener('click',()=>{
  const checksum=el('a',null,'Verify SHA-256');checksum.id='pspro-download-checksums';checksum.hidden=true;
  checksum.target='_blank';checksum.rel='noopener noreferrer';
  links.append(releases,checksum);footer.append(links);
- d.append(x,app,heading,win,arm,intel,bibleHeading,bibleApp,bibleRows,bibleVerify,bibleHelp,superHeading,superApp,superRows,superFooter,keyboardHeading,keyboardApp,keyboardHelp,fontHeading,fontApp,fontHelp,footer);
+ d.append(x,app,heading,win,arm,intel,proHelp,bibleHeading,bibleApp,bibleRows,bibleVerify,bibleHelp,superHeading,superApp,superRows,superFooter,superHelp,keyboardHeading,keyboardApp,keyboardHelp,fontHeading,fontApp,fontHelp,footer);
  overlay.append(d);document.body.append(overlay);
  overlay.onclick=e=>{if(e.target===overlay)close();};
  x.focus();const discovered=discoverReleases();loadReleases(discovered);refreshBibleRelease(discovered,overlay,bibleRows,bibleVersionBadge,bibleVerify);refreshSuperRelease(overlay,superRows,superBadge,superVerify,superRelease);
