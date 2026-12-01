@@ -4637,7 +4637,7 @@ function openSuperScripture(){
   const dlg=document.createElement("dialog");dlg.id="superScriptureDialog";dlg.setAttribute("aria-label","Search Scripture");
   const bar=document.createElement("header"),title=document.createElement("strong"),close=document.createElement("button"),frame=document.createElement("iframe");
   title.textContent="";close.type="button";close.textContent="×";close.setAttribute("aria-label","Close Search Scripture");close.onclick=()=>dlg.close();
-  frame.id="superScriptureFrame";frame.title="Search Scripture";frame.src="scripture/scripture-search.html?web=1&v=103";frame.allow="clipboard-read; clipboard-write";bar.append(title,close);dlg.append(bar,frame);document.body.append(dlg);scriptureDialog=dlg;
+  frame.id="superScriptureFrame";frame.title="Search Scripture";frame.src="scripture/scripture-search.html?web=1&v=104";frame.allow="clipboard-read; clipboard-write";bar.append(title,close);dlg.append(bar,frame);document.body.append(dlg);scriptureDialog=dlg;
  }
  if(!scriptureDialog.open)scriptureDialog.showModal();
 }
@@ -7294,7 +7294,7 @@ addEventListener("resize",()=>{pinDashboardLauncher();
 <script src="assets/js/powerslidepro-cloud.js?v=77compact-dialogs"></script>
 <script src="assets/js/powerslidepro-save-v93.js?v=77compact-dialogs"></script>
 <script src="assets/js/powerslidepro-present-v1.js?v=super102"></script>
-<script defer src="assets/js/powerslidepro-downloads.js?v=super103"></script>
+<script defer src="assets/js/powerslidepro-downloads.js?v=super104"></script>
 <script src="assets/js/powerslidepro-live-v1.js?v=83liveedit1"></script>
 <script src="assets/js/thechat-native-shell-v1.js?v=83-unread-badge1"></script>
 

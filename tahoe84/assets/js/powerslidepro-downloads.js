@@ -93,7 +93,7 @@ async function refreshSuperRelease(current,section,badge,verify,releaseLink){
   const response=await fetch('https://api.github.com/repos/thythet/powerslidesuper/releases?per_page=100',{headers:{Accept:'application/vnd.github+json'},cache:'no-store'});
   if(!response.ok)return;
   const list=await response.json();if(!Array.isArray(list))return;
-  const candidates=list.map(r=>({r,version:/^v(\d+\.\d+\.\d+)$/.exec(r.tag_name)?.[1]})).filter(x=>x.version&&!x.r.draft&&x.r.published_at&&compareVersions(x.version,SUPER_VERSION)<=0&&compareVersions(x.version,'1.0.3')>=0).sort((a,b)=>compareVersions(a.version,b.version));
+  const candidates=list.map(r=>({r,version:/^v(\d+\.\d+\.\d+)$/.exec(r.tag_name)?.[1]})).filter(x=>x.version&&!x.r.draft&&x.r.published_at&&compareVersions(x.version,SUPER_VERSION)<=0&&compareVersions(x.version,'1.0.4')>=0).sort((a,b)=>compareVersions(a.version,b.version));
   for(const {r,version} of candidates){
    const files=Array.isArray(r.assets)?r.assets:[];
    const prefix='https://github.com/thythet/powerslidesuper/releases/download/'+r.tag_name+'/';

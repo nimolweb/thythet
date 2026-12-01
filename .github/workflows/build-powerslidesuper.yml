@@ -1,4 +1,4 @@
-name: Build PowerSlideSuper v1.0.3
+name: Build PowerSlideSuper v1.0.4
 
 on:
   workflow_dispatch:
@@ -12,7 +12,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: powerslidepro-powerslidesuper-v103
+  group: powerslidepro-powerslidesuper-v104
   cancel-in-progress: false
 
 jobs:
@@ -56,6 +56,8 @@ jobs:
       - name: Test fonts and non-destructive slide append
         working-directory: powerslidesuper/deckcraft-src
         run: |
+          rustc --edition=2021 --test apps/deckcraft-web/src/smart_english.rs -o /tmp/pssuper-smart-english-tests
+          /tmp/pssuper-smart-english-tests
           cargo test -p deckcraft-fonts --test tahoe_font_group
           cargo test -p deckcraft-engine --test tahoe_undo_group --test tahoe_bible_append
           cargo test -p deckcraft-ui-egui --lib presenter_modal_lock_keeps_painter_opaque
@@ -102,20 +104,20 @@ jobs:
       - name: Validate and stage the desktop application
         working-directory: powerslidesuper/powerslidepro-desktop
         run: |
-          node -e "if(require('./package.json').version!=='1.0.3')process.exit(1)"
+          node -e "if(require('./package.json').version!=='1.0.4')process.exit(1)"
           npm run check
           test -s payload/tahoe80/assets/powerslidepro-presenter.html
           test -s payload/tahoe80/assets/js/powerslidepro-live-v1.js
       - uses: actions/upload-artifact@v4
         with:
-          name: powerslidesuper-103-desktop-source
+          name: powerslidesuper-104-desktop-source
           path: powerslidesuper/powerslidepro-desktop/
           if-no-files-found: error
           retention-days: 2
           include-hidden-files: true
       - uses: actions/upload-artifact@v4
         with:
-          name: powerslidesuper-103-web
+          name: powerslidesuper-104-web
           path: |
             powerslidesuper/apps/deckcraft-web/
           if-no-files-found: error
@@ -137,7 +139,7 @@ jobs:
     steps:
       - uses: actions/download-artifact@v4
         with:
-          name: powerslidesuper-103-desktop-source
+          name: powerslidesuper-104-desktop-source
           path: powerslidepro-desktop
       - uses: actions/setup-node@v4
         with:
@@ -158,7 +160,7 @@ jobs:
         run: npm run dist:${{ matrix.target }}
       - uses: actions/upload-artifact@v4
         with:
-          name: powerslidesuper-103-${{ matrix.target }}
+          name: powerslidesuper-104-${{ matrix.target }}
           path: |
             powerslidepro-desktop/dist/*.exe
             powerslidepro-desktop/dist/*.dmg
@@ -181,7 +183,7 @@ jobs:
             powerslidesuper
       - uses: actions/download-artifact@v4
         with:
-          name: powerslidesuper-103-web
+          name: powerslidesuper-104-web
           path: /tmp/powerslidesuper-web
       - name: Publish the compatible renderer in Tahoe84 only
         env:

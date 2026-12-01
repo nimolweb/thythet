@@ -6,6 +6,8 @@ use wasm_bindgen::JsCast as _;
 
 #[path = "bible_data.rs"]
 mod bible_data;
+#[path = "smart_english.rs"]
+mod smart_english;
 
 #[path = "song_generate.rs"]
 mod song_generate;
@@ -562,7 +564,8 @@ impl eframe::App for WebShell {
         SCRIPTURE_PARSE_PENDING.with(|q| {
             for (id, text) in std::mem::take(&mut *q.borrow_mut()) {
                 if self.scripture_enabled && !self.audience_mode && !self.presenter_popup && !self.live_mode {
-                    post_scripture_parse(&id, &scripture_address_plan(&text));
+                    let plan = if id.starts_with("q-") { scripture_suggestions(&text) } else { scripture_address_plan(&text) };
+                    post_scripture_parse(&id, &plan);
                 }
             }
         });
@@ -2703,6 +2706,9 @@ fn book_edit_distance(a: &str, b: &str) -> usize {
 
 fn smart_book_candidates(raw: &str) -> Vec<(&'static str, &'static str, usize)> {
     let needle = numbered_book_key(raw);
+    if needle.is_ascii() {
+        return smart_english::candidates(&needle).into_iter().filter_map(|(chosen,_,score)| bible_data::BOOKS.iter().find(|(id,_,_)| *id==chosen).map(|(id,name,_)| (*id,*name,score))).collect();
+    }
     let mut matches: Vec<_> = bible_data::BOOKS.iter().filter_map(|(id,name,_)| {
         let canon = numbered_book_key(name);
         // Keep numbered books distinct: don't guess a missing 1/2/3 prefix.
@@ -2719,6 +2725,9 @@ fn smart_book_candidates(raw: &str) -> Vec<(&'static str, &'static str, usize)> 
 
 fn resolve_smart_book(raw: &str) -> Option<(&'static str, &'static str)> {
     let needle = numbered_book_key(raw);
+    if needle.is_ascii() {
+        return smart_english::resolve(&needle).and_then(|chosen| bible_data::BOOKS.iter().find(|(id,_,_)| *id==chosen).map(|(id,name,_)| (*id,*name)));
+    }
     // Known spelling variants, matched before unique-prefix or fuzzy lookup.
     // The resulting ID and book title always come from the original 66-book catalog.
     let alias = match needle.as_str() {
@@ -2869,6 +2878,50 @@ fn smart_reference_lines(input: &str) -> Vec<String> {
     result
 }
 
+fn scripture_suggestions(input:&str)->String {
+    let cleaned = repair_smart_refs(input.trim());
+    if cleaned.is_empty() || cleaned.chars().count()>100 { return "[]".into(); }
+    // Preserve a chapter/verse suffix while completing the book name.
+    let mut book=cleaned.as_str();let mut suffix="";
+    if let Some(r)=parse_smart_bible_ref(&cleaned){
+        let en=smart_english::ENGLISH.iter().find(|(id,_)| *id==r.book_id.as_str()).map(|x|x.1).unwrap_or(r.book_name.as_str());
+        let passage=if r.verse_start==r.verse_end{format!("{}:{}",r.chapter,r.verse_start)}else{format!("{}:{}-{}",r.chapter,r.verse_start,r.verse_end)};
+        return json!([{"id":r.book_id,"name":r.book_name,"en":en,"suffix":passage}]).to_string();
+    }
+    // For a partial address split at the first digit after book letters.
+    if resolve_smart_book(book).is_none() {
+        let mut letters=false;
+        for (i,ch) in cleaned.char_indices(){
+            if ch.is_alphabetic() || ('ក'..='៿').contains(&ch) && !ch.is_ascii_digit(){letters=true;}
+            if letters&&ch.is_ascii_digit(){
+                let tail=&cleaned[i..];
+                if tail.chars().all(|x|x.is_ascii_digit()||matches!(x,':'|'-'|' ')) {book=cleaned[..i].trim();suffix=tail.trim();break;}
+            }
+        }
+    }
+    let needle=numbered_book_key(book);
+    if needle.is_empty() { return "[]".into(); }
+    let mut matches:Vec<(&str,&str,usize)>=Vec::new();
+    if needle.is_ascii(){
+        for (id,_,score) in smart_english::candidates(&needle){
+            if let Some((_,name,_))=bible_data::BOOKS.iter().find(|(code,_,_)| *code==id){matches.push((id,*name,score));}
+        }
+    }else{
+        for &(id,name,_) in bible_data::BOOKS{
+            let n=numbered_book_key(name);
+            if n==needle{matches.push((id,name,0));}
+            else if n.starts_with(&needle)||n.trim_start_matches(|c:char|c.is_ascii_digit()).starts_with(&needle){matches.push((id,name,1));}
+        }
+        if matches.is_empty(){matches=smart_book_candidates(book);}
+    }
+    matches.sort_by_key(|x|x.2);
+    let rows=matches.into_iter().take(12).map(|(id,name,_)|{
+        let en=smart_english::ENGLISH.iter().find(|(code,_)| *code==id).map(|x|x.1).unwrap_or(name);
+        json!({"id":id,"name":name,"en":en,"suffix":suffix})
+    }).collect::<Vec<_>>();
+    json!(rows).to_string()
+}
+
 fn scripture_address_plan(input: &str) -> String {
     let mut rows = Vec::new();
     for line in smart_reference_lines(input) {
@@ -2883,7 +2936,7 @@ fn scripture_address_plan(input: &str) -> String {
         let cleaned = repair_smart_refs(line);
         if !cleaned.contains(':') {
             // Exact book names take precedence over a trailing chapter digit.
-            if let Some((id,name,_)) = bible_data::BOOKS.iter().find(|(id,name,_)| cleaned.eq_ignore_ascii_case(id) || numbered_book_key(&cleaned)==numbered_book_key(name)) {
+            if let Some((id,name,_)) = bible_data::BOOKS.iter().find(|(id,name,_)| cleaned.eq_ignore_ascii_case(id) || numbered_book_key(&cleaned)==numbered_book_key(name) || smart_english::ENGLISH.iter().any(|(code,en)| code==id && cleaned.eq_ignore_ascii_case(en))) {
                 rows.push(json!({"kind":"book","id":id,"name":name})); continue;
             }
             let split = cleaned.trim_end_matches(|c:char| c.is_ascii_digit()).len();
@@ -2895,7 +2948,9 @@ fn scripture_address_plan(input: &str) -> String {
                 rows.push(json!({"kind":"book","id":id,"name":name})); continue;
             }
         }
-        rows.push(json!({"kind":"warning","text":format!("Unrecognized or ambiguous reference: {line}")}));
+        let options:serde_json::Value = serde_json::from_str(&scripture_suggestions(line)).unwrap_or(json!([]));
+        if options.as_array().is_some_and(|a| !a.is_empty()) { rows.push(json!({"kind":"choices","text":line,"options":options})); }
+        else { rows.push(json!({"kind":"warning","text":format!("Unrecognized or ambiguous reference: {line}")})); }
     }
     serde_json::Value::Array(rows).to_string()
 }
@@ -2940,9 +2995,9 @@ fn parse_smart_tokens(input: &str) -> Result<Vec<SmartToken>, String> {
         // become a plain-text slide: explain the typo instead.
         let normalized = repair_smart_refs(line);
         if let Some((left, right)) = normalized.rsplit_once(':') {
-            let has_chapter = left.chars().last().is_some_and(|c| c.is_ascii_digit());
+            let has_chapter = left.trim_end().chars().last().is_some_and(|c| c.is_ascii_digit());
             let has_verse = right.trim().chars().next().is_some_and(|c| c.is_ascii_digit());
-            let has_book_letters = left.chars().any(|c| ('ក'..='៿').contains(&c));
+            let has_book_letters = left.chars().any(|c| c.is_ascii_alphabetic() || ('ក'..='៿').contains(&c));
             if has_book_letters && has_chapter && has_verse && !is_service_time_heading(line) {
                 let book_text = left.trim_end_matches(|c:char| c.is_ascii_digit()).trim();
                 let hints = smart_book_candidates(book_text).into_iter().take(3)
