@@ -1243,6 +1243,11 @@ body.theme-gray .desktop-app-window{background:rgba(228,230,233,.75)}
 #deckCraftWindow.powerslidesuper-mode #deckCraftFrame{top:36px!important;height:calc(100% - 36px)!important}
 #powerSlideSuperBibleBtn{display:inline-flex;align-items:center;gap:6px;border:1px solid #a8c8f3;border-radius:7px;background:#e3efff;color:#155bb6;padding:4px 10px;font:600 12px system-ui;cursor:pointer}
 #powerSlideSuperBibleBtn:focus-visible{outline:2px solid #176bd8;outline-offset:2px}
+#superScriptureDialog{padding:0;border:1px solid #526478;border-radius:14px;width:min(940px,96vw);height:min(790px,94dvh);max-width:none;max-height:none;overflow:hidden;background:#1b2932;color:#eaf0f8}
+#superScriptureDialog::backdrop{background:#11182766}
+#superScriptureDialog header{height:40px;display:flex;justify-content:space-between;align-items:center;padding:0 14px;font:600 13px system-ui}
+#superScriptureDialog header button{color:inherit;background:none;border:0;font-size:24px;cursor:pointer}
+#superScriptureDialog iframe{display:block;border:0;width:100%;height:calc(100% - 40px)}
 body.theme-dark #powerSlideSuperMenu,body.theme-navy #powerSlideSuperMenu{background:#252e40;color:#f1f5ff;border-color:#46546b}
 @media(max-width:760px){#powerSlideSuperLauncher{left:88px;right:auto;bottom:max(234px,calc(env(safe-area-inset-bottom) + 222px))}}
 .deckcraft-window-chrome{
@@ -4620,16 +4625,32 @@ function saveDesktopAppState(id){
  const c=desktopApps[id],el=$(c.window);if(!el||innerWidth<=760)return;const r=el.getBoundingClientRect();
  state.settings[c.stateKey]={left:Math.round(r.left)+"px",top:Math.round(r.top)+"px",width:Math.round(r.width)+"px",height:Math.round(r.height)+"px",transform:"none",...(id==="posts"?{postsFeedFitV3:true}:{})};save()
 }
+function syncSuperScripture(){
+ const frame=$("#deckCraftFrame"),win=$("#deckCraftWindow");
+ if(frame?.contentWindow&&frame.src!=="about:blank")frame.contentWindow.postMessage({type:"tahoe-scripture-enabled",enabled:win?.classList.contains("powerslidesuper-mode")&&canUseDesktopApps()?"1":"0"},location.origin);
+}
+let scriptureDialog=null;
+function closeSuperScripture(){if(scriptureDialog?.open)scriptureDialog.close();}
+function openSuperScripture(){
+ if(!canUseDesktopApps()||!$("#deckCraftWindow")?.classList.contains("powerslidesuper-mode"))return;
+ if(!scriptureDialog){
+  const dlg=document.createElement("dialog");dlg.id="superScriptureDialog";dlg.setAttribute("aria-label","Search Scripture");
+  const bar=document.createElement("header"),title=document.createElement("strong"),close=document.createElement("button"),frame=document.createElement("iframe");
+  title.textContent="Search Scripture";close.type="button";close.textContent="×";close.setAttribute("aria-label","Close Search Scripture");close.onclick=()=>dlg.close();
+  frame.id="superScriptureFrame";frame.title="Search Scripture";frame.src="../powerslidesuper/bibleapp-web/scripture-search.html?web=1";frame.allow="clipboard-read; clipboard-write";bar.append(title,close);dlg.append(bar,frame);document.body.append(dlg);scriptureDialog=dlg;
+ }
+ if(!scriptureDialog.open)scriptureDialog.showModal();
+}
 function openDesktopApp(id,superMode=false){
  const c=desktopApps[id];if(!c)return;if(!canUseDesktopApps())return showToast("Pro access required");
  const el=$(c.window);
- if(id==="deckcraft"){el.classList.toggle("powerslidesuper-mode",superMode);el.setAttribute("aria-label",superMode?"PowerSlideSuper":"PowerSlidePro");$("#powerSlideSuperLauncher")?.classList.toggle("active",superMode);}
+ if(id==="deckcraft"){if(!superMode)closeSuperScripture();el.classList.toggle("powerslidesuper-mode",superMode);el.setAttribute("aria-label",superMode?"PowerSlideSuper":"PowerSlidePro");$("#powerSlideSuperLauncher")?.classList.toggle("active",superMode);}
  restoreDesktopAppState(id);el.classList.add("open");$(c.launcher)?.classList.toggle("active",id!=="deckcraft"||!superMode);focusTahoeWindow(el);
  // WebGPU/WebGL canvases must be created after the app window has a real on-screen size.
  // Loading an iframe while its Tahoe window is display:none can leave PowerSlidePro at 0×0 and stuck during renderer startup.
- requestAnimationFrame(()=>{ensureDesktopAppLoaded(id);setTimeout(()=>sendDesktopAppTheme(id),0)})
+ requestAnimationFrame(()=>{ensureDesktopAppLoaded(id);setTimeout(()=>{sendDesktopAppTheme(id);if(id==="deckcraft")syncSuperScripture();},0)})
 }
-function closeDesktopApp(id){const c=desktopApps[id],el=$(c?.window);el?.classList.remove("open");$(c?.launcher)?.classList.remove("active");if(id==="deckcraft"){el?.classList.remove("deckcraft-present-mode","app-fullscreen-fallback","powerslidesuper-mode");el?.setAttribute("aria-label","PowerSlidePro");$("#powerSlideSuperLauncher")?.classList.remove("active");}if(["word","grid","effect","pdf","photo","vector","thechat","posts","prayinfo","listenword","qt","bibleweb","holybible","kid3pro","allsongweb"].includes(id))el?.classList.remove("app-fullscreen-fallback")}
+function closeDesktopApp(id){const c=desktopApps[id],el=$(c?.window);el?.classList.remove("open");$(c?.launcher)?.classList.remove("active");if(id==="deckcraft"){closeSuperScripture();el?.classList.remove("deckcraft-present-mode","app-fullscreen-fallback","powerslidesuper-mode");el?.setAttribute("aria-label","PowerSlidePro");$("#powerSlideSuperLauncher")?.classList.remove("active");}if(["word","grid","effect","pdf","photo","vector","thechat","posts","prayinfo","listenword","qt","bibleweb","holybible","kid3pro","allsongweb"].includes(id))el?.classList.remove("app-fullscreen-fallback")}
 function zoomDesktopApp(id){
  const c=desktopApps[id],el=$(c.window);if(!el)return;
  if(el.dataset.zoomed==="1"){el.dataset.zoomed="0";restoreDesktopAppState(id)}
@@ -4670,7 +4691,7 @@ function bindDesktopAppWindow(id){
   h.onpointermove=e=>{if(!resize||e.pointerId!==resize.id)return;const c0=resize,dx=e.clientX-c0.x,dy=e.clientY-c0.y;let l=c0.left,t=c0.top,w=c0.w,hg=c0.h;const minW=id==="posts"?360:720,minH=id==="posts"?470:500;if(c0.dir.includes("e"))w=Math.max(minW,c0.w+dx);if(c0.dir.includes("s"))hg=Math.max(minH,c0.h+dy);if(c0.dir.includes("w")){w=Math.max(minW,c0.w-dx);l=c0.left+(c0.w-w)}if(c0.dir.includes("n")){hg=Math.max(minH,c0.h-dy);t=c0.top+(c0.h-hg)}Object.assign(el.style,{left:l+"px",top:t+"px",width:Math.min(w,innerWidth-l)+"px",height:Math.min(hg,innerHeight-t)+"px"})};
   const end=e=>{if(!resize||e.pointerId!==resize.id)return;resize=null;el.classList.remove("resizing");saveDesktopAppState(id)};h.onpointerup=end;h.onpointercancel=end
  });
- el.addEventListener("pointerdown",()=>focusTahoeWindow(el),{capture:true});$(c.frame)?.addEventListener("load",()=>{delete $(c.frame).dataset.loading;sendDesktopAppTheme(id)})
+ el.addEventListener("pointerdown",()=>focusTahoeWindow(el),{capture:true});$(c.frame)?.addEventListener("load",()=>{delete $(c.frame).dataset.loading;sendDesktopAppTheme(id);if(id==="deckcraft")syncSuperScripture()})
 }
 function bindDesktopApps(){
  bindFloatingControl($("#bibleLauncher"),"bibleLauncherPos",()=>openDesktopApp("bible"),{left:92,bottom:22});
@@ -4746,6 +4767,18 @@ function bindDesktopApps(){
  $("#deckCraftClose").onclick=()=>closeDesktopApp("deckcraft");$("#deckCraftMin").onclick=()=>closeDesktopApp("deckcraft");$("#deckCraftZoom").onclick=()=>zoomDesktopApp("deckcraft");$("#deckCraftFullscreen").onclick=()=>toggleDesktopFullscreen("deckcraft");
  window.addEventListener("message",async e=>{
    const d=e.data;if(!d)return;
+   if(d.type==="pssuper-scripture-add"){
+    if(e.origin!==location.origin||e.source!==$("#superScriptureFrame")?.contentWindow||!canUseDesktopApps()||!$("#deckCraftWindow")?.classList.contains("powerslidesuper-mode"))return;
+    if(typeof d.id!=="string"||d.id.length>100||typeof d.refs!=="string"||d.refs.length>5000||!d.refs.split("\n").every(x=>/^[A-Z0-9]{3} [1-9]\d*:[1-9]\d*$/.test(x)))return;
+    $("#deckCraftFrame").contentWindow.postMessage({type:"tahoe-scripture-add",id:d.id,refs:d.refs},location.origin);return;
+   }
+   if(d.type==="tahoe-scripture-result"){
+    if(e.origin===location.origin&&e.source===$("#deckCraftFrame")?.contentWindow)$("#superScriptureFrame")?.contentWindow?.postMessage({type:"pssuper-scripture-result",id:d.id,status:d.status},location.origin);
+    return;
+   }
+   if(d.type==="tahoe-app-command"&&d.command==="search-scripture"){
+    if(e.origin===location.origin&&e.source===$("#deckCraftFrame")?.contentWindow)openSuperScripture();return;
+   }
    if(d.type==="tahoe-powerslide-finder"){if(e.source!==$("#powerSlideFrame")?.contentWindow)return;const reply=payload=>e.source?.postMessage({type:"tahoe-powerslide-finder-result",requestId:d.requestId,...payload},"*");try{if(d.action==="list")reply({ok:true,...await powerslideFinderList()});else if(d.action==="upsert")reply({ok:true,result:await powerslideFinderUpsert(d.project||{})});else if(d.action==="delete"){await powerslideFinderDelete(d.projectId);reply({ok:true})}else if(d.action==="open-folder"){openPowerslideProjectsFinder();reply({ok:true})}else reply({ok:false,error:"Unknown Finder action"})}catch(err){reply({ok:false,error:err?.message||"Finder operation failed"})}return}
    if(d.type==="tahoe-bible-state"){const t=$("#bibleChromeTitle"),sub=$("#bibleChromeSub");if(t&&d.title)t.textContent=d.title;if(sub&&d.subtitle)sub.textContent=d.subtitle;return}
    if(d.type==="tahoe-powerslide-state"){const t=$("#powerChromeTitle"),sub=$("#powerChromeSub");if(t&&d.title)t.textContent=d.title;if(sub&&d.subtitle)sub.textContent=d.subtitle;return}

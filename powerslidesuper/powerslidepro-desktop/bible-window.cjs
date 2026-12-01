@@ -18,8 +18,8 @@ function resolveBiblePath(payload, value) {
   const delta=path.relative(root,file);
   return delta&&!delta.startsWith('..')&&!path.isAbsolute(delta)?file:null;
 }
-function createBibleIntegration(payload, focusEditor) {
-  let win=null;
+function createBibleIntegration(payload, focusEditor, getEditor) {
+  let win=null, searchWin=null;
   const ses=session.fromPartition('persist:powerslidesuper-bible');
   ses.protocol.handle(SCHEME,async request=>{
     try {
@@ -33,7 +33,27 @@ function createBibleIntegration(payload, focusEditor) {
   ses.setPermissionRequestHandler((_contents,permission,callback)=>callback(permission==='clipboard-sanitized-write'));
   ipcMain.on('pssuper:focus-editor',event=>{if(win&&!win.isDestroyed()&&event.sender===win.webContents)focusEditor();});
   function external(url){try{const u=new URL(url);if(u.protocol==='https:'&&['github.com','www.github.com'].includes(u.hostname))void shell.openExternal(u.href);}catch{}}
-  return function openBible(){
+  ipcMain.on('pssuper:scripture-add',(event,id,refs)=>{
+    if(!searchWin||searchWin.isDestroyed()||event.sender!==searchWin.webContents)return;
+    if(typeof id!=='string'||id.length>100||typeof refs!=='string'||refs.length>5000||!refs.split('\n').every(x=>/^[A-Z0-9]{3} [1-9]\d*:[1-9]\d*$/.test(x)))return;
+    const editor=getEditor();
+    if(!editor||editor.isDestroyed()){event.sender.send('pssuper:scripture-result',id,'Open a presentation first.');return;}
+    editor.webContents.send('pssuper:scripture-add',id,refs);
+  });
+  ipcMain.on('pssuper:scripture-result',(event,id,status)=>{
+    const editor=getEditor();
+    if(editor&&!editor.isDestroyed()&&event.sender===editor.webContents&&searchWin&&!searchWin.isDestroyed()&&typeof id==='string'&&typeof status==='string')searchWin.webContents.send('pssuper:scripture-result',id,status.slice(0,4000));
+  });
+  function openSearch(){
+    if(searchWin&&!searchWin.isDestroyed()){if(searchWin.isMinimized())searchWin.restore();searchWin.show();searchWin.focus();return;}
+    searchWin=new BrowserWindow({title:'Search Scripture — PowerSlideSuper',width:920,height:760,minWidth:480,minHeight:420,show:false,webPreferences:{session:ses,preload:path.join(__dirname,'bible-preload.cjs'),sandbox:true,contextIsolation:true,nodeIntegration:false,webSecurity:true}});
+    searchWin.webContents.setWindowOpenHandler(()=>({action:'deny'}));
+    searchWin.webContents.on('will-navigate',(event,url)=>{if(url!==URL_ROOT+'scripture-search.html')event.preventDefault();});
+    searchWin.once('ready-to-show',()=>searchWin?.show());
+    searchWin.on('closed',()=>{searchWin=null;});
+    void searchWin.loadURL(URL_ROOT+'scripture-search.html').catch(console.error);
+  }
+  function openBible(){
     if(win&&!win.isDestroyed()){if(win.isMinimized())win.restore();win.show();win.focus();return;}
     win=new BrowserWindow({title:'Bible App — PowerSlideSuper',width:1280,height:820,minWidth:800,minHeight:560,show:false,webPreferences:{session:ses,preload:path.join(__dirname,'bible-preload.cjs'),sandbox:true,contextIsolation:true,nodeIntegration:false,webSecurity:true}});
     win.webContents.setWindowOpenHandler(({url})=>{external(url);return {action:'deny'};});
@@ -41,6 +61,8 @@ function createBibleIntegration(payload, focusEditor) {
     win.once('ready-to-show',()=>{if(win&&!win.isDestroyed())win.show();});
     win.on('closed',()=>{win=null;});
     void win.loadURL(URL_ROOT+'index.html').catch(error=>{console.error('BibleApp failed to load',error);if(win&&!win.isDestroyed())win.show();});
-  };
+  }
+  openBible.openSearch=openSearch;
+  return openBible;
 }
 module.exports={createBibleIntegration,resolveBiblePath};

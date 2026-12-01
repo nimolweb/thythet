@@ -48,6 +48,8 @@ thread_local! {
     static LIVE_FLUSH_PENDING: RefCell<bool> = const { RefCell::new(false) };
     static LIVE_FORCE_PENDING: RefCell<bool> = const { RefCell::new(false) };
     static DETACH_PENDING: RefCell<Vec<String>> = const { RefCell::new(Vec::new()) };
+    static SCRIPTURE_PENDING: RefCell<Vec<(String, String)>> = const { RefCell::new(Vec::new()) };
+    static SCRIPTURE_ENABLED: RefCell<Option<bool>> = const { RefCell::new(None) };
     static REMOTE_SMART_PENDING: RefCell<Vec<String>> = const { RefCell::new(Vec::new()) };
     static REMOTE_SMART_RESULT: RefCell<Option<String>> = const { RefCell::new(None) };
 }
@@ -127,6 +129,15 @@ fn install_cloud_open_receiver() {
             "tahoe-deckcraft-detach" => {
                 let action = val("action");
                 if matches!(action.as_str(), "detach" | "end") { DETACH_PENDING.with(|q| q.borrow_mut().push(action)); }
+            }
+            "tahoe-scripture-enabled" => {
+                SCRIPTURE_ENABLED.with(|p| *p.borrow_mut() = Some(val("enabled") == "1"));
+            }
+            "tahoe-scripture-add" => {
+                let (id, refs) = (val("id"), val("refs"));
+                if !id.is_empty() && id.len() <= 100 && !refs.is_empty() && refs.len() <= 5000 {
+                    SCRIPTURE_PENDING.with(|q| q.borrow_mut().push((id, refs)));
+                }
             }
             "tahoe-deckcraft-smart-request" => {
                 let data = val("data");
@@ -393,6 +404,9 @@ pub fn start() {
                         detached_uid: None,
                         detached_revision: None,
                         detached_send_due: 0.0,
+                        scripture_enabled: q.contains("super=1"),
+                        scripture_smart: SmartGenerator::default(),
+                        scripture_id: String::new(),
                         remote_smart: SmartGenerator::default(),
                         audience_ready_sent: false,
                         last_show_state: String::new(),
@@ -441,6 +455,9 @@ struct WebShell {
     detached_uid: Option<u64>,
     detached_revision: Option<u64>,
     detached_send_due: f64,
+    scripture_enabled: bool,
+    scripture_smart: SmartGenerator,
+    scripture_id: String,
     remote_smart: SmartGenerator,
     audience_ready_sent: bool,
     last_show_state: String,
@@ -529,6 +546,38 @@ impl eframe::App for WebShell {
             self.detached_send_due = 0.0;
             self.remote_smart = SmartGenerator::default();
             post_parent_presentation("end", "", 0, "");
+        }
+        SCRIPTURE_ENABLED.with(|p| { if let Some(enabled) = p.borrow_mut().take() { self.scripture_enabled = enabled; } });
+        SCRIPTURE_PENDING.with(|q| {
+            for (id, refs) in std::mem::take(&mut *q.borrow_mut()) {
+                if !self.scripture_enabled || self.audience_mode || self.presenter_popup || self.live_mode || self.scripture_smart.running || self.smart.running || self.remote_smart.running {
+                    post_scripture_result(&id, "Presentation unavailable or another generation is running.");
+                    continue;
+                }
+                // Only exact canonical book IDs and numeric verse references are accepted.
+                let valid = refs.lines().all(|line| {
+                    let Some(reference) = parse_smart_bible_ref(line) else { return false; };
+                    line.starts_with(&format!("{} ", reference.book_id)) && reference.chapter > 0
+                        && reference.verse_start > 0 && reference.verse_start == reference.verse_end
+                });
+                if !valid { post_scripture_result(&id, "Invalid Scripture reference."); continue; }
+                self.scripture_smart = SmartGenerator::default();
+                self.scripture_smart.input = refs;
+                request_selected_desktop_font(&self.scripture_smart.font_family);
+                self.scripture_id = id;
+                self.scripture_smart.request(ctx, &self.app, false, true);
+                if !self.scripture_smart.running {
+                    post_scripture_result(&self.scripture_id, &self.scripture_smart.status);
+                    self.scripture_id.clear();
+                }
+            }
+        });
+        if self.scripture_smart.running {
+            self.scripture_smart.poll(ctx, &mut self.app);
+            if !self.scripture_smart.running {
+                post_scripture_result(&self.scripture_id, &self.scripture_smart.status);
+                self.scripture_id.clear();
+            }
         }
         REMOTE_SMART_PENDING.with(|q| {
             for data in std::mem::take(&mut *q.borrow_mut()) {
@@ -827,6 +876,7 @@ impl eframe::App for WebShell {
     fn ui(&mut self, ui: &mut egui::Ui, _frame: &mut eframe::Frame) {
         // The presenter is painted below the modal; its navigation is locked while the dialog is open.
         ui.ctx().data_mut(|d| d.insert_temp(egui::Id::new("tahoe-present-smart-open"), self.smart.open && self.app.show.is_some()));
+        ui.ctx().data_mut(|d| d.insert_temp(egui::Id::new("powerslidesuper-scripture-enabled"), self.scripture_enabled && !self.audience_mode && !self.presenter_popup && !self.live_mode));
         self.app.ui(ui);
         DESKTOP_SAVE_AS_PENDING.with(|p| {
             if std::mem::replace(&mut *p.borrow_mut(), false) {
@@ -944,6 +994,9 @@ impl eframe::App for WebShell {
             }
             if take(egui::Id::new("tahoe-bible-quick")) {
                 self.bible.open = true;
+            }
+            if take(egui::Id::new("powerslidesuper-scripture-quick")) && self.scripture_enabled {
+                post_parent_window("search-scripture");
             }
             if take(egui::Id::new("tahoe-song-quick")) {
                 self.song.open = true;
@@ -2955,6 +3008,17 @@ fn text_body_plain(body: &deckcraft_engine::model::text::TextBody) -> String {
         .map(|p| p.runs.iter().map(|r| r.text.as_str()).collect::<String>())
         .collect::<Vec<_>>()
         .join("\n")
+}
+
+fn post_scripture_result(id: &str, status: &str) {
+    let Some(win) = web_sys::window() else { return };
+    let Ok(Some(parent)) = win.parent() else { return };
+    let payload = js_sys::Object::new();
+    for (key, value) in [("type", "tahoe-scripture-result"), ("id", id), ("status", status)] {
+        let _ = js_sys::Reflect::set(&payload, &key.into(), &value.into());
+    }
+    let origin = win.location().origin().unwrap_or_default();
+    let _ = parent.post_message(&payload.into(), &origin);
 }
 
 fn post_parent_window(command: &str) {

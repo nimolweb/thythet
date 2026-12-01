@@ -208,7 +208,7 @@ function installMenu() {
       { type: 'separator' }, { role: 'selectAll' }
     ] },
     { label: 'View', submenu: [{ role: 'reload' }, { role: 'togglefullscreen' }] },
-    { label: 'Bible App', submenu: [{ label: 'Open Bible App', accelerator: 'CmdOrCtrl+Shift+B', click: () => openBible?.() }] },
+    { label: 'Bible App', submenu: [{ label: 'Open Bible App', accelerator: 'CmdOrCtrl+Shift+B', click: () => openBible?.() }, {label:'Search Scripture',accelerator:'CmdOrCtrl+Shift+F',click:()=>openBible?.openSearch()}] },
     { label: 'Help', submenu: [
       { label: 'Check for Updates…', click: () => {
         showSoftwareUpdate();
@@ -575,7 +575,8 @@ if (ownsInstance) app.whenReady().then(async () => {
     if (!mainWindow || mainWindow.isDestroyed()) createMainWindow();
     if (mainWindow.isMinimized()) mainWindow.restore();
     mainWindow.show(); mainWindow.focus();
-  });
+  }, () => mainWindow);
+  ipcMain.on("pssuper:open-search",event=>{if(mainWindow&&!mainWindow.isDestroyed()&&event.sender===mainWindow.webContents)openBible.openSearch();});
   installMenu();
   createMainWindow();
   desktopUpdater.start();

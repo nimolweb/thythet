@@ -126,6 +126,11 @@ pub fn title_bar(app: &mut SlideApp, ui: &mut Ui) {
             {
                 ui.ctx().data_mut(|d| d.insert_temp(egui::Id::new("tahoe-song-quick"), true));
             }
+            if ui.ctx().data(|d| d.get_temp::<bool>(egui::Id::new("powerslidesuper-scripture-enabled"))).unwrap_or(false) {
+                if icon_toggle(&mut child, Icon::Search, "Search Scripture", true, false).clicked() {
+                    ui.ctx().data_mut(|d| d.insert_temp(egui::Id::new("powerslidesuper-scripture-quick"), true));
+                }
+            }
             if web_narrow && !web_micro {
                 child.menu_button("⋯", |menu_ui| {
                     menu_ui.label("Quick Access");

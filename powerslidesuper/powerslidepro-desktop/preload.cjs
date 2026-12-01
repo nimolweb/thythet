@@ -49,6 +49,9 @@ contextBridge.exposeInMainWorld('PowerSlideDesktop', Object.freeze({
     ipcRenderer.on('pspro:update-open',listener);
     return () => ipcRenderer.removeListener('pspro:update-open',listener);
   },
+  openScriptureSearch:()=>ipcRenderer.send("pssuper:open-search"),
+  onScriptureAdd:callback=>{if(typeof callback==="function")ipcRenderer.on("pssuper:scripture-add",(_event,id,refs)=>callback(id,refs));},
+  scriptureResult:(id,status)=>ipcRenderer.send("pssuper:scripture-result",id,status),
   windowAction: (command) => ipcRenderer.send('pspro:window-action', command),
   displayOptions: () => ipcRenderer.invoke('pspro:display-options'),
   selectDisplay: id => ipcRenderer.invoke('pspro:display-select', id),

@@ -65,7 +65,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#24262a;color:#fff;fon
 const iframe=document.getElementById('deckCraftFrame');
 const origin=location.origin;
 const host=window.PowerSlideDesktop;
-iframe.src='apps/deckcraft-web/index.html?blank&desktop=1'+(host?.platform==='darwin'?'&macui=1':host?.platform==='win32'?'&winui=1':'');
+iframe.src='apps/deckcraft-web/index.html?blank&desktop=1&super=1'+(host?.platform==='darwin'?'&macui=1':host?.platform==='win32'?'&winui=1':'');
 let savingAs=false,toastTimer;
 let preferredExport='',activeExport=null,allImagesWrites=Promise.resolve(),allImagesError=null;
 const validExportFormats=new Set(['deckcraft','pptx','pdf','png','jpg','png-all','jpg-all']);
@@ -200,6 +200,7 @@ function toast(text){
 function send(type,other,target=iframe.contentWindow){
  target?.postMessage(Object.assign({type},other||{}),origin);
 }
+host?.onScriptureAdd?.((id,refs)=>send('tahoe-scripture-add',{id,refs}));
 function safeName(name){
  return (String(name||'Presentation').replace(/[\\/:*?"<>|]/g,'_').trim().slice(0,90)||'Presentation')+'.deckcraft';
 }
@@ -262,9 +263,12 @@ window.addEventListener('message',async e=>{
    return;
  }else if(data.type==='tahoe-deckcraft-present'){
    window.dispatchEvent(new CustomEvent('powerslidepro-present',{detail:{active:!!data.active,detachedSupported:!!data.detachedSupported}}));
+ }else if(data.type==='tahoe-scripture-result'){
+   host?.scriptureResult?.(data.id,data.status);
  }else if(data.type==='tahoe-app-command'){
    if(data.app==='deckcraft'){
-     if(data.command==='live-edit')window.TahoePowerSlideLive?.open();
+     if(data.command==='search-scripture')host?.openScriptureSearch?.();
+     else if(data.command==='live-edit')window.TahoePowerSlideLive?.open();
      else host?.windowAction(data.command);
    }
  }else if(data.type==='tahoe-deckcraft-cloud' && data.action==='desktopOpen'){
