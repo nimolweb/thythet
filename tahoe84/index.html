@@ -1243,7 +1243,7 @@ body.theme-gray .desktop-app-window{background:rgba(228,230,233,.75)}
 #deckCraftWindow.powerslidesuper-mode #deckCraftFrame{top:36px!important;height:calc(100% - 36px)!important}
 #powerSlideSuperBibleBtn{display:inline-flex;align-items:center;gap:6px;border:1px solid #a8c8f3;border-radius:7px;background:#e3efff;color:#155bb6;padding:4px 10px;font:600 12px system-ui;cursor:pointer}
 #powerSlideSuperBibleBtn:focus-visible{outline:2px solid #176bd8;outline-offset:2px}
-#superScriptureDialog{padding:0;border:1px solid #526478;border-radius:14px;width:min(940px,96vw);height:min(790px,94dvh);max-width:none;max-height:none;overflow:hidden;background:#1b2932;color:#eaf0f8}
+#superScriptureDialog{padding:0;border:2px solid #526478;border-radius:14px;width:min(940px,96vw);height:min(790px,94dvh);max-width:none;max-height:none;overflow:hidden;background:#1b2932;color:#eaf0f8}
 #superScriptureDialog::backdrop{background:#11182766}
 #superScriptureDialog header{height:40px;display:flex;justify-content:space-between;align-items:center;padding:0 14px;font:600 13px system-ui}
 #superScriptureDialog header button{color:inherit;background:none;border:0;font-size:24px;cursor:pointer}
@@ -4636,8 +4636,8 @@ function openSuperScripture(){
  if(!scriptureDialog){
   const dlg=document.createElement("dialog");dlg.id="superScriptureDialog";dlg.setAttribute("aria-label","Search Scripture");
   const bar=document.createElement("header"),title=document.createElement("strong"),close=document.createElement("button"),frame=document.createElement("iframe");
-  title.textContent="Search Scripture";close.type="button";close.textContent="×";close.setAttribute("aria-label","Close Search Scripture");close.onclick=()=>dlg.close();
-  frame.id="superScriptureFrame";frame.title="Search Scripture";frame.src="scripture/scripture-search.html?web=1";frame.allow="clipboard-read; clipboard-write";bar.append(title,close);dlg.append(bar,frame);document.body.append(dlg);scriptureDialog=dlg;
+  title.textContent="";close.type="button";close.textContent="×";close.setAttribute("aria-label","Close Search Scripture");close.onclick=()=>dlg.close();
+  frame.id="superScriptureFrame";frame.title="Search Scripture";frame.src="scripture/scripture-search.html?web=1&v=103";frame.allow="clipboard-read; clipboard-write";bar.append(title,close);dlg.append(bar,frame);document.body.append(dlg);scriptureDialog=dlg;
  }
  if(!scriptureDialog.open)scriptureDialog.showModal();
 }
@@ -7294,7 +7294,7 @@ addEventListener("resize",()=>{pinDashboardLauncher();
 <script src="assets/js/powerslidepro-cloud.js?v=77compact-dialogs"></script>
 <script src="assets/js/powerslidepro-save-v93.js?v=77compact-dialogs"></script>
 <script src="assets/js/powerslidepro-present-v1.js?v=super102"></script>
-<script defer src="assets/js/powerslidepro-downloads.js?v=super102"></script>
+<script defer src="assets/js/powerslidepro-downloads.js?v=super103"></script>
 <script src="assets/js/powerslidepro-live-v1.js?v=83liveedit1"></script>
 <script src="assets/js/thechat-native-shell-v1.js?v=83-unread-badge1"></script>
 
