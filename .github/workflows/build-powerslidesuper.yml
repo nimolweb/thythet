@@ -48,6 +48,7 @@ jobs:
           fi
       - name: Verify presentation bridge and generator input
         run: |
+          node --check powerslidesuper/deckcraft-src/apps/deckcraft-web/quick-scripture.js
           node --check powerslidesuper/assets/js/powerslidepro-present-v1.js
           node --check powerslidesuper/assets/js/powerslidepro-live-v1.js
           node --check powerslidesuper/assets/js/powerslidepro-downloads.js
@@ -75,6 +76,7 @@ jobs:
           test -s powerslidesuper/apps/deckcraft-web/index.html
           test -s powerslidesuper/apps/deckcraft-web/generator-paste.js
           test -s powerslidesuper/apps/deckcraft-web/font-manager.js
+          test -s powerslidesuper/apps/deckcraft-web/quick-scripture.js
           for f in songs allsong2 allsong3; do test -s "powerslidesuper/apps/deckcraft-web/song-library/$f.json"; done
           node - <<'JS'
           const fs=require('node:fs'),path=require('node:path');

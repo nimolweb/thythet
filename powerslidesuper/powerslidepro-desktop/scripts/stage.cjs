@@ -48,4 +48,8 @@ for(const name of ['inter-latin-400-normal.woff2','inter-latin-600-normal.woff2'
 if(fs.existsSync(path.join(bibleDst,'data','books')))throw Error('Duplicate Bible books');
 const manifest=JSON.parse(fs.readFileSync(path.join(bibleDst,'data','manifest.json'),'utf8'));
 if(manifest.books.length!==66||manifest.books.some(b=>!fs.existsSync(dst('data/books/'+b.id+'.json'))))throw Error('Bible manifest mismatch');
+// Inline search uses the same local index and manifest on the editor origin.
+fs.mkdirSync(dst('scripture/data'), {recursive:true});
+fs.copyFileSync(path.join(bibleSrc,'scripture-worker.js'),dst('scripture/scripture-worker.js'));
+fs.copyFileSync(path.join(bibleSrc,'data','manifest.json'),dst('scripture/data/manifest.json'));
 console.log('BibleApp staged with shared Scripture data.');

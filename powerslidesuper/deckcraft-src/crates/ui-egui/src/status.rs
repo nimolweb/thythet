@@ -39,9 +39,12 @@ pub fn status_bar(app: &mut SlideApp, ui: &mut Ui) {
             p.text(pos2(rect.min.x + 290.0, rect.center().y), Align2::LEFT_CENTER, &msg, theme::font(12.0), t.accent);
             ui.ctx().request_repaint_after(std::time::Duration::from_millis(500));
         }
+        let quick_enabled = ui.ctx().data(|d| d.get_temp::<bool>(egui::Id::new("powerslidesuper-scripture-enabled"))).unwrap_or(false);
+        let quick_id = egui::Id::new("powerslidesuper-inline-search");
+        let quick_on = quick_enabled && ui.ctx().data(|d| d.get_temp::<bool>(quick_id)).unwrap_or(false);
         let mut right = ui.new_child(
             egui::UiBuilder::new()
-                .max_rect(Rect::from_min_max(pos2(rect.max.x - 560.0, rect.min.y), pos2(rect.max.x - 8.0, rect.max.y)))
+                .max_rect(Rect::from_min_max(pos2(rect.max.x - if quick_enabled { 635.0 } else { 560.0 }, rect.min.y), pos2(rect.max.x - 8.0, rect.max.y)))
                 .layout(egui::Layout::right_to_left(egui::Align::Center)),
         );
         right.spacing_mut().item_spacing.x = 4.0;
@@ -87,9 +90,18 @@ pub fn status_bar(app: &mut SlideApp, ui: &mut Ui) {
         if labeled(&mut right, Icon::CommentsSmall, "Comments", c_on).clicked() {
             let _ = app.run("view.pane", json!({"pane": "comments", "toggle": true}));
         }
-        let n_on = app.ui.notes;
+        let n_on = app.ui.notes && !quick_on;
         if labeled(&mut right, Icon::NotesSmall, "Notes", n_on).clicked() {
+            ui.ctx().data_mut(|d| d.insert_temp(quick_id, false));
             app.ui.notes = !n_on;
+        }
+        if quick_enabled && labeled(&mut right, Icon::Search, "Search", quick_on).on_hover_text("Quick Bible Search").clicked() {
+            ui.ctx().data_mut(|d| d.insert_temp(quick_id, !quick_on));
+            app.ui.notes = !quick_on;
+            if !quick_on {
+                ui.ctx().memory_mut(|m| m.surrender_focus(egui::Id::new("notes_edit")));
+                app.ui.notes_height = app.ui.notes_height.max(100.0);
+            }
         }
         let _ = Stroke::NONE;
     });
@@ -133,7 +145,8 @@ pub fn notes_pane(app: &mut SlideApp, ui: &mut Ui) {
     // Save an edited draft once the field has lost focus or another slide is shown (before
     // anything reloads it), to the slide it was written on.
     let id = egui::Id::new("notes_edit");
-    let focused = ui.ctx().memory(|m| m.has_focus(id));
+    let quick = ui.ctx().data(|d| d.get_temp::<bool>(egui::Id::new("powerslidesuper-scripture-enabled")).unwrap_or(false) && d.get_temp::<bool>(egui::Id::new("powerslidesuper-inline-search")).unwrap_or(false));
+    let focused = !quick && ui.ctx().memory(|m| m.has_focus(id));
     if app.notes_buf.2.edited && (!focused || app.notes_buf.0 != uid || app.notes_buf.1 != idx) {
         app.notes_buf.2.edited = false;
         if app.notes_buf.0 == uid {
@@ -158,6 +171,10 @@ pub fn notes_pane(app: &mut SlideApp, ui: &mut Ui) {
             let rect = ui.max_rect();
             ui.painter()
                 .line_segment([pos2(rect.min.x - 8.0, rect.min.y - 6.0), pos2(rect.max.x + 8.0, rect.min.y - 6.0)], Stroke::new(1.0, t.separator));
+            if quick {
+                ui.ctx().data_mut(|d| d.insert_temp(egui::Id::new("powerslidesuper-inline-rect"), rect));
+                return;
+            }
             // Keep a local draft per slide, following the notes while the field isn't focused.
             if app.notes_buf.0 != uid || app.notes_buf.1 != idx || (!focused && app.notes_buf.2.body != notes) {
                 app.notes_buf = (uid, idx, crate::notes::Draft::new(&notes));

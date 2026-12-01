@@ -66,9 +66,11 @@ fn install_cloud_open_receiver() {
         let Some(win) = web_sys::window() else { return };
         let Ok(Some(parent)) = win.parent() else { return };
         let source = js_sys::Reflect::get(event.as_ref(), &"source".into()).unwrap_or_default();
-        if source != wasm_bindgen::JsValue::from(parent) { return; }
+        let from_parent = source == wasm_bindgen::JsValue::from(parent);
+        let from_self = source == wasm_bindgen::JsValue::from(win);
         let payload = event.data();
         let val = |key: &str| js_sys::Reflect::get(&payload, &key.into()).ok().and_then(|v| v.as_string()).unwrap_or_default();
+        if !from_parent && !(from_self && val("id").starts_with("inline-") && matches!(val("type").as_str(), "tahoe-scripture-parse" | "tahoe-scripture-add")) { return; }
         match val("type").as_str() {
             "tahoe-deckcraft-cloud-open" => {
                 let (name, data, id) = (val("name"), val("data"), val("id"));
@@ -603,8 +605,31 @@ impl eframe::App for WebShell {
             }
         });
         if self.scripture_smart.running {
-            self.scripture_smart.poll(ctx, &mut self.app);
-            if !self.scripture_smart.running {
+            if self.scripture_show && self.scripture_id.starts_with("inline-") {
+                let pending = self.scripture_smart.pending.borrow_mut().take();
+                if let Some(result) = pending {
+                    self.scripture_smart.running = false;
+                    let preview = result.and_then(|(_, _, uid, source, font, number_style, slides)| {
+                        if !self.app.session.active().is_some_and(|d| d.uid == uid) {
+                            return Err("Presentation changed; preview cancelled.".into());
+                        }
+                        let mut temp = SlideApp::new(Session::new(), Services::default());
+                        temp.run("file.new", json!({}))?;
+                        apply_smart_slides(&mut temp, &slides, false, true, &source, &font, number_style)?;
+                        let v = temp.run("file.saveBytes", json!({"format":"deckcraft"}))?;
+                        let data = v.get("data").and_then(serde_json::Value::as_str).ok_or("Preview serialization failed")?;
+                        post_parent_presentation("scripture-preview", data, 1, "Scripture.deckcraft");
+                        Ok(())
+                    });
+                    let status = match preview { Ok(()) => "Showing Scripture".to_string(), Err(e) => e };
+                    post_scripture_result(&self.scripture_id, &status);
+                    self.scripture_id.clear();
+                    self.scripture_show = false;
+                }
+            } else {
+                self.scripture_smart.poll(ctx, &mut self.app);
+            }
+            if !self.scripture_smart.running && !self.scripture_id.is_empty() {
                 if self.scripture_show && self.scripture_smart.status.starts_with("Added ") {
                     let index = self.scripture_first;
                     if let Some(doc) = self.app.session.active().filter(|d| index < d.doc.slides.len()).map(|d| d.doc.clone()) {
@@ -928,8 +953,12 @@ impl eframe::App for WebShell {
         // The presenter is painted below the modal; its navigation is locked while the dialog is open.
         ui.ctx().data_mut(|d| d.insert_temp(egui::Id::new("tahoe-present-smart-open"), self.smart.open && self.app.show.is_some()));
         ui.ctx().data_mut(|d| d.insert_temp(egui::Id::new("powerslidesuper-scripture-enabled"), self.scripture_enabled && !self.audience_mode && !self.presenter_popup && !self.live_mode));
+        let inline_rect = egui::Id::new("powerslidesuper-inline-rect");
+        ui.ctx().data_mut(|d| d.remove::<egui::Rect>(inline_rect));
         self.app.ui(ui);
         let dark = self.app.ui.brightness == deckcraft_ui_egui::theme::Brightness::Dark;
+        let rect = ui.ctx().data(|d| d.get_temp::<egui::Rect>(inline_rect));
+        sync_inline_scripture(ui.ctx(), rect, dark, self.app.session.active().map(|d| d.uid).unwrap_or(0));
         if dark != self.last_dark {
             self.last_dark = dark;
             let value = if dark { "dark" } else { "light" };
@@ -3196,6 +3225,23 @@ fn text_body_plain(body: &deckcraft_engine::model::text::TextBody) -> String {
         .join("\n")
 }
 
+fn sync_inline_scripture(ctx: &egui::Context, rect: Option<egui::Rect>, dark: bool, uid: u64) {
+    let Some(win) = web_sys::window() else { return };
+    let Ok(value) = js_sys::Reflect::get(win.as_ref(), &"tahoeInlineScripture".into()) else { return };
+    let Ok(func) = value.dyn_into::<js_sys::Function>() else { return };
+    let Some(rect) = rect else { let _ = func.call1(&wasm_bindgen::JsValue::NULL, &wasm_bindgen::JsValue::NULL); return; };
+    let Some(canvas) = win.document().and_then(|d| d.get_element_by_id(CANVAS_ID)) else { return };
+    let bounds = canvas.get_bounding_client_rect();
+    let screen = ctx.content_rect();
+    let sx = bounds.width() / f64::from(screen.width().max(1.0));
+    let sy = bounds.height() / f64::from(screen.height().max(1.0));
+    let args = js_sys::Array::new();
+    for n in [bounds.left() + f64::from(rect.left()) * sx, bounds.top() + f64::from(rect.top()) * sy, f64::from(rect.width()) * sx, f64::from(rect.height()) * sy] { args.push(&n.into()); }
+    args.push(&dark.into());
+    args.push(&uid.to_string().into());
+    let _ = func.call1(&wasm_bindgen::JsValue::NULL, &args.into());
+}
+
 fn post_scripture_parse(id: &str, plan: &str) {
     let Some(win) = web_sys::window() else { return };
     let Ok(Some(parent)) = win.parent() else { return };
@@ -3203,7 +3249,9 @@ fn post_scripture_parse(id: &str, plan: &str) {
     for (key,value) in [("type","tahoe-scripture-plan"),("id",id),("plan",plan)] {
         let _ = js_sys::Reflect::set(&payload, &key.into(), &value.into());
     }
-    let _ = parent.post_message(&payload.into(), &win.location().origin().unwrap_or_default());
+    let origin = win.location().origin().unwrap_or_default();
+    if id.starts_with("inline-") { let _ = win.post_message(&payload.into(), &origin); }
+    else { let _ = parent.post_message(&payload.into(), &origin); }
 }
 fn post_scripture_result(id: &str, status: &str) {
     let Some(win) = web_sys::window() else { return };
@@ -3213,7 +3261,8 @@ fn post_scripture_result(id: &str, status: &str) {
         let _ = js_sys::Reflect::set(&payload, &key.into(), &value.into());
     }
     let origin = win.location().origin().unwrap_or_default();
-    let _ = parent.post_message(&payload.into(), &origin);
+    if id.starts_with("inline-") { let _ = win.post_message(&payload.into(), &origin); }
+    else { let _ = parent.post_message(&payload.into(), &origin); }
 }
 
 fn post_parent_window(command: &str) {

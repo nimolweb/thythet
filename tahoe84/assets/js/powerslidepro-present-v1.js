@@ -3,6 +3,7 @@
 "use strict";
 const $=s=>document.querySelector(s), origin=location.origin;
 let showing=false, detachable=false, audience=null, presenter=null, detached=false, detaching=false, latest=null, loadingTimeout=null, screenDetails=null, placedScreen=null;
+let scripturePreview=null;
 const desktop=window.PowerSlideDesktop;
 const prefKey='pspro-audience-display-v1';
 const webPref=()=>{try{return localStorage.getItem(prefKey)||'auto'}catch{return 'auto'}};
@@ -74,7 +75,7 @@ function clearHint(){const h=$("#pspro-audience-hint");if(h)h.style.display="non
 function sendState(){if(latest)toAudience(stateMessage());}
 function closeShow(){
  toAudience({type:'pspro-audience-end'});toPresenter({type:'pspro-audience-end'});
- audience=null;presenter=null;detached=false;detaching=false;latest=null;
+ audience=null;presenter=null;detached=false;detaching=false;latest=null;scripturePreview=null;
  if(loadingTimeout)clearTimeout(loadingTimeout);clearHint();
 }
 function openPresenter(automatic=false){
@@ -162,17 +163,24 @@ window.addEventListener("message",e=>{
   if(e.source!==frame())return;
   switch(d.action){
    case "state":
-    if(!detached){latest={index:d.index||"0",blank:d.blank||""};sendState();if(!detaching)toPresenter(stateMessage());}break;
+    if(!detached){latest={index:d.index||"0",blank:d.blank||""};if(!scripturePreview)sendState();if(!detaching)toPresenter(stateMessage());}break;
    case "detached":
     detached=true;detaching=false;if(latest)toPresenter(stateMessage());refreshButton();break;
    case "focus":
     if(presenterVisible())presenter.focus();break;
+   case "scripture-preview": {
+    scripturePreview={type:"pspro-audience-data",name:d.name,data:d.data,index:d.index};
+    if(!visible())openAudience(true);
+    toAudience(scripturePreview);
+    break;
+   }
    case "scripture-now": {
     latest={index:d.index||"0",blank:""};
     const message={type:"pspro-audience-data",name:d.name,data:d.data,index:latest.index};
     toPresenter(message);toAudience(message);sendState();toPresenter(stateMessage());break;
    }
    case "data": {
+    scripturePreview=null;
     const message={type:"pspro-audience-data",name:d.name,data:d.data,index:latest?.index||d.index};
     toPresenter(message);toAudience(message);break;
    }
@@ -224,9 +232,14 @@ window.addEventListener("message",e=>{
   // Serialize the current open document only when the popup's WASM editor
   // has finished initializing; the viewer is a separate renderer.
   clearHint();
-  deliver({type:"tahoe-deckcraft-audience-export"});
+  if(scripturePreview)toAudience(scripturePreview);
+  else deliver({type:"tahoe-deckcraft-audience-export"});
   if(!desktop?.displayOptions){const opened=audience;void placeOnExternalScreen(opened).then(()=>{if(visible()&&audience===opened)toAudience({type:"pspro-audience-try-fullscreen"});});}
  }else if(d.type==="pspro-audience-control"){
+  if(scripturePreview){
+   if(d.end||d.blank==="end"){scripturePreview=null;if(showing)deliver({type:"tahoe-deckcraft-audience-export"});else closeShow();}
+   return;
+  }
   if(!showing)return;
   if(d.end||d.blank==="end"){if(detachable)deliver({type:"tahoe-deckcraft-detach",action:"end"});else deliver({type:"tahoe-deckcraft-presenter-control",index:'0',blank:'end'});return;}
   if(detached){toPresenter({type:"pspro-audience-state",index:String(d.index||0),blank:d.blank||""});}
@@ -239,9 +252,10 @@ window.addEventListener("message",e=>{
   if(loadingTimeout)clearTimeout(loadingTimeout);
   clearHint();
   // Replay the latest slide if it changed while the audience renderer loaded.
-  sendState();
+  if(scripturePreview)toAudience({type:"pspro-audience-state",index:scripturePreview.index,blank:""});
+  else sendState();
  }else if(d.type==="pspro-audience-closed"){
-  audience=null;
+  audience=null;scripturePreview=null;
   if(loadingTimeout)clearTimeout(loadingTimeout);
   refreshButton();
  }
