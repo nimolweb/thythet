@@ -61,6 +61,56 @@ function bibleDownloadRow(asset){
  a.setAttribute('aria-label','Download '+asset.name);r.append(i,l,a);return r;
 }
 
+// PowerSlideSuper has its own release repository; verified published test release.
+const SUPER_VERSION='1.0.0';
+const SUPER_ASSETS=[
+  {
+    "icon": "ri-windows-fill",
+    "title": "Windows 10 / 11",
+    "detail": "64-bit · EXE · v1.0.0",
+    "url": "https://github.com/thythet/powerslidesuper/releases/download/v1.0.0/PowerSlideSuper-1.0.0-win-x64.exe",
+    "name": "PowerSlideSuper-1.0.0-win-x64.exe"
+  },
+  {
+    "icon": "ri-apple-fill",
+    "title": "macOS · M-Series (Apple Silicon)",
+    "detail": "Apple Silicon · DMG · v1.0.0",
+    "url": "https://github.com/thythet/powerslidesuper/releases/download/v1.0.0/PowerSlideSuper-1.0.0-mac-arm64.dmg",
+    "name": "PowerSlideSuper-1.0.0-mac-arm64.dmg"
+  },
+  {
+    "icon": "ri-apple-fill",
+    "title": "macOS · Intel Mac",
+    "detail": "Intel processor · DMG · v1.0.0",
+    "url": "https://github.com/thythet/powerslidesuper/releases/download/v1.0.0/PowerSlideSuper-1.0.0-mac-x64.dmg",
+    "name": "PowerSlideSuper-1.0.0-mac-x64.dmg"
+  }
+];
+const SUPER_CHECKSUM="https://github.com/thythet/powerslidesuper/releases/download/v1.0.0/SHA256SUMS.txt";
+const SUPER_RELEASE="https://github.com/thythet/powerslidesuper/releases/tag/v1.0.0";
+async function refreshSuperRelease(current,section,badge,verify,releaseLink){
+ try{
+  const response=await fetch('https://api.github.com/repos/thythet/powerslidesuper/releases?per_page=100',{headers:{Accept:'application/vnd.github+json'},cache:'no-store'});
+  if(!response.ok)return;
+  const list=await response.json();if(!Array.isArray(list))return;
+  const candidates=list.map(r=>({r,version:/^v(\d+\.\d+\.\d+)$/.exec(r.tag_name)?.[1]})).filter(x=>x.version&&!x.r.draft&&x.r.published_at&&compareVersions(x.version,SUPER_VERSION)<=0).sort((a,b)=>compareVersions(a.version,b.version));
+  for(const {r,version} of candidates){
+   const files=Array.isArray(r.assets)?r.assets:[];
+   const prefix='https://github.com/thythet/powerslidesuper/releases/download/'+r.tag_name+'/';
+   const valid=a=>a?.state==='uploaded'&&a.size>0&&a.browser_download_url===prefix+a.name;
+   const matched=['win-x64.exe','mac-arm64.dmg','mac-x64.dmg'].map(suffix=>installerAsset(files,'PowerSlideSuper',version,suffix,valid));
+   const checksum=files.find(a=>a.name==='SHA256SUMS.txt'&&valid(a));
+   if(!matched.every(Boolean)||!checksum)continue;
+   if(overlay!==current)return;
+   section.replaceChildren(...SUPER_ASSETS.map((a,i)=>bibleDownloadRow({...a,detail:a.detail.replace('v'+SUPER_VERSION,'v'+version),url:matched[i].browser_download_url,name:matched[i].name})));
+   badge.textContent='v'+version+(r.prerelease?' · TEST':'');
+   verify.href=checksum.browser_download_url;
+   releaseLink.href='https://github.com/thythet/powerslidesuper/releases/tag/'+r.tag_name;
+   return;
+  }
+ }catch{}
+}
+
 function row(icon,title,detail,suffix){
  const r=el('div','sw-platform'),i=el('span','sw-platform-icon');
  i.innerHTML='<i class="'+icon+'" aria-hidden="true"></i>';
@@ -141,6 +191,19 @@ btn.addEventListener('click',()=>{
  bibleHelp.append(el('summary',null,'macOS installation help'),el('p',null,'Open the correct DMG and move Bible App to Applications. If macOS blocks the app, first verify the installer checksum and use System Settings → Privacy & Security → Open Anyway if available. Only for this trusted release, if quarantine is still the issue, run in Terminal:'),el('p'));
  bibleHelp.lastChild.append(bibleCmd);
  const bibleVerify=el('a','sw-download','Verify HolyBible SHA-256');bibleVerify.href=BIBLE_CHECKSUM;bibleVerify.target='_blank';bibleVerify.rel='noopener noreferrer';
+ const superHeading=el('div','sw-platform-heading','Combined desktop software');
+ const superApp=el('section','sw-app'),superLogo=el('img','sw-logo');
+ superLogo.src='assets/powerslidepro-logo.png';superLogo.alt='PowerSlideSuper';
+ const superInfo=el('div');superInfo.append(el('div','sw-app-title','PowerSlideSuper'),el('div','sw-app-sub','PowerSlidePro + BibleApp · One installer · 66 books'));
+ const superBadge=el('span','sw-beta','v'+SUPER_VERSION+' · TEST');
+ superApp.append(superLogo,superInfo,superBadge);
+ const superRows=el('div');superRows.append(...SUPER_ASSETS.map(bibleDownloadRow));
+ const superFooter=el('div','sw-footer');
+ superFooter.append(el('p',null,'Initial test release. macOS installer is not notarized.'));
+ const superLinks=el('div','sw-links');
+ const superVerify=el('a',null,'Verify PowerSlideSuper SHA-256');superVerify.href=SUPER_CHECKSUM;superVerify.target='_blank';superVerify.rel='noopener noreferrer';
+ const superRelease=el('a',null,'PowerSlideSuper Releases');superRelease.href=SUPER_RELEASE;superRelease.target='_blank';superRelease.rel='noopener noreferrer';
+ superLinks.append(superVerify,superRelease);superFooter.append(superLinks);
  const keyboardHeading=el('div','sw-platform-heading','Keyboard layout');
  const keyboardApp=el('section','sw-app sw-keyboard-app');
  const keyboardIcon=el('span','sw-keyboard-icon');keyboardIcon.innerHTML='<i class="ri-keyboard-line" aria-hidden="true"></i>';
@@ -164,10 +227,10 @@ btn.addEventListener('click',()=>{
  const checksum=el('a',null,'Verify SHA-256');checksum.id='pspro-download-checksums';checksum.hidden=true;
  checksum.target='_blank';checksum.rel='noopener noreferrer';
  links.append(releases,checksum);footer.append(links);
- d.append(x,app,heading,win,arm,intel,bibleHeading,bibleApp,bibleRows,bibleVerify,bibleHelp,keyboardHeading,keyboardApp,keyboardHelp,footer);
+ d.append(x,app,heading,win,arm,intel,bibleHeading,bibleApp,bibleRows,bibleVerify,bibleHelp,superHeading,superApp,superRows,superFooter,keyboardHeading,keyboardApp,keyboardHelp,footer);
  overlay.append(d);document.body.append(overlay);
  overlay.onclick=e=>{if(e.target===overlay)close();};
- x.focus();const discovered=discoverReleases();loadReleases(discovered);refreshBibleRelease(discovered,overlay,bibleRows,bibleVersionBadge,bibleVerify);
+ x.focus();const discovered=discoverReleases();loadReleases(discovered);refreshBibleRelease(discovered,overlay,bibleRows,bibleVersionBadge,bibleVerify);refreshSuperRelease(overlay,superRows,superBadge,superVerify,superRelease);
 });
 document.addEventListener('keydown',e=>{if(overlay&&e.key==='Escape'){e.preventDefault();e.stopPropagation();close();}});
 })();
