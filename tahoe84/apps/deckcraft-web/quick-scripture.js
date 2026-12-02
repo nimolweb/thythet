@@ -5,6 +5,119 @@ const BOOK_EN=["Genesis","Exodus","Leviticus","Numbers","Deuteronomy","Joshua","
 const origin=location.origin, base=new URL("../../scripture/",location.href);
 const names=new Map(), added=new Set();
 let deckUid="";
+let popup,popupAnchor=null,popupTimer,popupHide,scrollObserver,scrollControls=[];
+let hoveringPopup=false;
+const khmerNumber=n=>String(n).replace(/[0-9]/g,c=>"០១២៣៤៥៦៧៨៩"[Number(c)]);
+// Match the worker's normalization, but keep offsets into the original text
+// so accents, Khmer combining marks and zero-width characters remain intact.
+const normalizeSearch=s=>String(s||"").toLowerCase().replace(/[០-៩]/g,c=>String("០១២៣៤៥៦៧៨៩".indexOf(c))).replace(/[\u200b\u200c\u200d]/g,"").normalize("NFC").trim();
+function matchRanges(text,query){
+ const q=normalizeSearch(query);if(!q)return [];
+ const input=String(text),segments=typeof Intl.Segmenter==="function"?Array.from(new Intl.Segmenter(undefined,{granularity:"grapheme"}).segment(input),x=>({text:x.segment,start:x.index})):Array.from(input.matchAll(/\P{M}\p{M}*|\p{M}+/gu),x=>({text:x[0],start:x.index}));
+ let normalized="",offsets=[];
+ for(const part of segments){
+  const value=part.text.toLowerCase().replace(/[០-៩]/g,c=>String("០១២៣៤៥៦៧៨៩".indexOf(c))).replace(/[\u200b\u200c\u200d]/g,"").normalize("NFC");
+  normalized+=value;
+  for(let i=0;i<value.length;i++)offsets.push([part.start,part.start+part.text.length]);
+ }
+ const ranges=[];let start=0,pos;
+ while((pos=normalized.indexOf(q,start))!==-1){
+  const a=offsets[pos][0],b=offsets[pos+q.length-1][1],last=ranges.at(-1);
+  if(last&&a<=last[1])last[1]=Math.max(last[1],b);else ranges.push([a,b]);
+  start=pos+q.length;
+ }
+ return ranges;
+}
+function appendHighlighted(parent,text,query){
+ const value=String(text??"");let pos=0;
+ for(const [a,b] of matchRanges(value,query)){
+  parent.append(document.createTextNode(value.slice(pos,a)),make("mark","qs-match",value.slice(a,b)));pos=b;
+ }
+ parent.append(document.createTextNode(value.slice(pos)));
+}
+function verseParts(hit){
+ return Array.isArray(hit.verses)&&hit.verses.length?hit.verses.map(v=>({verse:v.verse,text:String(v.text??"")})):[{verse:hit.verse,text:String(hit.text??"")}];
+}
+function appendVerse(parent,verse,query){
+ parent.append(make("sup","qs-verse-number",khmerNumber(verse.verse)),document.createTextNode(" "));
+ appendHighlighted(parent,verse.text,query);
+}
+function hidePopup(){
+ clearTimeout(popupTimer);clearTimeout(popupHide);
+ if(popup)popup.hidden=true;
+ popupAnchor=null;hoveringPopup=false;
+}
+function scheduleHide(){
+ clearTimeout(popupTimer);clearTimeout(popupHide);
+ popupHide=setTimeout(()=>{if(!hoveringPopup)hidePopup();},230);
+}
+function placePopup(){
+ if(!popup||popup.hidden||!popupAnchor?.isConnected)return;
+ const anchor=popupAnchor.getBoundingClientRect(),margin=8;
+ if(root.hidden||anchor.bottom<0||anchor.top>innerHeight){hidePopup();return;}
+ const width=Math.max(0,Math.min(760,innerWidth-2*margin));
+ const below=innerHeight-anchor.bottom-6-margin,above=anchor.top-6-margin;
+ const useAbove=below<Math.min(240,above);
+ popup.style.width=width+"px";
+ popup.style.maxHeight=Math.max(36,Math.min(340,useAbove?above:below))+"px";
+ popup.style.left=Math.max(margin,Math.min(anchor.left,innerWidth-width-margin))+"px";
+ const h=popup.getBoundingClientRect().height;
+ popup.style.top=Math.max(margin,useAbove?anchor.top-h-6:anchor.bottom+6)+"px";
+}
+function showPopup(anchor,hit,query){
+ if(!anchor.isConnected||root.hidden)return;
+ popupAnchor=anchor;popup.replaceChildren(make("strong","qs-popup-ref",reference(hit)));
+ for(const v of verseParts(hit)){const line=make("div","qs-popup-line");appendVerse(line,v,query);popup.append(line);}
+ popup.hidden=false;popup.scrollTop=0;placePopup();
+}
+function queuePopup(anchor,hit,query){
+ clearTimeout(popupTimer);clearTimeout(popupHide);
+ popupTimer=setTimeout(()=>showPopup(anchor,hit,query),600);
+}
+function createVerseScroll(hit,query){
+ const area=make("div","qs-scroll-area"),body=make("div","qs-scroll-text"),line=make("div","qs-verse-line");
+ const track=make("div","qs-scroll-track"),thumb=make("div","qs-scroll-thumb");
+ body.tabIndex=0;body.setAttribute("aria-label",reference(hit)+" "+t("Verse content, scroll horizontally","អត្ថបទព្រះគម្ពីរ"));
+ verseParts(hit).forEach((v,i)=>{if(i)line.append(document.createTextNode("  "));appendVerse(line,v,query);});
+ body.append(line);track.append(thumb);area.append(body,track);
+ track.hidden=true;let activity,drag=null;
+ const update=()=>{
+  const range=body.scrollWidth-body.clientWidth,w=track.clientWidth||area.clientWidth;
+  track.hidden=range<=1||w<=0;
+  if(track.hidden)return;
+  const tw=Math.min(w,Math.max(22,w*body.clientWidth/body.scrollWidth));
+  thumb.style.width=tw+"px";thumb.style.left=(w-tw)*body.scrollLeft/range+"px";
+ };
+ const activate=()=>{area.classList.add("scrolling");clearTimeout(activity);activity=setTimeout(()=>area.classList.remove("scrolling"),850);};
+ body.addEventListener("scroll",()=>{update();activate();},{passive:true});
+ body.addEventListener("wheel",e=>{
+  if(e.shiftKey&&Math.abs(e.deltaY)>Math.abs(e.deltaX)&&body.scrollWidth>body.clientWidth){e.preventDefault();body.scrollLeft+=e.deltaY*(e.deltaMode===1?16:e.deltaMode===2?body.clientWidth:1);activate();}
+ },{passive:false});
+ body.addEventListener("keydown",e=>{
+  if(e.key==="Escape"){hidePopup();return;}
+  if(e.key==="ArrowLeft"||e.key==="ArrowRight"||e.key==="Home"||e.key==="End"){
+   e.preventDefault();hidePopup();
+   body.scrollLeft=e.key==="Home"?0:e.key==="End"?body.scrollWidth:body.scrollLeft+(e.key==="ArrowLeft"?-48:48);
+   activate();
+  }
+ });
+ track.addEventListener("pointerdown",e=>{
+  if(e.button!==0||track.hidden)return;e.preventDefault();hidePopup();activate();
+  const rect=track.getBoundingClientRect(),range=body.scrollWidth-body.clientWidth,travel=rect.width-thumb.offsetWidth;
+  if(range<=0||travel<=0)return;
+  if(e.target!==thumb)body.scrollLeft=Math.max(0,Math.min(range,(e.clientX-rect.left-thumb.offsetWidth/2)*range/travel));
+  drag={id:e.pointerId,x:e.clientX,left:body.scrollLeft,range,travel};track.setPointerCapture(e.pointerId);area.classList.add("dragging");
+ });
+ track.addEventListener("pointermove",e=>{if(drag&&e.pointerId===drag.id)body.scrollLeft=drag.left+(e.clientX-drag.x)*drag.range/drag.travel;});
+ function stopDrag(){drag=null;area.classList.remove("dragging");activate();}
+ track.addEventListener("pointerup",stopDrag);track.addEventListener("pointercancel",stopDrag);track.addEventListener("lostpointercapture",stopDrag);
+ area.addEventListener("pointerenter",()=>queuePopup(area,hit,query));
+ area.addEventListener("pointerleave",scheduleHide);
+ body.addEventListener("focus",()=>queuePopup(area,hit,query));
+ body.addEventListener("blur",scheduleHide);
+ scrollControls.push(update);scrollObserver?.observe(body);scrollObserver?.observe(line);
+ return area;
+}
 let root,address,content,langButton,status,results,more,worker,ready=false,lang="kh",mode="address",timer,seq=0,request="",pending=null,page=1,total=0,rows=[];
 const id=()=> "inline-"+Date.now().toString(36)+"-"+(++seq);
 const post=(type,fields)=>window.postMessage({type,...fields},origin);
@@ -24,7 +137,8 @@ function send(hit,show){if(pending)return;pending={id:id(),hit,show,uid:deckUid}
 async function copy(hit){const text=reference(hit)+"\n"+hit.text;try{await navigator.clipboard.writeText(text);note(t("Copied","បានចម្លង"));}catch{const a=make("textarea");a.value=text;root.append(a);a.select();const ok=document.execCommand("copy");a.remove();note(ok?t("Copied","បានចម្លង"):"Copy unavailable");}}
 function choose(q){address.value=q;content.value="";mode="address";search();}
 function render(items){
- rows=items;results.replaceChildren();
+ hidePopup();scrollObserver?.disconnect();scrollControls=[];rows=items;results.replaceChildren();
+ const query=mode==="content"?content.value.trim():"";
  for(const h of items){
   const row=make("div","qs-row");
   if(h.kind==="warning"||h.kind==="heading"){row.append(make("span","qs-text",h.text));results.append(row);continue;}
@@ -34,13 +148,14 @@ function render(items){
    for(const [label,q] of opts){const b=make("button","qs-choice",label);b.onclick=()=>choose(q);row.append(b);}results.append(row);continue;
   }
   if(!h.id||!h.verse)continue;
-  const text=make("div","qs-text"),ref=make("strong","",reference(h)),body=make("span","",h.text);
-  text.append(ref,body);body.title=h.text;row.append(text);
+  const text=make("div","qs-text"),ref=make("strong","qs-ref",reference(h));
+  text.append(ref,createVerseScroll(h,query));row.append(text);
   const done=added.has(key(h));
   row.append(action(done?"added":"add",done?t("Added","បានបន្ថែម"):t("Add to Slide","បន្ថែមទៅស្លាយ"),()=>send(h,false),done||!!pending),action("copy",t("Copy","ចម្លង"),()=>copy(h)),action("show",t("Show Now","បង្ហាញឥឡូវ"),()=>send(h,true),!!pending));
   results.append(row);
  }
  more.hidden=mode!=="content"||page*80>=total;
+ requestAnimationFrame(()=>scrollControls.forEach(update=>update()));
 }
 function search(){
  clearTimeout(timer);request=id();page=1;total=0;render([]);
@@ -83,10 +198,26 @@ function mount(){
  #pssuper-inline-scripture .qs-action{padding:1px;flex:0 0 23px;height:23px;border-radius:5px}
  #pssuper-inline-scripture button:disabled{cursor:default}
  #pssuper-inline-scripture .qs-row{display:flex;align-items:center;gap:5px;min-height:25px;border-bottom:1px solid var(--qs-border);padding:2px 0}
- #pssuper-inline-scripture .qs-text{flex:1;min-width:0;overflow:hidden;display:flex;gap:6px;align-items:baseline}
- #pssuper-inline-scripture .qs-text strong{color:#1677dd;white-space:nowrap;flex:none}
- #pssuper-inline-scripture .qs-text span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
- #pssuper-inline-scripture .qs-results{overflow:auto;flex:1;min-height:0}
+ #pssuper-inline-scripture .qs-text{flex:1;min-width:0;display:flex;gap:6px;align-items:baseline;line-height:1.8}
+ #pssuper-inline-scripture .qs-ref{color:#1677dd;white-space:nowrap;flex:none;font-weight:700;line-height:1.8}
+ #pssuper-inline-scripture .qs-scroll-area{position:relative;flex:1;min-width:0;padding-bottom:6px;line-height:1.8}
+ #pssuper-inline-scripture .qs-scroll-text{display:block;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;-ms-overflow-style:none;white-space:nowrap;line-height:inherit}
+ #pssuper-inline-scripture .qs-scroll-text::-webkit-scrollbar{display:none;width:0;height:0}
+ #pssuper-inline-scripture .qs-scroll-text:focus-visible{outline:1px solid #169bd5;outline-offset:-1px;border-radius:2px}
+ #pssuper-inline-scripture .qs-verse-line{display:block;width:max-content;min-width:100%;white-space:pre;line-height:inherit}
+ #pssuper-inline-scripture .qs-scroll-track{position:absolute;left:0;right:0;bottom:0;height:5px;opacity:0;background:transparent;transition:opacity .16s;pointer-events:none;touch-action:none}
+ #pssuper-inline-scripture .qs-scroll-thumb{position:absolute;top:0;height:5px;background:#a5a9b0;border-radius:20px;cursor:grab;touch-action:none}
+ #pssuper-inline-scripture .qs-scroll-area:hover .qs-scroll-track,#pssuper-inline-scripture .qs-scroll-area.scrolling .qs-scroll-track,#pssuper-inline-scripture .qs-scroll-area.dragging .qs-scroll-track{opacity:1;pointer-events:auto}
+ #pssuper-inline-scripture .qs-scroll-area.dragging .qs-scroll-thumb{cursor:grabbing}
+ #pssuper-inline-scripture .qs-verse-number,#pssuper-scripture-popup .qs-verse-number{font-family:"PSS UI Battambang",sans-serif;font-weight:700;color:#1677dd;font-size:75%;line-height:0;vertical-align:super}
+ #pssuper-inline-scripture .qs-match,#pssuper-scripture-popup .qs-match{background:#ffeb00;color:#000;border-radius:1px;padding:0}
+ #pssuper-inline-scripture .qs-results{overflow-y:auto;overflow-x:hidden;flex:1;min-height:0}
+ #pssuper-scripture-popup{position:fixed;z-index:2147482000;box-sizing:border-box;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#a5a9b0 transparent;border:1px solid #c5c7ce;border-radius:8px;background:#fff;color:#25252a;box-shadow:0 5px 20px #0002;padding:9px 12px;font:12px/1.9 "PSS UI Inter","PSS UI Battambang",system-ui,sans-serif;white-space:normal;overflow-wrap:anywhere}
+ #pssuper-scripture-popup[hidden]{display:none!important}
+ #pssuper-scripture-popup.dark{background:#26282d;color:#eee;border-color:#666}
+ #pssuper-scripture-popup .qs-popup-ref{display:block;color:#1677dd;font-weight:700;margin-bottom:4px}
+ #pssuper-scripture-popup .qs-popup-line{margin:2px 0}
+ #pssuper-scripture-popup::-webkit-scrollbar-button{display:none;width:0;height:0}
  #pssuper-inline-scripture .qs-status{font-size:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:none}
  #pssuper-inline-scripture .qs-status:empty{display:none}
  #pssuper-inline-scripture .qs-choice{border:1px solid var(--qs-border);border-radius:4px;flex:none}
@@ -100,14 +231,24 @@ function mount(){
  top.append(magnifier,address,content,langButton);
  status=make("div","qs-status");status.setAttribute("role","status");
  results=make("div","qs-results");more=make("button","qs-more","More results");more.hidden=true;more.onclick=()=>{if(ready&&mode==="content")worker.postMessage({type:"search",query:content.value.trim(),id:request,page:page+1});};
- root.append(top,status,results,more);document.body.append(root);language();init();
+ popup=make("div");popup.id="pssuper-scripture-popup";popup.hidden=true;popup.setAttribute("role","region");popup.setAttribute("aria-label","Full Bible passage");popup.tabIndex=0;
+ popup.addEventListener("pointerenter",()=>{hoveringPopup=true;clearTimeout(popupHide);});
+ popup.addEventListener("pointerleave",()=>{hoveringPopup=false;scheduleHide();});
+ popup.addEventListener("keydown",e=>{if(e.key==="Escape")hidePopup();});
+ popup.addEventListener("focusin",()=>{hoveringPopup=true;clearTimeout(popupHide);});
+ popup.addEventListener("focusout",()=>{hoveringPopup=false;scheduleHide();});
+ scrollObserver=typeof ResizeObserver==="function"?new ResizeObserver(()=>{scrollControls.forEach(update=>update());placePopup();}):null;
+ results.addEventListener("scroll",()=>{if(popup&&!popup.hidden)hidePopup();},{passive:true});
+ window.addEventListener("resize",()=>{scrollControls.forEach(update=>update());placePopup();});
+ document.fonts?.ready.then(()=>scrollControls.forEach(update=>update()));
+ root.append(top,status,results,more);document.body.append(root,popup);language();init();
 }
 window.tahoeInlineScripture=rect=>{
- if(!rect){if(root)root.hidden=true;return;}
+ if(!rect){if(root)root.hidden=true;hidePopup();return;}
  if(!root)mount();root.hidden=false;
- const [x,y,w,h,dark,uid]=rect;root.classList.toggle("dark",dark);
+ const [x,y,w,h,dark,uid]=rect;root.classList.toggle("dark",dark);popup.classList.toggle("dark",dark);
  if(uid!==deckUid){deckUid=uid;added.clear();render(rows);}
- const css={left:x+"px",top:y+"px",width:w+"px",height:h+"px"};for(const [k,v] of Object.entries(css))if(root.style[k]!==v)root.style[k]=v;
+ const css={left:x+"px",top:y+"px",width:w+"px",height:h+"px"};let moved=false;for(const [k,v] of Object.entries(css))if(root.style[k]!==v){root.style[k]=v;moved=true;}if(moved)placePopup();
 };
 window.addEventListener("message",e=>{
  if(e.origin!==origin||e.source!==window||!root)return;const d=e.data||{};

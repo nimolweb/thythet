@@ -1,13 +1,13 @@
 {
   "name": "powerslidesuper",
-  "version": "1.0.11",
+  "version": "1.0.12",
   "private": true,
   "description": "PowerSlideSuper — PowerSlidePro presentation editor and Bible App",
   "main": "main.cjs",
   "license": "UNLICENSED",
   "scripts": {
     "stage": "node scripts/stage.cjs",
-    "check": "node --check bible-window.cjs && node --check bible-preload.cjs && node --check main.cjs && node --check preload.cjs && node --check scripts/stage.cjs && node --check updater.cjs && node --check pc-fonts.cjs && node --check mac-fonts.cjs && node --check ui-font-prefs.cjs && node --check export-formats.cjs && node --check scripts/after-pack.cjs && node --test tests/export-formats.test.cjs tests/updater.test.cjs tests/pc-fonts.test.cjs tests/ui-font-prefs.test.cjs tests/ui-font-bridge.test.cjs tests/recent-files.test.cjs tests/presentation-windows.test.cjs && python3 scripts/make_icons.py && python3 tests/document_icon_check.py && node scripts/stage.cjs && node --test tests/mac-fonts.test.cjs && node --test tests/bible-integration.test.cjs && node --check ../bibleapp-web/scripture-search.js && node --check ../bibleapp-web/scripture-worker.js && node --test tests/scripture-search.test.cjs",
+    "check": "node --check bible-window.cjs && node --check bible-preload.cjs && node --check main.cjs && node --check preload.cjs && node --check scripts/stage.cjs && node --check updater.cjs && node --check pc-fonts.cjs && node --check mac-fonts.cjs && node --check ui-font-prefs.cjs && node --check export-formats.cjs && node --check scripts/after-pack.cjs && node --test tests/export-formats.test.cjs tests/updater.test.cjs tests/pc-fonts.test.cjs tests/ui-font-prefs.test.cjs tests/ui-font-bridge.test.cjs tests/recent-files.test.cjs tests/presentation-windows.test.cjs && python3 scripts/make_icons.py && python3 tests/document_icon_check.py && node scripts/stage.cjs && node --test tests/mac-fonts.test.cjs && node --test tests/bible-integration.test.cjs && node --check ../bibleapp-web/scripture-search.js && node --check ../bibleapp-web/scripture-worker.js && node --test tests/scripture-search.test.cjs tests/quick-scripture-ui.test.cjs",
     "dist:win": "electron-builder --win nsis --x64 --publish never",
     "dist:mac": "electron-builder --mac dmg --x64 --arm64 --publish never"
   },
