@@ -675,8 +675,26 @@ async function handleVerseAction(action){
   else if(action==="share")await shareSelected(copied);
   else if(action==="save")bookmarkSelected();
   else if(action==="note")startNote();
-  else if(action==="present")startPresentation(selectedData().map(v=>({ref:reference(v),text:v.text})));
+  else if(action==="present"){
+    const items=selectedData();
+    if(!items.length){toast(tr("noSelected"));return;}
+    if(presentInPowerSlideSuper(items))return;
+    startPresentation(items.map(v=>({ref:reference(v),text:v.text})));
+  }
 }
+let biblePresentSeq=0;
+function presentInPowerSlideSuper(items){
+  const refs=groupVerseNumbers(items.map(v=>v.n)).split(",").map(part=>state.bookId+" "+state.chapter+":"+part).join("\n");
+  const id="bible-present-"+Date.now().toString(36)+"-"+(++biblePresentSeq);
+  if(!refs||refs.length>5000)return false;
+  try{
+    // Only the actual Tahoe84 HolyBible iframe may opt into the combined editor.
+    if(window.parent!==window&&typeof window.parent.TahoeBiblePresent==="function")
+      return window.parent.TahoeBiblePresent(window,id,refs)===true;
+  }catch{}
+  return false;
+}
+window.addEventListener("message",e=>{if(e.origin===location.origin&&e.source===window.parent&&e.data?.type==="tahoe-bible-present-result")toast(String(e.data.status||""));});
 function selectedData(fallbackAll=false){const list=verseData();return list.filter(v=>state.selection.has(v.n)||(fallbackAll&&!state.selection.size))}
 function reference(v){return bookMeta().nameKm+" "+state.chapter+":"+v.n}
 // Build a single citation for consecutive and nonconsecutive verses.

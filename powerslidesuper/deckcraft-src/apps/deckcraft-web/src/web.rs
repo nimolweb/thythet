@@ -605,7 +605,7 @@ impl eframe::App for WebShell {
             }
         });
         if self.scripture_smart.running {
-            if self.scripture_show && self.scripture_id.starts_with("inline-") {
+            if self.scripture_show && (self.scripture_id.starts_with("inline-") || self.scripture_id.starts_with("bible-present-")) {
                 let pending = self.scripture_smart.pending.borrow_mut().take();
                 if let Some(result) = pending {
                     self.scripture_smart.running = false;
@@ -615,6 +615,7 @@ impl eframe::App for WebShell {
                         }
                         let mut temp = SlideApp::new(Session::new(), Services::default());
                         temp.run("file.new", json!({}))?;
+                        temp.run("slide.hide", json!({"index":0,"hidden":true}))?;
                         apply_smart_slides(&mut temp, &slides, false, true, &source, &font, number_style)?;
                         let v = temp.run("file.saveBytes", json!({"format":"deckcraft"}))?;
                         let data = v.get("data").and_then(serde_json::Value::as_str).ok_or("Preview serialization failed")?;
@@ -964,6 +965,17 @@ impl eframe::App for WebShell {
                 ui.ctx().data_mut(|d| d.insert_temp(ready_id, true));
                 post_parent_window("super-toolbar-ready");
             }
+        }
+        // Initialize Search once per Super-mode entry; subsequent user toggles are respected.
+        let quick_default = egui::Id::new("powerslidesuper-default-search-initialized");
+        let quick_id = egui::Id::new("powerslidesuper-inline-search");
+        let super_editor = self.scripture_enabled && !self.audience_mode && !self.presenter_popup && !self.live_mode;
+        let initialized = ui.ctx().data(|d| d.get_temp::<bool>(quick_default)).unwrap_or(false);
+        if super_editor && !initialized {
+            ui.ctx().data_mut(|d| { d.insert_temp(quick_default, true); d.insert_temp(quick_id, true); });
+            self.app.ui.notes = true;
+        } else if !super_editor && initialized {
+            ui.ctx().data_mut(|d| { d.insert_temp(quick_default, false); d.insert_temp(quick_id, false); });
         }
         let inline_rect = egui::Id::new("powerslidesuper-inline-rect");
         ui.ctx().data_mut(|d| d.remove::<egui::Rect>(inline_rect));

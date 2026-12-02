@@ -3,7 +3,20 @@
 "use strict";
 const $=s=>document.querySelector(s), origin=location.origin;
 let showing=false, detachable=false, audience=null, presenter=null, detached=false, detaching=false, latest=null, loadingTimeout=null, screenDetails=null, placedScreen=null;
-let scripturePreview=null;
+let scripturePreview=null, scriptureState=null, scripturePending=false, regularData=null;
+const previewState=()=>({type:"pspro-audience-state",index:scriptureState?.index||scripturePreview?.index||"1",blank:scriptureState?.blank||""});
+function sendPreviewState(){toAudience(previewState());toPresenter(previewState());}
+function endScripturePreview(){
+ const wasShowing=showing;
+ scripturePreview=null;scriptureState=null;scripturePending=false;
+ if(wasShowing){if(regularData){const data={...regularData,index:latest?.index||regularData.index};toPresenter(data);toAudience(data);sendState();toPresenter(stateMessage());}else deliver({type:"tahoe-deckcraft-audience-export"});}
+ else closeShow();
+ refreshButton();
+}
+function previewControl(d){
+ if(d.end||d.blank==="end"){endScripturePreview();return;}
+ scriptureState={index:String(d.index||scripturePreview?.index||1),blank:d.blank||""};sendPreviewState();
+}
 const desktop=window.PowerSlideDesktop;
 const prefKey='pspro-audience-display-v1';
 const webPref=()=>{try{return localStorage.getItem(prefKey)||'auto'}catch{return 'auto'}};
@@ -51,10 +64,10 @@ function launcher(){
 }
 function refreshButton(){
  const btn=launcher();
- btn.style.display=showing?"block":"none";
- const settings=$("#pspro-display-settings");if(settings)settings.style.display=showing?"block":"none";
+ btn.style.display=showing||scripturePreview||scripturePending?"block":"none";
+ const settings=$("#pspro-display-settings");if(settings)settings.style.display=showing||scripturePreview||scripturePending?"block":"none";
  btn.textContent=visible()?"▣ Audience Screen Open":"▣ Open Audience Screen";
- const p=$("#pspro-presenter-launch");if(p){p.style.display=showing&&detachable?"block":"none";p.textContent=presenterVisible()?"Presenter Open":"Open Presenter";}
+ const p=$("#pspro-presenter-launch");if(p){p.style.display=(showing&&detachable)||scripturePreview||scripturePending?"block":"none";p.textContent=presenterVisible()?"Presenter Open":"Open Presenter";}
 }
 function explain(message,offerLink=false){
  launcher();
@@ -75,11 +88,11 @@ function clearHint(){const h=$("#pspro-audience-hint");if(h)h.style.display="non
 function sendState(){if(latest)toAudience(stateMessage());}
 function closeShow(){
  toAudience({type:'pspro-audience-end'});toPresenter({type:'pspro-audience-end'});
- audience=null;presenter=null;detached=false;detaching=false;latest=null;scripturePreview=null;
+ audience=null;presenter=null;detached=false;detaching=false;latest=null;scripturePreview=null;scriptureState=null;scripturePending=false;regularData=null;
  if(loadingTimeout)clearTimeout(loadingTimeout);clearHint();
 }
 function openPresenter(automatic=false){
- if(!showing||!detachable)return;
+ if((!showing||!detachable)&&!scripturePreview&&!scripturePending)return;
  if(presenterVisible()){if(!automatic)presenter.focus();return;}
  const url=new URL('assets/powerslidepro-presenter.html?v=83fullscreen19',location.href);
  try{presenter=window.open(url.href,'powerslidepro-presenter','popup,width=1240,height=820,resizable=yes,scrollbars=yes');}catch{presenter=null;}
@@ -147,9 +160,15 @@ function openAudience(automatic=false){
  void placeOnExternalScreen(opened).then(()=>{if(!desktop?.displayOptions&&visible()&&audience===opened)toAudience({type:'pspro-audience-try-fullscreen'});});
  if(loadingTimeout)clearTimeout(loadingTimeout);
  loadingTimeout=setTimeout(()=>{
-  if(showing&&visible())explain("Audience window is taking longer than expected to initialize. Check its loading message, then retry if necessary.");
+  if((showing||scripturePreview||scripturePending)&&visible())explain("Audience window is taking longer than expected to initialize. Check its loading message, then retry if necessary.");
  },22000);
 }
+// Called synchronously from the Bible reader click to retain browser popup permission.
+window.TahoePrepareScripturePresentation=()=>{
+ scripturePending=true;refreshButton();
+ if(!presenterVisible())openPresenter(true);
+ if(!visible())openAudience(true);
+};
 window.addEventListener("powerslidepro-present",event=>{
  showing=!!event.detail?.active;detachable=!!event.detail?.detachedSupported;
  if(!showing)closeShow();
@@ -163,15 +182,18 @@ window.addEventListener("message",e=>{
   if(e.source!==frame())return;
   switch(d.action){
    case "state":
-    if(!detached){latest={index:d.index||"0",blank:d.blank||""};if(!scripturePreview)sendState();if(!detaching)toPresenter(stateMessage());}break;
+    if(!detached){latest={index:d.index||"0",blank:d.blank||""};if(!scripturePreview&&!scripturePending){sendState();if(!detaching)toPresenter(stateMessage());}}break;
    case "detached":
     detached=true;detaching=false;if(latest)toPresenter(stateMessage());refreshButton();break;
    case "focus":
     if(presenterVisible())presenter.focus();break;
    case "scripture-preview": {
-    scripturePreview={type:"pspro-audience-data",name:d.name,data:d.data,index:d.index};
+    scripturePending=false;
+    scripturePreview={type:"pspro-audience-data",name:d.name,data:d.data,index:d.index,scripture:true};
+    scriptureState={index:d.index,blank:""};
+    if(!presenterVisible())openPresenter(true);
     if(!visible())openAudience(true);
-    toAudience(scripturePreview);
+    toPresenter(scripturePreview);toAudience(scripturePreview);sendPreviewState();refreshButton();
     break;
    }
    case "scripture-now": {
@@ -180,9 +202,10 @@ window.addEventListener("message",e=>{
     toPresenter(message);toAudience(message);sendState();toPresenter(stateMessage());break;
    }
    case "data": {
-    scripturePreview=null;
     const message={type:"pspro-audience-data",name:d.name,data:d.data,index:latest?.index||d.index};
-    toPresenter(message);toAudience(message);break;
+    regularData=message;
+    if(!scripturePreview&&!scripturePending){toPresenter(message);toAudience(message);}
+    break;
    }
    case "error":
     if(visible())audience.postMessage({type:"pspro-audience-error",message:d.data},origin);
@@ -196,6 +219,17 @@ window.addEventListener("message",e=>{
   toPresenter({type:"pspro-presenter-smart-result",data:d.data});return;
  }
  if(presenter&&e.source===presenter){
+  if(scripturePreview||scripturePending){
+   if(d.type==="pspro-presenter-ready"){if(scripturePreview)toPresenter(scripturePreview);}
+   else if(d.type==="pspro-presenter-loaded"){if(scripturePreview)toPresenter(previewState());}
+   else if(d.type==="pspro-presenter-control"){if(scripturePreview)previewControl(d);}
+   else if(d.type==="pspro-presenter-closed"){presenter=null;endScripturePreview();}
+   else if(d.type==="pspro-presenter-display-settings"){window.focus();void displaySettings();}
+   else if(d.type==="pspro-presenter-focus-editor"){window.focus();}
+   else if(d.type==="pspro-presenter-smart-add")toPresenter({type:"pspro-presenter-smart-result",data:"End the temporary Scripture presentation before adding slides."});
+   else if(d.type==="pspro-presenter-service"){const reply=message=>toPresenter({type:"pspro-presenter-service-result",message});window.TahoePowerSlidePresenterServices?.(d.message,reply);}
+   return;
+  }
   if(!showing)return;
   if(d.type==="pspro-presenter-ready")deliver({type:"tahoe-deckcraft-audience-export"});
   else if(d.type==="pspro-presenter-loaded"){
@@ -233,11 +267,11 @@ window.addEventListener("message",e=>{
   // has finished initializing; the viewer is a separate renderer.
   clearHint();
   if(scripturePreview)toAudience(scripturePreview);
-  else deliver({type:"tahoe-deckcraft-audience-export"});
+  else if(!scripturePending)deliver({type:"tahoe-deckcraft-audience-export"});
   if(!desktop?.displayOptions){const opened=audience;void placeOnExternalScreen(opened).then(()=>{if(visible()&&audience===opened)toAudience({type:"pspro-audience-try-fullscreen"});});}
  }else if(d.type==="pspro-audience-control"){
   if(scripturePreview){
-   if(d.end||d.blank==="end"){scripturePreview=null;if(showing)deliver({type:"tahoe-deckcraft-audience-export"});else closeShow();}
+   previewControl(d);
    return;
   }
   if(!showing)return;
@@ -252,17 +286,18 @@ window.addEventListener("message",e=>{
   if(loadingTimeout)clearTimeout(loadingTimeout);
   clearHint();
   // Replay the latest slide if it changed while the audience renderer loaded.
-  if(scripturePreview)toAudience({type:"pspro-audience-state",index:scripturePreview.index,blank:""});
+  if(scripturePreview)toAudience(previewState());
   else sendState();
  }else if(d.type==="pspro-audience-closed"){
-  audience=null;scripturePreview=null;
+  audience=null;
   if(loadingTimeout)clearTimeout(loadingTimeout);
   refreshButton();
  }
 });
 setInterval(()=>{
- if(presenter?.closed){presenter=null;if(detached||detaching)deliver({type:'tahoe-deckcraft-detach',action:'end'});refreshButton();}
+ if(presenter?.closed){presenter=null;if(scripturePreview||scripturePending)endScripturePreview();else if(detached||detaching)deliver({type:'tahoe-deckcraft-detach',action:'end'});refreshButton();}
  if(audience?.closed){audience=null;refreshButton();}
 },600);
+window.TahoeCancelScripturePreparation=()=>{if(scripturePending)endScripturePreview();};
 window.addEventListener("beforeunload",closeShow);
 })();

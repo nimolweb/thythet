@@ -74,38 +74,38 @@ function bibleDownloadRow(asset){
 }
 
 // PowerSlideSuper has its own release repository; verified published test release.
-const SUPER_VERSION='1.0.8';
+const SUPER_VERSION='1.0.9';
 const SUPER_ASSETS=[
   {
     "icon": "ri-windows-fill",
     "title": "Windows 10 / 11",
-    "detail": "64-bit · EXE · v1.0.8",
-    "url": "https://github.com/thythet/powerslidesuper/releases/download/v1.0.8/PowerSlideSuper-1.0.8-win-x64.exe",
-    "name": "PowerSlideSuper-1.0.8-win-x64.exe"
+    "detail": "64-bit · EXE · v1.0.9",
+    "url": "https://github.com/thythet/powerslidesuper/releases/download/v1.0.9/PowerSlideSuper-1.0.9-win-x64.exe",
+    "name": "PowerSlideSuper-1.0.9-win-x64.exe"
   },
   {
     "icon": "ri-apple-fill",
     "title": "macOS · M-Series (Apple Silicon)",
-    "detail": "Apple Silicon · DMG · v1.0.8",
-    "url": "https://github.com/thythet/powerslidesuper/releases/download/v1.0.8/PowerSlideSuper-1.0.8-mac-arm64.dmg",
-    "name": "PowerSlideSuper-1.0.8-mac-arm64.dmg"
+    "detail": "Apple Silicon · DMG · v1.0.9",
+    "url": "https://github.com/thythet/powerslidesuper/releases/download/v1.0.9/PowerSlideSuper-1.0.9-mac-arm64.dmg",
+    "name": "PowerSlideSuper-1.0.9-mac-arm64.dmg"
   },
   {
     "icon": "ri-apple-fill",
     "title": "macOS · Intel Mac",
-    "detail": "Intel processor · DMG · v1.0.8",
-    "url": "https://github.com/thythet/powerslidesuper/releases/download/v1.0.8/PowerSlideSuper-1.0.8-mac-x64.dmg",
-    "name": "PowerSlideSuper-1.0.8-mac-x64.dmg"
+    "detail": "Intel processor · DMG · v1.0.9",
+    "url": "https://github.com/thythet/powerslidesuper/releases/download/v1.0.9/PowerSlideSuper-1.0.9-mac-x64.dmg",
+    "name": "PowerSlideSuper-1.0.9-mac-x64.dmg"
   }
 ];
-const SUPER_CHECKSUM="https://github.com/thythet/powerslidesuper/releases/download/v1.0.8/SHA256SUMS.txt";
-const SUPER_RELEASE="https://github.com/thythet/powerslidesuper/releases/tag/v1.0.8";
+const SUPER_CHECKSUM="https://github.com/thythet/powerslidesuper/releases/download/v1.0.9/SHA256SUMS.txt";
+const SUPER_RELEASE="https://github.com/thythet/powerslidesuper/releases/tag/v1.0.9";
 async function refreshSuperRelease(current,section,badge,verify,releaseLink){
  try{
   const response=await fetch('https://api.github.com/repos/thythet/powerslidesuper/releases?per_page=100',{headers:{Accept:'application/vnd.github+json'},cache:'no-store'});
   if(!response.ok)return;
   const list=await response.json();if(!Array.isArray(list))return;
-  const candidates=list.map(r=>({r,version:/^v(\d+\.\d+\.\d+)$/.exec(r.tag_name)?.[1]})).filter(x=>x.version&&!x.r.draft&&x.r.published_at&&compareVersions(x.version,'1.0.9')>=0&&compareVersions(x.version,SUPER_VERSION)<=0).sort((a,b)=>compareVersions(a.version,b.version));
+  const candidates=list.map(r=>({r,version:/^v(\d+\.\d+\.\d+)$/.exec(r.tag_name)?.[1]})).filter(x=>x.version&&!x.r.draft&&x.r.published_at&&compareVersions(x.version,'1.0.10')>=0&&compareVersions(x.version,SUPER_VERSION)<=0).sort((a,b)=>compareVersions(a.version,b.version));
   for(const {r,version} of candidates){
    const files=Array.isArray(r.assets)?r.assets:[];
    const prefix='https://github.com/thythet/powerslidesuper/releases/download/'+r.tag_name+'/';

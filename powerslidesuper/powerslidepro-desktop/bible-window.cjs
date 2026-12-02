@@ -34,8 +34,12 @@ function createBibleIntegration(payload, focusEditor, getEditor) {
   ipcMain.on('pssuper:focus-editor',event=>{if(win&&!win.isDestroyed()&&event.sender===win.webContents)focusEditor();});
   function external(url){try{const u=new URL(url);if(u.protocol==='https:'&&['github.com','www.github.com'].includes(u.hostname))void shell.openExternal(u.href);}catch{}}
   ipcMain.on('pssuper:scripture-add',(event,id,refs,show)=>{
-    if(!searchWin||searchWin.isDestroyed()||event.sender!==searchWin.webContents)return;
-    if(typeof id!=='string'||id.length>100||typeof refs!=='string'||refs.length>5000||!refs.split('\n').every(x=>/^[A-Z0-9]{3} [1-9]\d*:[1-9]\d*(?:-[1-9]\d*)?$/.test(x)))return;
+    const fromSearch=searchWin&&!searchWin.isDestroyed()&&event.sender===searchWin.webContents;
+    const fromReader=win&&!win.isDestroyed()&&event.sender===win.webContents;
+    if(!fromSearch&&!fromReader)return;
+    if(typeof id!=='string'||id.length>100||typeof refs!=='string'||!refs||refs.length>5000||!refs.split('\n').every(x=>/^[A-Z0-9]{3} [1-9]\d*:[1-9]\d*(?:-[1-9]\d*)?$/.test(x)))return;
+    if(fromReader&&(!id.startsWith('bible-present-')||show!==true))return;
+    if(fromSearch&&id.startsWith('bible-present-'))return;
     const editor=getEditor();
     if(!editor||editor.isDestroyed()){event.sender.send('pssuper:scripture-result',id,'Open a presentation first.');return;}
     editor.webContents.send('pssuper:scripture-add',id,refs,show===true);
@@ -49,7 +53,9 @@ function createBibleIntegration(payload, focusEditor, getEditor) {
   });
   ipcMain.on('pssuper:scripture-result',(event,id,status)=>{
     const editor=getEditor();
-    if(editor&&!editor.isDestroyed()&&event.sender===editor.webContents&&searchWin&&!searchWin.isDestroyed()&&typeof id==='string'&&typeof status==='string')searchWin.webContents.send('pssuper:scripture-result',id,status.slice(0,4000));
+    if(!editor||editor.isDestroyed()||event.sender!==editor.webContents||typeof id!=='string'||typeof status!=='string')return;
+    const target=id.startsWith('bible-present-')?win:searchWin;
+    if(target&&!target.isDestroyed())target.webContents.send('pssuper:scripture-result',id,status.slice(0,4000));
   });
   function openSearch(){
     if(searchWin&&!searchWin.isDestroyed()){if(searchWin.isMinimized())searchWin.restore();searchWin.show();searchWin.focus();return;}
