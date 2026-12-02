@@ -2266,8 +2266,9 @@ fn body(app: &mut SlideApp, ui: &mut Ui, d: &mut Dialog) -> bool {
                         .selected_text(&app.ui.interface_font)
                         .width(215.0)
                         .show_ui(ui, |ui| {
-                            for choice in ["Default", system_label, "Inter"] {
-                                ui.selectable_value(&mut app.ui.interface_font, choice.to_owned(), choice);
+                            ui.selectable_value(&mut app.ui.interface_font, "Inter".to_owned(), "Inter");
+                            if !ui.ctx().data(|d| d.get_temp::<bool>(egui::Id::new("pss-web-font-preferences"))).unwrap_or(false) {
+                                ui.selectable_value(&mut app.ui.interface_font, system_label.to_owned(), system_label);
                             }
                             ui.separator();
                             for family in deckcraft_fonts::FontDb::global().families() {
@@ -2286,8 +2287,9 @@ fn body(app: &mut SlideApp, ui: &mut Ui, d: &mut Dialog) -> bool {
                         app.ui.interface_font_save_message = Some("Saving…".into());
                     }
                     if ui.button("Reset to Default").clicked() {
-                        app.ui.interface_font = "Default".into();
-                        app.ui.interface_font_save_message = None;
+                        app.ui.interface_font = "Inter".into();
+                        app.ui.interface_font_save_request = Some("Inter".into());
+                        app.ui.interface_font_save_message = Some("Saving…".into());
                         app.styled = false;
                     }
                 });

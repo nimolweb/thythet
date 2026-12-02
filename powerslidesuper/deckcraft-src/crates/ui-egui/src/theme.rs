@@ -193,10 +193,21 @@ pub fn install_interface_fonts(
                     data.index = face.index();
                     let key = "tahoe-desktop-interface".to_owned();
                     defs.font_data.insert(key.clone(), std::sync::Arc::new(data));
-                    for family in [FontFamily::Proportional, FontFamily::Name("bold".into())] {
-                        if let Some(list) = defs.families.get_mut(&family) {
-                            list.insert(0, key.clone());
-                        }
+                    if let Some(list) = defs.families.get_mut(&FontFamily::Proportional) {
+                        list.insert(0, key.clone());
+                    }
+                    // The requested UI face can have a real bold style. Do not
+                    // force headings to render in its Regular weight.
+                    let bold = db.face(family, "Bold");
+                    let bold_key = if !bold.is_color() && bold.data().len() <= (128 << 20) {
+                        let mut data = FontData::from_owned(bold.data().to_vec());
+                        data.index = bold.index();
+                        let name = "tahoe-desktop-interface-bold".to_owned();
+                        defs.font_data.insert(name.clone(), std::sync::Arc::new(data));
+                        name
+                    } else { key };
+                    if let Some(list) = defs.families.get_mut(&FontFamily::Name("bold".into())) {
+                        list.insert(0, bold_key);
                     }
                 }
             }
@@ -231,6 +242,30 @@ pub fn font_definitions(extra: &[std::sync::Arc<deckcraft_fonts::FontFace>]) -> 
     bold.extend(defs.families.get(&FontFamily::Proportional).cloned().unwrap_or_default());
     defs.families.insert(FontFamily::Name("bold".into()), bold);
     add_fallback_faces(&mut defs, extra);
+    // PowerSlideSuper uses the same pinned Inter as Search Scripture.
+    // Include native TTF outlines only in the WASM UI font atlas; leave
+    // FontDb, document font selection and slide rendering untouched.
+    #[cfg(target_arch = "wasm32")]
+    {
+        let faces: [(&str, &[u8]); 4] = [
+            ("pss-ui-inter-regular", include_bytes!(concat!(env!("CARGO_MANIFEST_DIR"), "/../../../bibleapp-web/assets/fonts/inter/inter-latin-400-normal.ttf"))),
+            ("pss-ui-inter-bold", include_bytes!(concat!(env!("CARGO_MANIFEST_DIR"), "/../../../bibleapp-web/assets/fonts/inter/inter-latin-700-normal.ttf"))),
+            ("pss-ui-khmer-regular", include_bytes!(concat!(env!("CARGO_MANIFEST_DIR"), "/../../../assets/fonts/khmer-os/KhmerOSbattambang.ttf"))),
+            ("pss-ui-khmer-bold", include_bytes!(concat!(env!("CARGO_MANIFEST_DIR"), "/../../../assets/fonts/khmer-os/KhmerOSBattambang-Bold.ttf"))),
+        ];
+        for (name, bytes) in faces {
+            defs.font_data.insert(name.to_owned(), std::sync::Arc::new(FontData::from_static(bytes)));
+        }
+        for (family, latin, khmer) in [
+            (FontFamily::Proportional, "pss-ui-inter-regular", "pss-ui-khmer-regular"),
+            (FontFamily::Name("bold".into()), "pss-ui-inter-bold", "pss-ui-khmer-bold"),
+        ] {
+            if let Some(list) = defs.families.get_mut(&family) {
+                list.insert(0, khmer.to_owned());
+                list.insert(0, latin.to_owned());
+            }
+        }
+    }
     // The Japanese interface face (the first one when Inter isn't embedded) hints its en and em
     // dashes, bars thinner than a pixel, down to nothing, so they drew as gaps in interface text;
     // unhinted, they draw.

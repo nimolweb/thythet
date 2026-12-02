@@ -4070,7 +4070,7 @@ body #postsWindow #postsFrame{background:none!important;background-color:transpa
     <button id="deckCraftZoom" type="button"></button><button id="deckCraftFullscreen" type="button"><i class="ri-fullscreen-line"></i></button>
   </header>
   <div id="powerSlideSuperMenu" data-app-drag role="toolbar" aria-label="PowerSlideSuper menu"><span>PowerSlideSuper</span><button id="powerSlideSuperBibleBtn" type="button"><i class="ri-book-open-line" aria-hidden="true"></i> Bible App</button></div>
-  <iframe id="deckCraftFrame" src="about:blank" data-src="apps/deckcraft-web/index.html?blank&tahoe84=1&v=super110biblepresent1" title="PowerSlidePro" loading="lazy" allow="clipboard-read; clipboard-write; fullscreen"></iframe>
+  <iframe id="deckCraftFrame" src="about:blank" data-src="apps/deckcraft-web/index.html?blank&tahoe84=1&v=super111fonts1" title="PowerSlidePro" loading="lazy" allow="clipboard-read; clipboard-write; fullscreen"></iframe>
   <i class="desktop-app-drag-edge top" data-app-drag></i><i class="desktop-app-drag-edge bottom" data-app-drag></i><i class="desktop-app-drag-edge left" data-app-drag></i><i class="desktop-app-drag-edge right" data-app-drag></i>
   <i class="desktop-app-resize n" data-app-resize="n"></i><i class="desktop-app-resize s" data-app-resize="s"></i><i class="desktop-app-resize w" data-app-resize="w"></i><i class="desktop-app-resize e" data-app-resize="e"></i><i class="desktop-app-resize nw" data-app-resize="nw"></i><i class="desktop-app-resize ne" data-app-resize="ne"></i><i class="desktop-app-resize sw" data-app-resize="sw"></i><i class="desktop-app-resize se" data-app-resize="se"></i>
 </section>
@@ -4629,7 +4629,23 @@ function saveDesktopAppState(id){
  state.settings[c.stateKey]={left:Math.round(r.left)+"px",top:Math.round(r.top)+"px",width:Math.round(r.width)+"px",height:Math.round(r.height)+"px",transform:"none",...(id==="posts"?{postsFeedFitV3:true}:{})};save()
 }
 let superScriptureSyncTimer=0;
+function syncSuperBibleFonts(){
+ const frame=$("#holyBibleFrame"),win=$("#deckCraftWindow");
+ try{
+  const doc=frame?.contentDocument;
+  if(!doc||frame.src==="about:blank"||!doc.head)return;
+  let link=doc.getElementById("pssuper-bible-ui-fonts");
+  const enabled=win?.classList.contains("open")&&win.classList.contains("powerslidesuper-mode")&&canUseDesktopApps();
+  if(enabled&&!link){
+   link=doc.createElement("link");link.id="pssuper-bible-ui-fonts";link.rel="stylesheet";
+   link.href=new URL("assets/css/pssuper-bible-ui.css?v=111",location.href).href;
+   doc.head.append(link);
+  }
+  if(link)link.disabled=!enabled;
+ }catch{}
+}
 function syncSuperScripture(){
+ syncSuperBibleFonts();
  clearTimeout(superScriptureSyncTimer);
  const frame=$("#deckCraftFrame"),win=$("#deckCraftWindow");
  if(!frame?.contentWindow||frame.src==="about:blank")return;
@@ -4716,7 +4732,7 @@ function bindDesktopAppWindow(id){
   h.onpointermove=e=>{if(!resize||e.pointerId!==resize.id)return;const c0=resize,dx=e.clientX-c0.x,dy=e.clientY-c0.y;let l=c0.left,t=c0.top,w=c0.w,hg=c0.h;const minW=id==="posts"?360:720,minH=id==="posts"?470:500;if(c0.dir.includes("e"))w=Math.max(minW,c0.w+dx);if(c0.dir.includes("s"))hg=Math.max(minH,c0.h+dy);if(c0.dir.includes("w")){w=Math.max(minW,c0.w-dx);l=c0.left+(c0.w-w)}if(c0.dir.includes("n")){hg=Math.max(minH,c0.h-dy);t=c0.top+(c0.h-hg)}Object.assign(el.style,{left:l+"px",top:t+"px",width:Math.min(w,innerWidth-l)+"px",height:Math.min(hg,innerHeight-t)+"px"})};
   const end=e=>{if(!resize||e.pointerId!==resize.id)return;resize=null;el.classList.remove("resizing");saveDesktopAppState(id)};h.onpointerup=end;h.onpointercancel=end
  });
- el.addEventListener("pointerdown",()=>focusTahoeWindow(el),{capture:true});$(c.frame)?.addEventListener("load",()=>{delete $(c.frame).dataset.loading;sendDesktopAppTheme(id);if(id==="deckcraft")syncSuperScripture()})
+ el.addEventListener("pointerdown",()=>focusTahoeWindow(el),{capture:true});$(c.frame)?.addEventListener("load",()=>{delete $(c.frame).dataset.loading;sendDesktopAppTheme(id);if(id==="deckcraft")syncSuperScripture();if(id==="holybible")syncSuperBibleFonts()})
 }
 function bindDesktopApps(){
  bindFloatingControl($("#bibleLauncher"),"bibleLauncherPos",()=>openDesktopApp("bible"),{left:92,bottom:22});
@@ -7089,7 +7105,7 @@ function handlePwaLaunchShortcut(){
 }
 window.addEventListener("load",handlePwaLaunchShortcut,{once:true});
 
-if('serviceWorker' in navigator&&location.protocol!=='file:'){window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js?v=84-super110biblepresent1',{scope:'./',updateViaCache:'none'}).catch(()=>{}),{once:true})}
+if('serviceWorker' in navigator&&location.protocol!=='file:'){window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js?v=84-super111fonts1',{scope:'./',updateViaCache:'none'}).catch(()=>{}),{once:true})}
 
 /* Bind core controls before optional app modules: one failed module must never freeze Tahoe. */
 const tahoeSafeInit=(label,fn)=>{try{fn()}catch(e){console.error("[Tahoe startup] "+label,e);try{sessionStorage.setItem("tahoe.lastStartupError",label+": "+String(e?.message||e))}catch{}}};
@@ -7331,8 +7347,8 @@ addEventListener("resize",()=>{pinDashboardLauncher();
 </script>
 <script src="assets/js/powerslidepro-cloud.js?v=77compact-dialogs"></script>
 <script src="assets/js/powerslidepro-save-v93.js?v=77compact-dialogs"></script>
-<script src="assets/js/powerslidepro-present-v1.js?v=super110biblepresent1"></script>
-<script defer src="assets/js/powerslidepro-downloads.js?v=super110biblepresent1"></script>
+<script src="assets/js/powerslidepro-present-v1.js?v=super111fonts1"></script>
+<script defer src="assets/js/powerslidepro-downloads.js?v=super111fonts1"></script>
 <script src="assets/js/powerslidepro-live-v1.js?v=83liveedit1"></script>
 <script src="assets/js/thechat-native-shell-v1.js?v=83-unread-badge1"></script>
 

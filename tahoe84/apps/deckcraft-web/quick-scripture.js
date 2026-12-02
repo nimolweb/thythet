@@ -64,7 +64,12 @@ async function init(){
 function mount(){
  root=make("section","");root.id="pssuper-inline-scripture";root.setAttribute("aria-label","Quick Bible Search");
  const style=make("style");style.textContent=`
- #pssuper-inline-scripture{position:fixed;z-index:2147481000;display:flex;flex-direction:column;box-sizing:border-box;overflow:hidden;gap:3px;background:#f5f5f7;color:#25252a;font:12px/1.35 system-ui,sans-serif;padding:4px 3px 2px;--qs-border:#c5c7ce}
+@font-face{font-family:"PSS UI Inter";font-style:normal;font-weight:400;font-display:swap;src:url('../../scripture/assets/fonts/inter/inter-latin-400-normal.woff2') format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"PSS UI Inter";font-style:normal;font-weight:600;font-display:swap;src:url('../../scripture/assets/fonts/inter/inter-latin-600-normal.woff2') format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"PSS UI Inter";font-style:normal;font-weight:700;font-display:swap;src:url('../../scripture/assets/fonts/inter/inter-latin-700-normal.woff2') format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"PSS UI Battambang";font-style:normal;font-weight:400;font-display:swap;src:url('../../assets/fonts/khmer-os/KhmerOSbattambang.ttf') format('truetype')}
+@font-face{font-family:"PSS UI Battambang";font-style:normal;font-weight:700;font-display:swap;src:url('../../assets/fonts/khmer-os/KhmerOSBattambang-Bold.ttf') format('truetype')}
+ #pssuper-inline-scripture{position:fixed;z-index:2147481000;display:flex;flex-direction:column;box-sizing:border-box;overflow:hidden;gap:3px;background:#f5f5f7;color:#25252a;font:12px/1.35 "PSS UI Inter","PSS UI Battambang",system-ui,sans-serif;padding:4px 3px 2px;--qs-border:#c5c7ce}
  #pssuper-inline-scripture[hidden],#pssuper-inline-scripture [hidden]{display:none!important}
  #pssuper-inline-scripture.dark{background:#26282d;color:#eee;--qs-border:#666}
  #pssuper-inline-scripture .qs-top{display:flex;align-items:center;gap:5px;flex:none;min-width:0;padding:1px 0 2px}

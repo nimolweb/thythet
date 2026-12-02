@@ -52,4 +52,6 @@ if(manifest.books.length!==66||manifest.books.some(b=>!fs.existsSync(dst('data/b
 fs.mkdirSync(dst('scripture/data'), {recursive:true});
 fs.copyFileSync(path.join(bibleSrc,'scripture-worker.js'),dst('scripture/scripture-worker.js'));
 fs.copyFileSync(path.join(bibleSrc,'data','manifest.json'),dst('scripture/data/manifest.json'));
+fs.mkdirSync(dst('scripture/assets/fonts/inter'),{recursive:true});
+for(const name of ['inter-latin-400-normal.woff2','inter-latin-600-normal.woff2','inter-latin-700-normal.woff2','OFL.txt'])fs.copyFileSync(path.join(bibleSrc,'assets/fonts/inter',name),dst('scripture/assets/fonts/inter/'+name));
 console.log('BibleApp staged with shared Scripture data.');

@@ -22,7 +22,7 @@ const ALLOWED = ['tahoe80/index.html', 'tahoe80/apps/deckcraft-web/',
   'tahoe80/assets/powerslidepro-audience.html',
   'tahoe80/assets/powerslidepro-presenter.html',
   'tahoe80/assets/powerslidepro-logo.png', 'tahoe80/data/books/',
-  'tahoe80/scripture/scripture-worker.js', 'tahoe80/scripture/data/manifest.json'];
+  'tahoe80/scripture/scripture-worker.js', 'tahoe80/scripture/data/manifest.json', 'tahoe80/scripture/assets/fonts/inter/'];
 const MIME = {
   '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8',
   '.json': 'application/json; charset=utf-8', '.wasm': 'application/wasm',

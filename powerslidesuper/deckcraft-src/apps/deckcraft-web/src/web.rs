@@ -190,6 +190,8 @@ fn install_cloud_open_receiver() {
 // read-only OS-font registry catalog, never a caller-provided file path.
 
 fn request_selected_desktop_font(family:&str){
+    // These faces are already present in the UI atlas; no installed-font lookup.
+    if matches!(family, "Default" | "Inter" | "") { return; }
     if family=="Windows System" {
         for name in ["Segoe UI", "Segoe UI Variable", "Arial"] {
             request_selected_desktop_font(name);
@@ -377,7 +379,19 @@ pub fn start() {
                     let desktop_theme = q.split('&').any(|p| p=="desktop=1");
                     let dark = if desktop_theme { q.split('&').any(|p| p=="theme=dark") } else { web_sys::window().and_then(|w| w.local_storage().ok().flatten()).and_then(|s| s.get_item("powerslidesuper-ui-theme").ok().flatten()).as_deref()==Some("dark") };
                     let _ = app.run("view.dark", json!({"on":dark}));
-                    app.ui.desktop_ui_fonts=q.contains("macui=1") || q.contains("winui=1");
+                    let tahoe84_web = !desktop_theme && q.trim_start_matches('?').split('&').any(|p| p=="tahoe84=1");
+                    app.ui.desktop_ui_fonts=q.contains("macui=1") || q.contains("winui=1") || tahoe84_web;
+                    if !q.contains("audience=1") && !q.contains("presenter=1") && !q.contains("liveeditor=1") {
+                        let saved = if tahoe84_web {
+                            web_sys::window().and_then(|w| w.local_storage().ok().flatten())
+                                .and_then(|s| s.get_item("powerslidesuper-interface-font-v1").ok().flatten())
+                                .filter(|s| !s.trim().is_empty() && s.len()<=160 && !s.chars().any(|c| matches!(c, '/' | '\\' | '\0')))
+                                .filter(|s| s!="Default")
+                                .unwrap_or_else(|| "Inter".into())
+                        } else { "Inter".into() };
+                        app.ui.interface_font=saved.clone();
+                        app.ui.saved_interface_font=saved;
+                    }
                     app.ui.windows_ui_fonts=q.contains("winui=1");
                     if !q.contains("blank") {
                         if let Err(e) = deckcraft_engine::sample::open_sample(&mut app.session) {
@@ -496,6 +510,7 @@ impl eframe::App for WebShell {
             DESKTOP_UI_FONT_PENDING.with(|p| {
                 if let Some(name)=p.borrow_mut().take(){
                     // Bootstrap the persisted default without writing it back to disk.
+                    let name=if name=="Default" { "Inter".to_owned() } else { name };
                     self.app.ui.saved_interface_font=name.clone();
                     self.app.ui.interface_font=name.clone();
                     self.last_interface_font=name.clone();
@@ -525,7 +540,18 @@ impl eframe::App for WebShell {
                 request_selected_desktop_font(&self.last_interface_font);
             }
             if let Some(name)=self.app.ui.interface_font_save_request.take(){
-                post_desktop_ui_font_choice(&name);
+                if self.desktop_theme {
+                    post_desktop_ui_font_choice(&name);
+                } else {
+                    let saved=web_sys::window().and_then(|w|w.local_storage().ok().flatten())
+                        .is_some_and(|s|s.set_item("powerslidesuper-interface-font-v1",&name).is_ok());
+                    if saved {
+                        self.app.ui.saved_interface_font=name;
+                        self.app.ui.interface_font_save_message=Some("Saved. This font will be used on restart.".into());
+                    } else {
+                        self.app.ui.interface_font_save_message=Some("Could not save this font. Try again.".into());
+                    }
+                }
             }
             DESKTOP_UI_FONT_REINSTALL.with(|p|{
                 if std::mem::replace(&mut *p.borrow_mut(),false){
@@ -977,6 +1003,7 @@ impl eframe::App for WebShell {
         } else if !super_editor && initialized {
             ui.ctx().data_mut(|d| { d.insert_temp(quick_default, false); d.insert_temp(quick_id, false); });
         }
+        ui.ctx().data_mut(|d| d.insert_temp(egui::Id::new("pss-web-font-preferences"), !self.desktop_theme));
         let inline_rect = egui::Id::new("powerslidesuper-inline-rect");
         ui.ctx().data_mut(|d| d.remove::<egui::Rect>(inline_rect));
         self.app.ui(ui);
@@ -3508,6 +3535,7 @@ async fn load_requested_tahoe_font(family:&str) {
             let added=db.add_packaged_font(name, bytes);
             if added>0 || db.has_family(name) {
                 log::info!("Restored bundled font on demand: {name} ({added} face(s))");
+                DESKTOP_UI_FONT_REINSTALL.with(|p| *p.borrow_mut()=true);
                 FONT_REPAINT_CONTEXT.with(|slot| {
                     if let Some(ctx)=slot.borrow().as_ref(){ctx.request_repaint();}
                 });
@@ -3534,6 +3562,7 @@ async fn load_remaining_tahoe_fonts() {
         }
     }
     if added>0 {
+        DESKTOP_UI_FONT_REINSTALL.with(|p| *p.borrow_mut()=true);
         FONT_REPAINT_CONTEXT.with(|slot| {
             if let Some(ctx)=slot.borrow().as_ref(){ctx.request_repaint();}
         });

@@ -12,8 +12,8 @@ function createUIFontPreferences(filePath){
     get(){
       try{
         const choice=JSON.parse(fs.readFileSync(filePath(),'utf8')).interfaceFont;
-        return validUIFont(choice)?choice:'Default';
-      }catch(_){return 'Default';}
+        return validUIFont(choice)&&choice!=='Default'?choice:'Inter';
+      }catch(_){return 'Inter';}
     },
     set(name){
       if(!validUIFont(name))return false;

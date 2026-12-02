@@ -17,3 +17,19 @@ license="$(find "$tmp/package" -maxdepth 1 -type f -iname 'LICENSE*' -print -qui
 test -n "$license"
 cp "$license" "$dest/OFL.txt"
 test -s "$dest/OFL.txt"
+# egui needs native sfnt outlines, not browser WOFF2 containers. These copies
+# are embedded only in the interface atlas, not registered as document fonts.
+python -m pip install --quiet 'fonttools[woff]==4.59.0'
+python - "$dest" <<'PY'
+import sys
+from pathlib import Path
+from fontTools.ttLib import TTFont
+dest = Path(sys.argv[1])
+for weight in (400, 600, 700):
+    stem = dest / f'inter-latin-{weight}-normal'
+    font = TTFont(str(stem) + '.woff2')
+    assert any('Inter' in n.toUnicode() for n in font['name'].names if n.nameID in (1, 16)), 'Unexpected Inter family'
+    assert font['OS/2'].usWeightClass == weight, 'Unexpected Inter weight'
+    font.flavor = None
+    font.save(str(stem) + '.ttf')
+PY
