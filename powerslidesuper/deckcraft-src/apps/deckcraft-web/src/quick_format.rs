@@ -8,6 +8,9 @@ mod color_picker;
 use deckcraft_ui_egui::SlideApp;
 use std::{cell::RefCell, rc::Rc, sync::Arc};
 use egui::{Color32, Context, TextureHandle, Vec2};
+#[path = "background_layout.rs"]
+mod background_layout;
+use background_layout::{preview_size, slide_rect, mode_width, footer_widths};
 
 const PREF: &str = "powerslidesuper-quick-format-v1";
 fn default_prefs()->Prefs {(false,false,true,"#1677DD".into(),"#222222".into())}
@@ -151,9 +154,8 @@ impl BackgroundDialog{
         let viewport=ctx.content_rect();
         let width=300.0_f32.min((viewport.width()-36.0).max(180.0));
         let max_preview=(viewport.height()-186.0).clamp(65.0,148.0);
-        let preview_h=(width/ratio.max(0.01) as f32).min(max_preview);
-        let preview_w=(preview_h*ratio as f32).min(width);
-        egui::Window::new("Insert Background").id(egui::Id::new("pss-background-dialog-v116")).open(&mut open)
+        let preview=preview_size(width,ratio as f32,max_preview);
+        egui::Window::new("Insert Background").id(egui::Id::new("pss-background-dialog-v118")).open(&mut open)
           .resizable(false).collapsible(false).default_width(width).min_width(width)
           .anchor(egui::Align2::CENTER_CENTER,Vec2::ZERO).show(ctx,|ui|{
             ui.set_width(width);
@@ -166,11 +168,12 @@ impl BackgroundDialog{
                     ui.add(egui::Label::new(egui::RichText::new(name).small()).truncate()).on_hover_text(&img.name);
                 }else{ui.label(egui::RichText::new("No image selected").small().weak());}
             });
-            ui.vertical_centered(|ui|{
-                let (r,hit)=ui.allocate_exact_size(Vec2::new(preview_w.max(1.0),preview_h.max(1.0)),egui::Sense::click());
+            {
+                let (r,hit)=ui.allocate_exact_size(preview,egui::Sense::click());
                 let edge=ui.visuals().widgets.inactive.bg_stroke.color;
                 ui.painter().rect_filled(r,5.0,ui.visuals().faint_bg_color);
                 if let (Some(img),Some(tex))=(&self.choice,&self.texture){
+                    let r=slide_rect(r,ratio as f32);
                     ui.painter().rect_filled(r,4.0,Color32::WHITE);
                     let (c,f)=picture_geometry(f64::from(img.width)/f64::from(img.height),ratio,self.fit);
                     let dst=egui::Rect::from_min_max(egui::pos2(r.left()+r.width()*f[0] as f32,r.top()+r.height()*f[1] as f32),egui::pos2(r.right()-r.width()*f[2] as f32,r.bottom()-r.height()*f[3] as f32));
@@ -187,9 +190,9 @@ impl BackgroundDialog{
                 }
                 ui.painter().rect_stroke(r,5.0,egui::Stroke::new(1.0,edge),egui::StrokeKind::Inside);
                 if hit.on_hover_text("Browse or drop an image").clicked(){self.pick(ctx);}
-            });
+            }
             ui.horizontal(|ui|{
-                let button_w=((width-10.0)/3.0).max(1.0);
+                let button_w=mode_width(width,ui.spacing().item_spacing.x);
                 for (i,label) in [(0,"Fill"),(1,"Fit"),(2,"Stretch")]{
                     let active=self.fit==i;
                     let blue=Color32::from_rgb(22,119,221);
@@ -204,12 +207,19 @@ impl BackgroundDialog{
             if !self.status.is_empty(){ui.label(egui::RichText::new(&self.status).small());}
             ui.separator();
             ui.horizontal(|ui|{
-                remove=ui.add_enabled(same_doc,egui::Button::new(egui::RichText::new("Remove").color(ui.visuals().error_fg_color))).on_hover_text("Remove background images from all slides").clicked();
-                cancel=ui.button("Cancel").clicked();
+                let (remove_w,space,cancel_w,apply_w)=footer_widths(width,ui.spacing().item_spacing.x);
+                let height=24.0;
+                let remove_button=egui::Button::new(egui::RichText::new("Remove").color(ui.visuals().error_fg_color));
+                remove=ui.add_enabled_ui(same_doc,|ui|ui.add_sized(Vec2::new(remove_w,height),remove_button)).inner
+                    .on_hover_text("Remove background images from all slides").clicked();
+                // add_space consumes the flexible width; the three normal row gaps
+                // are already accounted for by footer_widths.
+                ui.allocate_exact_size(Vec2::new(space,1.0),egui::Sense::hover());
+                cancel=ui.add_sized(Vec2::new(cancel_w,height),egui::Button::new("Cancel")).clicked();
                 let enabled=same_doc&&self.choice.is_some()&&!self.busy;
                 let button=egui::Button::new(egui::RichText::new("Apply to All").color(if enabled{Color32::WHITE}else{ui.visuals().weak_text_color()}))
                     .fill(if enabled{Color32::from_rgb(22,119,221)}else{ui.visuals().widgets.inactive.weak_bg_fill});
-                apply=ui.add_enabled(enabled,button).clicked();
+                apply=ui.add_enabled_ui(enabled,|ui|ui.add_sized(Vec2::new(apply_w,height),button)).inner.clicked();
             });
         });
         self.open=open&&!cancel;
