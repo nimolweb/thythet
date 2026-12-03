@@ -1,9 +1,9 @@
 'use strict';
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
 const src=fs.readFileSync(path.join(__dirname,'../../deckcraft-src/apps/deckcraft-web/quick-scripture.js'),'utf8');
-const ctx={location:{origin:'https://example.test',href:'https://example.test/apps/deckcraft-web/index.html'},URL,window:{addEventListener(){}}};
+const ctx={location:{origin:'https://example.test',href:'https://example.test/apps/deckcraft-web/index.html'},URL,clearTimeout,setTimeout,document:{activeElement:null},window:{addEventListener(){}}};
 vm.createContext(ctx);
-vm.runInContext(src.replace(/\}\)\(\);\s*$/,'globalThis.helpers={matchRanges,verseParts,khmerNumber};})();'),ctx);
+vm.runInContext(src.replace(/\}\)\(\);\s*$/,'globalThis.helpers={matchRanges,verseParts,khmerNumber,setOverlayBlocked,setupOverlay:(r,p)=>{root=r;popup=p;},isBlocked:()=>overlayBlocked};})();'),ctx);
 const {matchRanges,verseParts,khmerNumber}=ctx.helpers;
 const plain=x=>JSON.parse(JSON.stringify(x));
 test('Khmer superscript numbers do not rewrite verse text or reference data',()=>{
@@ -28,4 +28,31 @@ test('Custom scroll and popup retain complete structured verses',()=>{
  assert.match(src,/popup.append\(line\)/);
  assert.match(src,/text=reference\(hit\)\+"\\n"\+hit.text/);
  assert.doesNotMatch(src,/body.title=h.text/);
+});
+
+test('Dialog suspension hides both HTML layers, prevents clicks and retains search state',()=>{
+ const classes=new Set(),input={value:'luk1.1-20',blur(){this.blurred=true;}};
+ const root={contains(el){return el===input;},classList:{toggle(name,on){if(on)classes.add(name);else classes.delete(name);}},inert:false,scrollLeft:123};
+ const popup={hidden:false,contains(){return false;}};
+ ctx.document.activeElement=input;
+ ctx.helpers.setupOverlay(root,popup);
+ ctx.helpers.setOverlayBlocked(true);
+ assert.equal(ctx.helpers.isBlocked(),true);
+ assert.equal(root.inert,true);
+ assert.equal(classes.has('qs-blocked'),true);
+ assert.equal(popup.hidden,true);
+ assert.equal(input.blurred,true);
+ ctx.helpers.setOverlayBlocked(false);
+ assert.equal(ctx.helpers.isBlocked(),false);
+ assert.equal(root.inert,false);
+ assert.equal(classes.has('qs-blocked'),false);
+ assert.equal(input.value,'luk1.1-20');
+ assert.equal(root.scrollLeft,123);
+ assert.equal(popup.hidden,true);
+ assert.match(src,/qs-blocked\{visibility:hidden!important;pointer-events:none!important\}/);
+ const rust=fs.readFileSync(path.join(__dirname,'../../deckcraft-src/apps/deckcraft-web/src/web.rs'),'utf8');
+ assert.ok(rust.indexOf('sync_inline_scripture(ui.ctx(), rect, dark')>rust.indexOf('self.typography.ui(ui.ctx(), &mut self.app)'));
+ assert.match(rust,/self\.typography\.open/);
+ assert.match(rust,/any_popup_open\(\)/);
+ assert.match(rust,/top_modal_layer\(\)/);
 });

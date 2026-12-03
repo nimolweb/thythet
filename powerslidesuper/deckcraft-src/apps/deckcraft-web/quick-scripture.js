@@ -4,7 +4,23 @@
 const BOOK_EN=["Genesis","Exodus","Leviticus","Numbers","Deuteronomy","Joshua","Judges","Ruth","1 Samuel","2 Samuel","1 Kings","2 Kings","1 Chronicles","2 Chronicles","Ezra","Nehemiah","Esther","Job","Psalms","Proverbs","Ecclesiastes","Song of Solomon","Isaiah","Jeremiah","Lamentations","Ezekiel","Daniel","Hosea","Joel","Amos","Obadiah","Jonah","Micah","Nahum","Habakkuk","Zephaniah","Haggai","Zechariah","Malachi","Matthew","Mark","Luke","John","Acts","Romans","1 Corinthians","2 Corinthians","Galatians","Ephesians","Philippians","Colossians","1 Thessalonians","2 Thessalonians","1 Timothy","2 Timothy","Titus","Philemon","Hebrews","James","1 Peter","2 Peter","1 John","2 John","3 John","Jude","Revelation"];
 const origin=location.origin, base=new URL("../../scripture/",location.href);
 const names=new Map(), added=new Set();
-let deckUid="";
+let deckUid="", overlayBlocked=false;
+function setOverlayBlocked(blocked){
+ blocked=!!blocked;
+ if(!root){overlayBlocked=blocked;return;}
+ if(blocked){
+  // Keep the DOM, inputs, results and scroll positions mounted. Removing the
+  // overlay from hit-testing is as important as removing it from sight.
+  if(!overlayBlocked){
+   const active=document.activeElement;
+   if(active&&(root.contains(active)||popup?.contains(active)))active.blur();
+  }
+  hidePopup();
+ }
+ overlayBlocked=blocked;
+ root.classList.toggle("qs-blocked",blocked);
+ root.inert=blocked;
+}
 let popup,popupAnchor=null,popupTimer,popupHide,scrollObserver,scrollControls=[];
 let hoveringPopup=false;
 const khmerNumber=n=>String(n).replace(/[0-9]/g,c=>"០១២៣៤៥៦៧៨៩"[Number(c)]);
@@ -54,7 +70,7 @@ function scheduleHide(){
 function placePopup(){
  if(!popup||popup.hidden||!popupAnchor?.isConnected)return;
  const anchor=popupAnchor.getBoundingClientRect(),margin=8;
- if(root.hidden||anchor.bottom<0||anchor.top>innerHeight){hidePopup();return;}
+ if(root.hidden||overlayBlocked||anchor.bottom<0||anchor.top>innerHeight){hidePopup();return;}
  const width=Math.max(0,Math.min(760,innerWidth-2*margin));
  const below=innerHeight-anchor.bottom-6-margin,above=anchor.top-6-margin;
  const useAbove=below<Math.min(240,above);
@@ -65,12 +81,13 @@ function placePopup(){
  popup.style.top=Math.max(margin,useAbove?anchor.top-h-6:anchor.bottom+6)+"px";
 }
 function showPopup(anchor,hit,query){
- if(!anchor.isConnected||root.hidden)return;
+ if(!anchor.isConnected||root.hidden||overlayBlocked)return;
  popupAnchor=anchor;popup.replaceChildren(make("strong","qs-popup-ref",reference(hit)));
  for(const v of verseParts(hit)){const line=make("div","qs-popup-line");appendVerse(line,v,query);popup.append(line);}
  popup.hidden=false;popup.scrollTop=0;placePopup();
 }
 function queuePopup(anchor,hit,query){
+ if(overlayBlocked||root.hidden)return;
  clearTimeout(popupTimer);clearTimeout(popupHide);
  popupTimer=setTimeout(()=>showPopup(anchor,hit,query),600);
 }
@@ -186,6 +203,7 @@ function mount(){
 @font-face{font-family:"PSS UI Battambang";font-style:normal;font-weight:700;font-display:swap;src:url('../../assets/fonts/khmer-os/KhmerOSBattambang-Bold.ttf') format('truetype')}
  #pssuper-inline-scripture{position:fixed;z-index:2147481000;display:flex;flex-direction:column;box-sizing:border-box;overflow:hidden;gap:3px;background:#f5f5f7;color:#25252a;font:12px/1.35 "PSS UI Inter","PSS UI Battambang",system-ui,sans-serif;padding:4px 3px 2px;--qs-border:#c5c7ce}
  #pssuper-inline-scripture[hidden],#pssuper-inline-scripture [hidden]{display:none!important}
+ #pssuper-inline-scripture.qs-blocked{visibility:hidden!important;pointer-events:none!important}
  #pssuper-inline-scripture.dark{background:#26282d;color:#eee;--qs-border:#666}
  #pssuper-inline-scripture .qs-top{display:flex;align-items:center;gap:5px;flex:none;min-width:0;padding:1px 0 2px}
  #pssuper-inline-scripture svg{width:20px;height:20px;display:block}
@@ -244,9 +262,10 @@ function mount(){
  root.append(top,status,results,more);document.body.append(root,popup);language();init();
 }
 window.tahoeInlineScripture=rect=>{
- if(!rect){if(root)root.hidden=true;hidePopup();return;}
+ if(!rect){if(root){root.hidden=true;setOverlayBlocked(false);}hidePopup();return;}
  if(!root)mount();root.hidden=false;
- const [x,y,w,h,dark,uid]=rect;root.classList.toggle("dark",dark);popup.classList.toggle("dark",dark);
+ const [x,y,w,h,dark,uid,blocked=false]=rect;root.classList.toggle("dark",dark);popup.classList.toggle("dark",dark);
+ setOverlayBlocked(blocked);
  if(uid!==deckUid){deckUid=uid;added.clear();render(rows);}
  const css={left:x+"px",top:y+"px",width:w+"px",height:h+"px"};let moved=false;for(const [k,v] of Object.entries(css))if(root.style[k]!==v){root.style[k]=v;moved=true;}if(moved)placePopup();
 };

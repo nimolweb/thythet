@@ -1009,7 +1009,6 @@ impl eframe::App for WebShell {
         self.app.ui(ui);
         let dark = self.app.ui.brightness == deckcraft_ui_egui::theme::Brightness::Dark;
         let rect = ui.ctx().data(|d| d.get_temp::<egui::Rect>(inline_rect));
-        sync_inline_scripture(ui.ctx(), rect, dark, self.app.session.active().map(|d| d.uid).unwrap_or(0));
         if dark != self.last_dark {
             self.last_dark = dark;
             let value = if dark { "dark" } else { "light" };
@@ -1158,6 +1157,29 @@ impl eframe::App for WebShell {
             self.song.ui(ui.ctx(), &mut self.app);
             self.typography.ui(ui.ctx(), &mut self.app);
         }
+        // Synchronize AFTER every editor and generator window has been drawn.
+        // The HTML search is outside the canvas, so egui's z-order alone
+        // cannot prevent it from covering a dialog or swallowing its clicks.
+        let blocked = rect.is_some() && (
+            self.app.dialog.is_some()
+            || self.app.palette.is_some()
+            || self.app.opening.is_some()
+            || self.app.doc_window.is_some()
+            || self.app.show.is_some()
+            || self.typography.open
+            || self.smart.open
+            || self.bible.open
+            || self.song.open
+            || ui.ctx().any_popup_open()
+            || ui.ctx().memory(|m| m.top_modal_layer().is_some())
+            || rect.is_some_and(|r| inline_foreground_overlaps(ui.ctx(), ui.layer_id(), r))
+        );
+        if blocked {
+            // Areas can remain visible for one extra pass after they close.
+            // Ensure the overlay is restored without requiring mouse motion.
+            ui.ctx().request_repaint_after(std::time::Duration::from_millis(100));
+        }
+        sync_inline_scripture(ui.ctx(), rect, dark, self.app.session.active().map(|d| d.uid).unwrap_or(0), blocked);
     }
 }
 
@@ -3279,7 +3301,23 @@ fn text_body_plain(body: &deckcraft_engine::model::text::TextBody) -> String {
         .join("\n")
 }
 
-fn sync_inline_scripture(ctx: &egui::Context, rect: Option<egui::Rect>, dark: bool, uid: u64) {
+/// A fallback for any floating canvas area, including new dialogs not yet
+/// represented by a WebShell flag. Ignore background/root panels and stale
+/// area rectangles: confirm that a higher layer really owns a point in the
+/// overlapping region. Known modals and popup menus are handled independently.
+fn inline_foreground_overlaps(ctx: &egui::Context, root_layer: egui::LayerId, rect: egui::Rect) -> bool {
+    ctx.memory(|m| m.layer_ids().any(|layer| {
+        if layer == root_layer || !matches!(layer.order, egui::Order::Middle | egui::Order::Foreground | egui::Order::Tooltip) {
+            return false;
+        }
+        let Some(area) = m.area_rect(layer.id) else { return false };
+        let overlap = area.intersect(rect);
+        if overlap.width() <= 0.0 || overlap.height() <= 0.0 { return false; }
+        m.layer_id_at(overlap.center()) == Some(layer)
+    }))
+}
+
+fn sync_inline_scripture(ctx: &egui::Context, rect: Option<egui::Rect>, dark: bool, uid: u64, blocked: bool) {
     let Some(win) = web_sys::window() else { return };
     let Ok(value) = js_sys::Reflect::get(win.as_ref(), &"tahoeInlineScripture".into()) else { return };
     let Ok(func) = value.dyn_into::<js_sys::Function>() else { return };
@@ -3293,6 +3331,7 @@ fn sync_inline_scripture(ctx: &egui::Context, rect: Option<egui::Rect>, dark: bo
     for n in [bounds.left() + f64::from(rect.left()) * sx, bounds.top() + f64::from(rect.top()) * sy, f64::from(rect.width()) * sx, f64::from(rect.height()) * sy] { args.push(&n.into()); }
     args.push(&dark.into());
     args.push(&uid.to_string().into());
+    args.push(&blocked.into());
     let _ = func.call1(&wasm_bindgen::JsValue::NULL, &args.into());
 }
 
