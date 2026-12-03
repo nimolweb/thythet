@@ -1473,7 +1473,10 @@ fn home(app: &mut SlideApp, ui: &mut Ui) {
                             for (name,hex) in [("Blue","#1677DD"),("Gold","#BC9600"),("Yellow","#FFCC00"),("Red","#E52235"),("Green","#1EAD69"),("White","#FFFFFF"),("Black","#000000")]{
                                 if ui.button(name).clicked(){p.3=hex.into();p.0=true;ui.close();}
                             }
-                            let mut c=Color32::from_hex(&p.3).unwrap_or(Color32::from_rgb(22,119,221));
+                            let mut c={
+                                let v=u32::from_str_radix(p.3.trim_start_matches('#'),16).unwrap_or(0x1677DD);
+                                Color32::from_rgb((v>>16) as u8,(v>>8) as u8,v as u8)
+                            };
                             ui.horizontal(|ui|{
                                 ui.label("More Colors");
                                 if ui.color_edit_button_srgba(&mut c).changed(){
@@ -1490,7 +1493,10 @@ fn home(app: &mut SlideApp, ui: &mut Ui) {
                             ui.ctx().data_mut(|d|d.insert_temp(egui::Id::new("pss-quick-color-hex"),hex));
                             if ui.button("Reset to default blue").clicked(){p.3="#1677DD".into();p.0=true;ui.close();}
                         });
-                        let c=Color32::from_hex(&p.3).unwrap_or(Color32::from_rgb(22,119,221));
+                        let c={
+                                let v=u32::from_str_radix(p.3.trim_start_matches('#'),16).unwrap_or(0x1677DD);
+                                Color32::from_rgb((v>>16) as u8,(v>>8) as u8,v as u8)
+                            };
                         let (swatch,_)=ui.allocate_exact_size(vec2(7.0,12.0),Sense::hover());
                         ui.painter().rect_filled(swatch,2.0,c);
                         ui.checkbox(&mut p.1,"Heading").on_hover_text("Apply Khmer OS Moul Light to Bible headings");

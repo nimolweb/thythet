@@ -1,17 +1,14 @@
 //! Quick Bible formatting. Only generated Bible slides are targeted.
-use deckcraft_engine::model::{self, text::{Run, RunKind, Paragraph}, Background, Fill, ColorRef, Rgba};
+use deckcraft_engine::model::{self, Background, Fill};
+#[path = "quick_format_model.rs"]
+mod model_tools;
+use model_tools::*;
 use deckcraft_ui_egui::SlideApp;
 use std::{cell::RefCell, rc::Rc, sync::Arc};
-use serde_json::{json, Value};
 use egui::{Color32, Context, TextureHandle, Vec2};
 
 const PREF: &str = "powerslidesuper-quick-format-v1";
-const HIDDEN: &str = "PSS_HIDDEN_VERSE_V1";
-const FONT: &str = "Khmer OS Battambang";
-const HEADING: &str = "Khmer OS MoulLight";
-type Prefs = (bool,bool,bool,String);
 fn default_prefs()->Prefs {(false,false,true,"#1677DD".into())}
-fn valid_color(s:&str)->bool {s.len()==7 && s.starts_with('#') && s[1..].bytes().all(|b|b.is_ascii_hexdigit())}
 fn load_prefs()->Prefs {
     web_sys::window().and_then(|w|w.local_storage().ok().flatten())
       .and_then(|s|s.get_item(PREF).ok().flatten())
@@ -20,6 +17,7 @@ fn load_prefs()->Prefs {
 }
 thread_local! {
     static PREFS: RefCell<Prefs> = RefCell::new(load_prefs());
+    static ENABLED: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
     static BACKGROUND: RefCell<BackgroundDialog> = RefCell::new(BackgroundDialog::default());
 }
 fn prefs()->Prefs {PREFS.with(|p|p.borrow().clone())}
@@ -29,103 +27,9 @@ fn save(p:&Prefs){
         if let Ok(v)=serde_json::to_string(p){let _=s.set_item(PREF,&v);}
     }
 }
+pub(super) fn set_enabled(on:bool){ENABLED.with(|v|v.set(on));}
 pub(super) fn prepare(ctx:&Context){
     ctx.data_mut(|d|d.insert_temp(egui::Id::new("pss-quick-format-prefs"),prefs()));
-}
-fn font_props(p:&mut model::text::RunProps,family:&str){
-    p.font=Some(family.into());p.font_cs=Some(family.into());p.font_ea=Some(family.into());
-}
-fn style_number(run:&mut Run,color:&str){
-    font_props(&mut run.props,FONT);run.props.bold=Some(true);run.props.baseline=Some(0.3);
-    if let Some(c)=Rgba::from_hex(color){run.props.fill=Some(Fill::solid(ColorRef::rgb(c)));}
-    run.text=run.text.chars().map(|c|if c.is_ascii_digit(){char::from_u32('០' as u32+c as u32-'0' as u32).unwrap_or(c)}else{c}).collect();
-}
-// Only leading digits followed by spaces in a generated Bible body are verse numbers.
-fn prefix_len(p:&Paragraph)->Option<(usize,usize)>{
-    let plain=p.text();
-    let n=plain.chars().take_while(|c|c.is_ascii_digit()||('០'..='៩').contains(c)).count();
-    if n==0{return None;}
-    let ws=plain.chars().skip(n).take_while(|c|*c==' '||*c=='\u{a0}').count();
-    (ws>0 && plain.chars().count()>n+ws).then_some((n,ws))
-}
-// Split at Unicode character boundaries, preserving every run's original properties.
-fn take_prefix(p:&mut Paragraph,mut n:usize)->Vec<Run>{
-    let mut removed=Vec::new();
-    while n>0 && !p.runs.is_empty(){
-        let run=&p.runs[0];
-        if run.kind!=RunKind::Text {break;}
-        let len=run.text.chars().count();
-        if len<=n {n-=len;removed.push(p.runs.remove(0));}
-        else {
-            let byte=run.text.char_indices().nth(n).map(|(i,_)|i).unwrap_or(run.text.len());
-            let mut first=run.clone();first.text.truncate(byte);
-            p.runs[0].text=run.text[byte..].to_owned();removed.push(first);break;
-        }
-    }
-    removed
-}
-fn prepend(p:&mut Paragraph,mut runs:Vec<Run>){runs.append(&mut p.runs);p.runs=runs;}
-fn restore(sl:&mut model::Slide)->bool{
-    let Some(i)=sl.tags.iter().position(|(k,_)|k==HIDDEN) else{return false};
-    let Ok(v)=serde_json::from_str::<Value>(&sl.tags[i].1) else{return false};
-    let Some(id)=v["shape"].as_u64().and_then(|n|u32::try_from(n).ok()) else{return false};
-    let Some(index)=v["para"].as_u64().and_then(|n|usize::try_from(n).ok()) else{return false};
-    let Ok(runs)=serde_json::from_value::<Vec<Run>>(v["runs"].clone()) else{return false};
-    let Some(body)=sl.shape_mut(model::ShapeId(id)).and_then(|s|s.text.as_mut()) else{return false};
-    // Restore to the same paragraph; if it was edited, still restore only
-    // when it is the sole nonempty paragraph and does not already start with a number.
-    let nonempty=body.paragraphs.iter().filter(|p|!p.text().trim().is_empty()).count();
-    let Some(p)=body.paragraphs.get_mut(index) else{return false};
-    if prefix_len(p).is_some(){return false;}
-    if nonempty!=1 || p.text().trim().is_empty(){return false;}
-    prepend(p,runs);sl.tags.remove(i);true
-}
-fn format_slide(sl:&mut model::Slide,p:&Prefs,verse:bool,heading:bool,visibility:bool)->bool{
-    let Some(reference)=sl.name.strip_prefix("Bible · ").map(str::to_owned) else{return false};
-    let mut changed=false;
-    if sl.tags.iter().any(|(k,_)|k==HIDDEN) && (visibility||verse) {
-        changed|=restore(sl);
-    }
-    let mut candidates=Vec::new();let mut paragraphs=0;
-    for sh in &mut sl.shapes{
-        let Some(body)=sh.text.as_mut() else{continue};
-        // Exact reference text identifies the heading rather than shape order.
-        if body.text().trim()==reference.trim(){
-            if heading && p.1{
-                for para in &mut body.paragraphs {
-                    font_props(&mut para.def_props,HEADING);
-                    for run in &mut para.runs {font_props(&mut run.props,HEADING);}
-                }
-                changed=true;
-            }
-            continue;
-        }
-        for (i,para) in body.paragraphs.iter_mut().enumerate(){
-            if !para.text().trim().is_empty(){paragraphs+=1;}
-            if let Some((n,ws))=prefix_len(para){
-                // Non-text runs before the prefix are not safe to modify.
-                if para.runs.iter().take_while(|r|r.kind==RunKind::Text).map(|r|r.text.chars().count()).sum::<usize>()<n+ws{continue;}
-                if verse&&p.0{
-                    let mut runs=take_prefix(para,n);
-                    for r in &mut runs {style_number(r,&p.3);}
-                    prepend(para,runs);changed=true;
-                }
-                candidates.push((sh.id,i,n+ws));
-            }
-        }
-    }
-    // Hide only a definite single-verse body. Store the exact original runs
-    // in PPTX-compatible slide tags, so both saving and Undo preserve recovery.
-    if (visibility||verse)&&p.2 && candidates.len()==1 && paragraphs==1 && !sl.tags.iter().any(|(k,_)|k==HIDDEN){
-        let (id,index,n)=candidates[0];
-        if let Some(para)=sl.shape_mut(id).and_then(|s|s.text.as_mut()).and_then(|b|b.paragraphs.get_mut(index)){
-            let runs=take_prefix(para,n);
-            if let Ok(value)=serde_json::to_string(&json!({"shape":id.0,"para":index,"runs":runs})){
-                sl.tags.push((HIDDEN.into(),value));changed=true;
-            }
-        }
-    }
-    changed
 }
 fn apply(app:&mut SlideApp,p:&Prefs,verse:bool,heading:bool,visibility:bool,only_current:bool)->Result<usize,String>{
     let state=app.session.active().ok_or("No active presentation")?;
@@ -145,8 +49,18 @@ fn apply(app:&mut SlideApp,p:&Prefs,verse:bool,heading:bool,visibility:bool,only
 }
 // Called after the existing Bible generator finishes each Bible slide,
 // within the generator's existing edit transaction when it has one.
-pub(super) fn generated(app:&mut SlideApp)->Result<(),String>{
-    let p=prefs();apply(app,&p,true,true,true,true).map(|_|())
+pub(super) fn generated(app:&mut SlideApp,numbered:bool)->Result<(),String>{
+    if !ENABLED.with(|v|v.get()){return Ok(());}
+    let p=prefs();
+    if p.0{super::request_selected_desktop_font(FONT);}
+    if p.1{super::request_selected_desktop_font(HEADING);}
+    if !numbered{
+        app.session.edit(|doc,sel|{
+            if let Some(sl)=doc.slides.get_mut(sel.slide){Arc::make_mut(sl).tags.push((NO_NUMBERS.into(),"1".into()));}
+            Ok(())
+        }).map_err(|e|e.to_string())?;
+    }
+    apply(app,&p,true,true,true,true).map(|_|())
 }
 pub(super) fn poll(ctx:&Context,app:&mut SlideApp){
     let event=ctx.data_mut(|d|d.remove_temp::<(bool,bool,bool,String)>(egui::Id::new("pss-quick-format-change")));
@@ -173,6 +87,14 @@ pub(super) fn poll(ctx:&Context,app:&mut SlideApp){
     }bg.ui(ctx,app);});
 }
 pub(super) fn background_open()->bool{BACKGROUND.with(|b|b.borrow().open)}
+pub(super) fn accept_drop(name:String,bytes:Vec<u8>,ctx:&Context){
+    BACKGROUND.with(|b|{
+        let mut b=b.borrow_mut();
+        if b.open {
+            b.busy=true;*b.pending.borrow_mut()=Some(decode(name,bytes));ctx.request_repaint();
+        }
+    });
+}
 struct ImageChoice{bytes:Vec<u8>,name:String,width:u32,height:u32,preview:egui::ColorImage,mime:String}
 fn decode(name:String,bytes:Vec<u8>)->Result<ImageChoice,String>{
     if bytes.len()>40*1024*1024{return Err("Image exceeds 40 MB".into());}
@@ -189,17 +111,6 @@ fn decode(name:String,bytes:Vec<u8>)->Result<ImageChoice,String>{
 struct BackgroundDialog{
     open:bool,uid:u64,choice:Option<ImageChoice>,texture:Option<TextureHandle>,
     pending:Rc<RefCell<Option<Result<ImageChoice,String>>>>,busy:bool,fit:u8,status:String,
-}
-fn picture_geometry(image:f64,slide:f64,fit:u8)->([f64;4],[f64;4]){
-    let mut crop=[0.0;4];let mut inset=[0.0;4];
-    if fit==0 { // Fill: center-crop source.
-        if image>slide{let n=(1.0-slide/image)/2.0;crop=[n,0.0,n,0.0];}
-        else{let n=(1.0-image/slide)/2.0;crop=[0.0,n,0.0,n];}
-    }else if fit==1{ // Fit: center the uncut picture inside the slide.
-        if image>slide{let n=(1.0-slide/image)/2.0;inset=[0.0,n,0.0,n];}
-        else{let n=(1.0-image/slide)/2.0;inset=[n,0.0,n,0.0];}
-    }
-    (crop,inset)
 }
 impl BackgroundDialog{
     fn pick(&mut self,ctx:&Context){
@@ -224,7 +135,7 @@ impl BackgroundDialog{
         egui::Window::new("Insert Background").id(egui::Id::new("pss-background-dialog")).open(&mut open)
           .resizable(false).collapsible(false).default_width(340.0).show(ctx,|ui|{
             if ui.add_enabled(!self.busy,egui::Button::new("Browse Image…")).clicked(){self.pick(ctx);}
-            if let Some(img)=&self.choice{ui.label(&img.name);}else{ui.label("PNG, JPG or WebP");}
+            if let Some(img)=&self.choice{ui.label(&img.name);}else{ui.label("Drop image here or browse: PNG, JPG, WebP");}
             if self.busy{ui.spinner();}
             ui.label("Preview");
             let (r,_)=ui.allocate_exact_size(Vec2::new(320.0,(320.0/ratio as f32).clamp(90.0,240.0)),egui::Sense::hover());
@@ -264,7 +175,7 @@ impl BackgroundDialog{
                     Ok(true)
                 }).map_err(|e|e.to_string()).and_then(|ok|if ok{Ok(())}else{Err("Could not store background image".into())})
             });
-            match result{Ok(())=>{self.open=false;app.set_status("Background updated on all slides.".into());},Err(e)=>self.status=e}
+            match result{Ok(())=>{self.open=false;app.set_status("Background updated on all slides.");},Err(e)=>self.status=e}
         }
     }
 }

@@ -63,6 +63,7 @@ jobs:
           /tmp/pssuper-smart-english-tests
           cargo test -p deckcraft-fonts --test tahoe_font_group
           cargo test -p deckcraft-engine --test tahoe_undo_group --test tahoe_bible_append
+          cargo test -p deckcraft-web --test quick_format_model
           cargo test -p deckcraft-ui-egui --lib presenter_modal_lock_keeps_painter_opaque
       - name: Prepare pinned Inter fonts for offline use
         run: bash powerslidesuper/powerslidepro-desktop/scripts/prepare-inter.sh

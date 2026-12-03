@@ -950,6 +950,14 @@ impl eframe::App for WebShell {
         ctx.request_repaint_after(std::time::Duration::from_millis(160));
         let dropped = ctx.input_mut(|i| std::mem::take(&mut i.raw.dropped_files));
         for f in dropped {
+            if quick_format::background_open(){
+                let ctx=ctx.clone();
+                wasm_bindgen_futures::spawn_local(async move{
+                    let name=f.path().file_name().map(|n|n.to_string_lossy().to_string()).unwrap_or_else(||"background-image".into());
+                    if let Ok(bytes)=f.bytes_async().await{quick_format::accept_drop(name,bytes,&ctx);}
+                });
+                continue;
+            }
             // Capture the document and slide now. The bytes arrive later, after the user may
             // have switched slides.
             let id = self.app.begin_external_file("drop");
@@ -1007,6 +1015,7 @@ impl eframe::App for WebShell {
         ui.ctx().data_mut(|d| d.insert_temp(egui::Id::new("pss-web-font-preferences"), !self.desktop_theme));
         let inline_rect = egui::Id::new("powerslidesuper-inline-rect");
         ui.ctx().data_mut(|d| d.remove::<egui::Rect>(inline_rect));
+        quick_format::set_enabled(super_editor);
         if super_editor { quick_format::prepare(ui.ctx()); }
         self.app.ui(ui);
         let dark = self.app.ui.brightness == deckcraft_ui_egui::theme::Brightness::Dark;
@@ -2296,7 +2305,7 @@ impl BibleGenerator {
                 ui.separator();
                 ui.horizontal(|ui| {
                     if ui.button("Generate Slides").clicked() {
-                        match self.generate(app) {
+                        match app.grouped_undo("Generate Bible slides", |app| self.generate(app)) {
                             Ok(n) => {
                                 self.status = format!("Generated {n} Bible slide{}.", if n == 1 { "" } else { "s" });
                                 app.notify(self.status.clone());
@@ -2437,7 +2446,7 @@ impl BibleGenerator {
                 self.apply_text_style(app, 40.0, false)?;
             }
             app.run("format.autofit", json!({"mode": "shrink"}))?;
-            quick_format::generated(app)?;
+            quick_format::generated(app,self.include_verse_numbers)?;
             made += 1;
         }
         Ok(made)
@@ -3280,7 +3289,7 @@ fn apply_smart_slides(app: &mut SlideApp, slides: &[SmartSlide], replace: bool, 
                     apply_generated_style(app, font, 40.0, false)?;
                 }
                 app.run("format.autofit", json!({"mode": "shrink"}))?;
-                quick_format::generated(app)?;
+                quick_format::generated(app,true)?;
             }
         }
         made += 1;
