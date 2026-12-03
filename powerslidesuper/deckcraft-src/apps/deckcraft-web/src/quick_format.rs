@@ -3,6 +3,8 @@ use deckcraft_engine::model::{self, Background, Fill};
 #[path = "quick_format_model.rs"]
 mod model_tools;
 use model_tools::*;
+#[path = "quick_color_picker.rs"]
+mod color_picker;
 use deckcraft_ui_egui::SlideApp;
 use std::{cell::RefCell, rc::Rc, sync::Arc};
 use egui::{Color32, Context, TextureHandle, Vec2};
@@ -22,6 +24,9 @@ thread_local! {
 }
 fn prefs()->Prefs {PREFS.with(|p|p.borrow().clone())}
 fn save(p:&Prefs){
+    let old=prefs();
+    if old.3!=p.3{color_picker::remember(false,&p.3);}
+    if old.4!=p.4{color_picker::remember(true,&p.4);}
     PREFS.with(|slot|*slot.borrow_mut()=p.clone());
     if let Some(s)=web_sys::window().and_then(|w|w.local_storage().ok().flatten()){
         if let Ok(v)=serde_json::to_string(p){let _=s.set_item(PREF,&v);}
@@ -65,7 +70,13 @@ pub(super) fn generated(app:&mut SlideApp,numbered:bool,single:bool)->Result<(),
     apply(app,&p,true,true,true,true).map(|_|())
 }
 pub(super) fn poll(ctx:&Context,app:&mut SlideApp){
-    let event=ctx.data_mut(|d|d.remove_temp::<Prefs>(egui::Id::new("pss-quick-format-change")));
+    let mut event=ctx.data_mut(|d|d.remove_temp::<Prefs>(egui::Id::new("pss-quick-format-change")));
+    let current=event.clone().unwrap_or_else(prefs);
+    if let Some((heading,hex))=color_picker::poll(ctx,&current.3,&current.4){
+        let mut next=current;
+        if heading{next.1=true;next.4=hex;}else{next.0=true;next.3=hex;}
+        event=Some(next);
+    }
     if let Some(next)=event{
         let old=prefs();
         if valid_color(&next.3)&&valid_color(&next.4){
@@ -86,9 +97,12 @@ pub(super) fn poll(ctx:&Context,app:&mut SlideApp){
     BACKGROUND.with(|slot|{let mut bg=slot.borrow_mut();if open{
         bg.open=true;bg.uid=app.session.active().map(|d|d.uid).unwrap_or(0);
         bg.status.clear();
+        bg.choice=None;bg.texture=None;bg.fit=0;
+        bg.pending=Rc::new(RefCell::new(None));bg.busy=false;
     }bg.ui(ctx,app);});
 }
 pub(super) fn background_open()->bool{BACKGROUND.with(|b|b.borrow().open)}
+pub(super) fn color_open()->bool{color_picker::is_open()}
 pub(super) fn accept_drop(name:String,bytes:Vec<u8>,ctx:&Context){
     BACKGROUND.with(|b|{
         let mut b=b.borrow_mut();
@@ -134,28 +148,68 @@ impl BackgroundDialog{
         let mut open=self.open;let mut apply=false;let mut remove=false;let mut cancel=false;
         let ratio: f64=app.session.active().map(|d|f64::from(d.doc.slide_size.width)/f64::from(d.doc.slide_size.height).max(1.0)).unwrap_or(16.0/9.0);
         let same_doc=app.session.active().is_some_and(|d|d.uid==self.uid);
-        egui::Window::new("Insert Background").id(egui::Id::new("pss-background-dialog")).open(&mut open)
-          .resizable(false).collapsible(false).default_width(340.0).show(ctx,|ui|{
-            if ui.add_enabled(!self.busy,egui::Button::new("Browse Image…")).clicked(){self.pick(ctx);}
-            if let Some(img)=&self.choice{ui.label(&img.name);}else{ui.label("Drop image here or browse: PNG, JPG, WebP");}
-            if self.busy{ui.spinner();}
-            ui.label("Preview");
-            let (r,_)=ui.allocate_exact_size(Vec2::new(320.0,(320.0_f32/ratio as f32).clamp(90.0_f32,240.0_f32)),egui::Sense::hover());
-            ui.painter().rect_filled(r,4.0,Color32::WHITE);
-            if let (Some(img),Some(tex))=(&self.choice,&self.texture){
-                let (c,f)=picture_geometry(f64::from(img.width)/f64::from(img.height),f64::from(r.width()/r.height()),self.fit);
-                let dst=egui::Rect::from_min_max(egui::pos2(r.left()+r.width()*f[0] as f32,r.top()+r.height()*f[1] as f32),egui::pos2(r.right()-r.width()*f[2] as f32,r.bottom()-r.height()*f[3] as f32));
-                let uv=egui::Rect::from_min_max(egui::pos2(c[0] as f32,c[1] as f32),egui::pos2(1.0-c[2] as f32,1.0-c[3] as f32));
-                ui.painter().image(tex.id(),dst,uv,Color32::WHITE);
-            }
-            ui.horizontal(|ui|{ui.radio_value(&mut self.fit,0,"Fill");ui.radio_value(&mut self.fit,1,"Fit");ui.radio_value(&mut self.fit,2,"Stretch");});
-            ui.label("Apply to all slides");
-            if !same_doc{ui.label("Presentation changed. Reopen this dialog.");}
-            if !self.status.is_empty(){ui.label(&self.status);}
+        let viewport=ctx.content_rect();
+        let width=300.0_f32.min((viewport.width()-36.0).max(180.0));
+        let max_preview=(viewport.height()-186.0).clamp(65.0,148.0);
+        let preview_h=(width/ratio.max(0.01) as f32).min(max_preview);
+        let preview_w=(preview_h*ratio as f32).min(width);
+        egui::Window::new("Insert Background").id(egui::Id::new("pss-background-dialog-v116")).open(&mut open)
+          .resizable(false).collapsible(false).default_width(width).min_width(width)
+          .anchor(egui::Align2::CENTER_CENTER,Vec2::ZERO).show(ctx,|ui|{
+            ui.set_width(width);
+            ui.spacing_mut().item_spacing=Vec2::new(5.0,6.0);
             ui.horizontal(|ui|{
-                remove=ui.add_enabled(same_doc,egui::Button::new("Remove Background")).clicked();
+                if ui.add_enabled(!self.busy,egui::Button::new("Browse Image").stroke(egui::Stroke::new(1.0,ui.visuals().widgets.inactive.bg_stroke.color))).clicked(){self.pick(ctx);}
+                if self.busy{ui.spinner();}
+                else if let Some(img)=&self.choice{
+                    let name=img.name.chars().take(21).collect::<String>();
+                    ui.add(egui::Label::new(egui::RichText::new(name).small()).truncate()).on_hover_text(&img.name);
+                }else{ui.label(egui::RichText::new("No image selected").small().weak());}
+            });
+            ui.vertical_centered(|ui|{
+                let (r,hit)=ui.allocate_exact_size(Vec2::new(preview_w.max(1.0),preview_h.max(1.0)),egui::Sense::click());
+                let edge=ui.visuals().widgets.inactive.bg_stroke.color;
+                ui.painter().rect_filled(r,5.0,ui.visuals().faint_bg_color);
+                if let (Some(img),Some(tex))=(&self.choice,&self.texture){
+                    ui.painter().rect_filled(r,4.0,Color32::WHITE);
+                    let (c,f)=picture_geometry(f64::from(img.width)/f64::from(img.height),ratio,self.fit);
+                    let dst=egui::Rect::from_min_max(egui::pos2(r.left()+r.width()*f[0] as f32,r.top()+r.height()*f[1] as f32),egui::pos2(r.right()-r.width()*f[2] as f32,r.bottom()-r.height()*f[3] as f32));
+                    let uv=egui::Rect::from_min_max(egui::pos2(c[0] as f32,c[1] as f32),egui::pos2(1.0-c[2] as f32,1.0-c[3] as f32));
+                    ui.painter().image(tex.id(),dst,uv,Color32::WHITE);
+                }else{
+                    let mid=r.center();let col=ui.visuals().weak_text_color();
+                    let icon=egui::Rect::from_center_size(mid-Vec2::new(0.0,19.0),Vec2::new(24.0,19.0));
+                    ui.painter().rect_stroke(icon,2.0,egui::Stroke::new(1.3,col),egui::StrokeKind::Inside);
+                    ui.painter().circle_filled(icon.right_top()+Vec2::new(-6.0,5.0),2.0,col);
+                    ui.painter().line(vec![icon.left_bottom()+Vec2::new(2.0,-2.0),icon.center(),icon.right_bottom()+Vec2::new(-2.0,-2.0)],egui::Stroke::new(1.2,col));
+                    ui.painter().text(mid+Vec2::new(0.0,3.0),egui::Align2::CENTER_CENTER,"Drop image here",egui::FontId::proportional(12.0),col);
+                    ui.painter().text(mid+Vec2::new(0.0,18.0),egui::Align2::CENTER_CENTER,"PNG, JPG, WebP",egui::FontId::proportional(10.0),col);
+                }
+                ui.painter().rect_stroke(r,5.0,egui::Stroke::new(1.0,edge),egui::StrokeKind::Inside);
+                if hit.on_hover_text("Browse or drop an image").clicked(){self.pick(ctx);}
+            });
+            ui.horizontal(|ui|{
+                let button_w=((width-10.0)/3.0).max(1.0);
+                for (i,label) in [(0,"Fill"),(1,"Fit"),(2,"Stretch")]{
+                    let active=self.fit==i;
+                    let blue=Color32::from_rgb(22,119,221);
+                    let button=egui::Button::new(if active{egui::RichText::new(label).color(Color32::WHITE)}else{egui::RichText::new(label)})
+                        .fill(if active{blue}else{ui.visuals().widgets.inactive.weak_bg_fill})
+                        .stroke(egui::Stroke::new(1.0,if active{blue}else{ui.visuals().widgets.inactive.bg_stroke.color}));
+                    if ui.add_sized(Vec2::new(button_w,23.0),button).clicked(){self.fit=i;}
+                }
+            });
+            ui.vertical_centered(|ui|{ui.label(egui::RichText::new("Apply background to all slides").small().weak());});
+            if !same_doc{ui.label("Presentation changed. Reopen this dialog.");}
+            if !self.status.is_empty(){ui.label(egui::RichText::new(&self.status).small());}
+            ui.separator();
+            ui.horizontal(|ui|{
+                remove=ui.add_enabled(same_doc,egui::Button::new(egui::RichText::new("Remove").color(ui.visuals().error_fg_color))).on_hover_text("Remove background images from all slides").clicked();
                 cancel=ui.button("Cancel").clicked();
-                apply=ui.add_enabled(same_doc&&self.choice.is_some()&&!self.busy,egui::Button::new("Apply to All")).clicked();
+                let enabled=same_doc&&self.choice.is_some()&&!self.busy;
+                let button=egui::Button::new(egui::RichText::new("Apply to All").color(if enabled{Color32::WHITE}else{ui.visuals().weak_text_color()}))
+                    .fill(if enabled{Color32::from_rgb(22,119,221)}else{ui.visuals().widgets.inactive.weak_bg_fill});
+                apply=ui.add_enabled(enabled,button).clicked();
             });
         });
         self.open=open&&!cancel;

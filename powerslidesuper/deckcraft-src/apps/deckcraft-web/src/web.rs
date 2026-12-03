@@ -1181,6 +1181,7 @@ impl eframe::App for WebShell {
             || self.app.show.is_some()
             || self.typography.open
             || quick_format::background_open()
+            || quick_format::color_open()
             || self.smart.open
             || self.bible.open
             || self.song.open

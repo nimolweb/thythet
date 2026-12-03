@@ -1,4 +1,4 @@
-name: Build PowerSlideSuper v1.0.15
+name: Build PowerSlideSuper v1.0.16
 
 on:
   workflow_dispatch:
@@ -14,7 +14,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: powerslidepro-powerslidesuper-v115
+  group: powerslidepro-powerslidesuper-v116
   cancel-in-progress: false
 
 jobs:
@@ -63,7 +63,7 @@ jobs:
           /tmp/pssuper-smart-english-tests
           cargo test -p deckcraft-fonts --test tahoe_font_group
           cargo test -p deckcraft-engine --test tahoe_undo_group --test tahoe_bible_append
-          cargo test -p deckcraft-web --test quick_format_model
+          cargo test -p deckcraft-web --test quick_format_model --test quick_color_model
           cargo test -p deckcraft-ui-egui --lib presenter_modal_lock_keeps_painter_opaque
       - name: Prepare pinned Inter fonts for offline use
         run: bash powerslidesuper/powerslidepro-desktop/scripts/prepare-inter.sh
@@ -111,20 +111,20 @@ jobs:
       - name: Validate and stage the desktop application
         working-directory: powerslidesuper/powerslidepro-desktop
         run: |
-          node -e "if(require('./package.json').version!=='1.0.15')process.exit(1)"
+          node -e "if(require('./package.json').version!=='1.0.16')process.exit(1)"
           npm run check
           test -s payload/tahoe80/assets/powerslidepro-presenter.html
           test -s payload/tahoe80/assets/js/powerslidepro-live-v1.js
       - uses: actions/upload-artifact@v4
         with:
-          name: powerslidesuper-115-desktop-source
+          name: powerslidesuper-116-desktop-source
           path: powerslidesuper/powerslidepro-desktop/
           if-no-files-found: error
           retention-days: 2
           include-hidden-files: true
       - uses: actions/upload-artifact@v4
         with:
-          name: powerslidesuper-115-web
+          name: powerslidesuper-116-web
           path: |
             powerslidesuper/apps/deckcraft-web/
           if-no-files-found: error
@@ -133,7 +133,7 @@ jobs:
 
       - uses: actions/upload-artifact@v4
         with:
-          name: powerslidesuper-115-inter
+          name: powerslidesuper-116-inter
           path: powerslidesuper/bibleapp-web/assets/fonts/inter/
           if-no-files-found: error
           retention-days: 7
@@ -153,7 +153,7 @@ jobs:
     steps:
       - uses: actions/download-artifact@v4
         with:
-          name: powerslidesuper-115-desktop-source
+          name: powerslidesuper-116-desktop-source
           path: powerslidepro-desktop
       - uses: actions/setup-node@v4
         with:
@@ -174,7 +174,7 @@ jobs:
         run: npm run dist:${{ matrix.target }}
       - uses: actions/upload-artifact@v4
         with:
-          name: powerslidesuper-115-${{ matrix.target }}
+          name: powerslidesuper-116-${{ matrix.target }}
           path: |
             powerslidepro-desktop/dist/*.exe
             powerslidepro-desktop/dist/*.dmg
@@ -197,11 +197,11 @@ jobs:
             powerslidesuper
       - uses: actions/download-artifact@v4
         with:
-          name: powerslidesuper-115-web
+          name: powerslidesuper-116-web
           path: /tmp/powerslidesuper-web
       - uses: actions/download-artifact@v4
         with:
-          name: powerslidesuper-115-inter
+          name: powerslidesuper-116-inter
           path: /tmp/powerslidesuper-inter
       - name: Publish the compatible renderer in Tahoe84 only
         env:

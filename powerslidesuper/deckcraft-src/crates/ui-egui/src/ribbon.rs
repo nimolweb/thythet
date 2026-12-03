@@ -1458,40 +1458,42 @@ pub fn menu_item(app: &mut SlideApp, ui: &mut Ui, icon: Icon, label: &str, id: &
     }
 }
 
-fn bordered_checkbox(ui:&mut Ui,value:&mut bool,label:&str)->egui::Response{
-    ui.scope(|ui|{
-        let visuals=&mut ui.visuals_mut().widgets;
-        for state in [&mut visuals.inactive,&mut visuals.hovered,&mut visuals.active,&mut visuals.open]{
-            state.bg_stroke=Stroke::new(1.2,Color32::from_gray(125));
-        }
-        ui.checkbox(value,label)
-    }).inner
+// Independent checkbox semantics, with a compact radio-dot appearance.
+fn option_dot(ui:&mut Ui,value:&mut bool,label:&str,width:f32)->egui::Response{
+    let (rect,mut response)=ui.allocate_exact_size(vec2(width,18.0),Sense::click());
+    if response.clicked(){*value=!*value;response.mark_changed();}
+    response.widget_info(||egui::WidgetInfo::labeled(egui::WidgetType::Checkbox,true,label));
+    let center=pos2(rect.left()+7.5,rect.center().y);
+    let blue=Color32::from_rgb(22,119,221);
+    let border=if *value{blue}else{Color32::from_gray(140)};
+    if response.hovered(){ui.painter().rect_filled(rect,3.0,ui.visuals().widgets.hovered.weak_bg_fill);}
+    ui.painter().circle_stroke(center,6.2,Stroke::new(1.2,border));
+    if *value{ui.painter().circle_filled(center,3.7,blue);}
+    ui.painter().text(pos2(rect.left()+17.0,rect.center().y),Align2::LEFT_CENTER,label,theme::font(12.0),ui.visuals().text_color());
+    response
 }
-fn quick_color_checkbox(ui:&mut Ui,enabled:&mut bool,label:&str,hex:&mut String,default:&str){
-    let response=bordered_checkbox(ui,enabled,label);
+fn quick_color_checkbox(ui:&mut Ui,enabled:&mut bool,label:&str,hex:&mut String,default:&str,width:f32){
+    let response=option_dot(ui,enabled,label,width);
     let menu=|ui:&mut Ui|{
         ui.label(format!("{label} color"));
         for (name,value) in [("Blue","#1677DD"),("Gold","#BC9600"),("Yellow","#FFCC00"),("Red","#E52235"),("Green","#1EAD69"),("White","#FFFFFF"),("Black","#000000")]{
-            if ui.button(name).clicked(){*hex=value.into();*enabled=true;ui.close();}
+            let color=quick_color(value,default);
+            if ui.button(RichText::new(name).color(color).background_color(if name=="White"{Color32::DARK_GRAY}else{Color32::TRANSPARENT})).clicked(){*hex=value.into();*enabled=true;ui.close();}
         }
-        let mut c=quick_color(hex,default);
-        ui.horizontal(|ui|{
-            ui.label("More Colors");
-            if ui.color_edit_button_srgba(&mut c).changed(){*hex=format!("#{:02X}{:02X}{:02X}",c.r(),c.g(),c.b());*enabled=true;}
-        });
-        let id=egui::Id::new(("pss-quick-color-hex",label));
-        let mut value=ui.ctx().data(|d|d.get_temp::<String>(id)).unwrap_or_else(||hex.clone());
-        ui.horizontal(|ui|{
-            ui.label("HEX");ui.add_sized(vec2(76.0,20.0),egui::TextEdit::singleline(&mut value));
-            if ui.button("Apply").clicked()&&value.len()==7&&value.starts_with('#')&&value[1..].bytes().all(|b|b.is_ascii_hexdigit()){*hex=value.clone();*enabled=true;ui.close();}
-        });
-        ui.ctx().data_mut(|d|d.insert_temp(id,value));
+        ui.separator();
+        if ui.button("More Colors…").clicked(){
+            ui.ctx().data_mut(|d|d.insert_temp(egui::Id::new("pss-more-colors"),label=="Heading"));
+            ui.close();
+        }
         if ui.button("Reset to default").clicked(){*hex=default.into();*enabled=true;ui.close();}
     };
     response.context_menu(menu);
-    let (swatch,_)=ui.allocate_exact_size(vec2(10.0,12.0),Sense::hover());
+    let (swatch,hit)=ui.allocate_exact_size(vec2(12.0,14.0),Sense::click());
     ui.painter().rect_filled(swatch,2.0,quick_color(hex,default));
     ui.painter().rect_stroke(swatch,2.0,Stroke::new(1.0,Color32::GRAY),egui::StrokeKind::Inside);
+    if hit.on_hover_text("More Colors").clicked(){
+        ui.ctx().data_mut(|d|d.insert_temp(egui::Id::new("pss-more-colors"),label=="Heading"));
+    }
 }
 fn quick_color(hex:&str,default:&str)->Color32{
     let v=u32::from_str_radix(hex.trim_start_matches('#'),16).unwrap_or_else(|_|u32::from_str_radix(default.trim_start_matches('#'),16).unwrap_or(0));
@@ -1510,16 +1512,19 @@ fn home(app: &mut SlideApp, ui: &mut Ui) {
                 }
             }else{
                 ui.vertical(|ui|{
-                    if ui.add_sized(vec2(260.0,29.0),egui::Button::new("Formatting")).clicked(){
+                    ui.spacing_mut().item_spacing=vec2(4.0,2.0);
+                    if ui.add_sized(vec2(182.0,21.0),egui::Button::new("Formatting")).clicked(){
                         ui.ctx().data_mut(|d|d.insert_temp(egui::Id::new("tahoe-format-apply-open"),true));
                     }
                     let mut p=ui.ctx().data(|d|d.get_temp::<(bool,bool,bool,String,String)>(egui::Id::new("pss-quick-format-prefs"))).unwrap_or((false,false,true,"#1677DD".into(),"#222222".into()));
                     let old=p.clone();
                     ui.horizontal(|ui|{
-                        quick_color_checkbox(ui,&mut p.0,"Verse",&mut p.3,"#1677DD");
-                        quick_color_checkbox(ui,&mut p.1,"Heading",&mut p.4,"#222222");
-                        bordered_checkbox(ui,&mut p.2,"Hide Single").on_hover_text("Hide verse number only for an original single-verse reference");
-                        if ui.button("BG").on_hover_text("Insert background image on all slides").clicked(){
+                        quick_color_checkbox(ui,&mut p.0,"Verse",&mut p.3,"#1677DD",63.0);
+                        quick_color_checkbox(ui,&mut p.1,"Heading",&mut p.4,"#222222",79.0);
+                    });
+                    ui.horizontal(|ui|{
+                        option_dot(ui,&mut p.2,"Hide",79.0).on_hover_text("Hide verse number only for an original single-verse reference");
+                        if ui.add_sized(vec2(99.0,18.0),egui::Button::new("Background")).on_hover_text("Insert background image on all slides").clicked(){
                             ui.ctx().data_mut(|d|d.insert_temp(egui::Id::new("pss-quick-background"),true));
                         }
                     });
