@@ -1454,11 +1454,53 @@ fn home(app: &mut SlideApp, ui: &mut Ui) {
     slides_group(app, ui);
     if cfg!(target_arch = "wasm32") {
         group(ui, |ui| {
-            if ui.add_sized(vec2(105.0, 42.0), egui::Button::new("Aa  Apply To\nFormatting"))
-                .on_hover_text("Apply font or size to this box, selected text, Bible headings, verses, or every slide")
-                .clicked()
-            {
-                ui.ctx().data_mut(|d| d.insert_temp(egui::Id::new("tahoe-format-apply-open"), true));
+            let super_mode=ui.ctx().data(|d|d.get_temp::<bool>(egui::Id::new("powerslidesuper-scripture-enabled"))).unwrap_or(false);
+            if !super_mode {
+                if ui.add_sized(vec2(105.0,42.0),egui::Button::new("Aa  Apply To\nFormatting")).clicked(){
+                    ui.ctx().data_mut(|d|d.insert_temp(egui::Id::new("tahoe-format-apply-open"),true));
+                }
+            }else{
+                ui.vertical(|ui|{
+                    if ui.add_sized(vec2(225.0,29.0),egui::Button::new("Formatting")).clicked(){
+                        ui.ctx().data_mut(|d|d.insert_temp(egui::Id::new("tahoe-format-apply-open"),true));
+                    }
+                    let mut p=ui.ctx().data(|d|d.get_temp::<(bool,bool,bool,String)>(egui::Id::new("pss-quick-format-prefs"))).unwrap_or((false,false,true,"#1677DD".into()));
+                    let old=p.clone();
+                    ui.horizontal(|ui|{
+                        let response=ui.checkbox(&mut p.0,"Verse");
+                        response.context_menu(|ui|{
+                            ui.label("Verse number color");
+                            for (name,hex) in [("Blue","#1677DD"),("Gold","#BC9600"),("Yellow","#FFCC00"),("Red","#E52235"),("Green","#1EAD69"),("White","#FFFFFF"),("Black","#000000")]{
+                                if ui.button(name).clicked(){p.3=hex.into();p.0=true;ui.close();}
+                            }
+                            let mut c=Color32::from_hex(&p.3).unwrap_or(Color32::from_rgb(22,119,221));
+                            ui.horizontal(|ui|{
+                                ui.label("More Colors");
+                                if ui.color_edit_button_srgba(&mut c).changed(){
+                                    p.3=format!("#{:02X}{:02X}{:02X}",c.r(),c.g(),c.b());p.0=true;
+                                }
+                            });
+                            let mut hex=ui.ctx().data(|d|d.get_temp::<String>(egui::Id::new("pss-quick-color-hex"))).unwrap_or_else(||p.3.clone());
+                            ui.horizontal(|ui|{
+                                ui.label("HEX");ui.add_sized(vec2(76.0,20.0),egui::TextEdit::singleline(&mut hex));
+                                if ui.button("Apply").clicked()&&hex.len()==7&&hex.starts_with('#')&&hex[1..].bytes().all(|b|b.is_ascii_hexdigit()){
+                                    p.3=hex.clone();p.0=true;ui.close();
+                                }
+                            });
+                            ui.ctx().data_mut(|d|d.insert_temp(egui::Id::new("pss-quick-color-hex"),hex));
+                            if ui.button("Reset to default blue").clicked(){p.3="#1677DD".into();p.0=true;ui.close();}
+                        });
+                        let c=Color32::from_hex(&p.3).unwrap_or(Color32::from_rgb(22,119,221));
+                        let (swatch,_)=ui.allocate_exact_size(vec2(7.0,12.0),Sense::hover());
+                        ui.painter().rect_filled(swatch,2.0,c);
+                        ui.checkbox(&mut p.1,"Heading").on_hover_text("Apply Khmer OS Moul Light to Bible headings");
+                        ui.checkbox(&mut p.2,"Hide Single").on_hover_text("Hide verse numbers on single-verse slides");
+                        if ui.button("BG").on_hover_text("Insert background image on all slides").clicked(){
+                            ui.ctx().data_mut(|d|d.insert_temp(egui::Id::new("pss-quick-background"),true));
+                        }
+                    });
+                    if p!=old{ui.ctx().data_mut(|d|d.insert_temp(egui::Id::new("pss-quick-format-change"),p));}
+                });
             }
         });
     }

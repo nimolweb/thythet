@@ -16,6 +16,7 @@ use song_generate::SongGenerator;
 #[path = "song_v2.rs"]
 mod song_v2;
 use song_v2::SongTools;
+mod quick_format;
 
 use serde_json::json;
 use std::{cell::RefCell, collections::HashMap, rc::Rc};
@@ -1006,6 +1007,7 @@ impl eframe::App for WebShell {
         ui.ctx().data_mut(|d| d.insert_temp(egui::Id::new("pss-web-font-preferences"), !self.desktop_theme));
         let inline_rect = egui::Id::new("powerslidesuper-inline-rect");
         ui.ctx().data_mut(|d| d.remove::<egui::Rect>(inline_rect));
+        if super_editor { quick_format::prepare(ui.ctx()); }
         self.app.ui(ui);
         let dark = self.app.ui.brightness == deckcraft_ui_egui::theme::Brightness::Dark;
         let rect = ui.ctx().data(|d| d.get_temp::<egui::Rect>(inline_rect));
@@ -1156,6 +1158,7 @@ impl eframe::App for WebShell {
             self.song_tools.poll_menu(ui.ctx(), &mut self.app);
             self.song.ui(ui.ctx(), &mut self.app);
             self.typography.ui(ui.ctx(), &mut self.app);
+            if super_editor { quick_format::poll(ui.ctx(), &mut self.app); }
         }
         // Synchronize AFTER every editor and generator window has been drawn.
         // The HTML search is outside the canvas, so egui's z-order alone
@@ -1167,6 +1170,7 @@ impl eframe::App for WebShell {
             || self.app.doc_window.is_some()
             || self.app.show.is_some()
             || self.typography.open
+            || quick_format::background_open()
             || self.smart.open
             || self.bible.open
             || self.song.open
@@ -2433,6 +2437,7 @@ impl BibleGenerator {
                 self.apply_text_style(app, 40.0, false)?;
             }
             app.run("format.autofit", json!({"mode": "shrink"}))?;
+            quick_format::generated(app)?;
             made += 1;
         }
         Ok(made)
@@ -3275,6 +3280,7 @@ fn apply_smart_slides(app: &mut SlideApp, slides: &[SmartSlide], replace: bool, 
                     apply_generated_style(app, font, 40.0, false)?;
                 }
                 app.run("format.autofit", json!({"mode": "shrink"}))?;
+                quick_format::generated(app)?;
             }
         }
         made += 1;

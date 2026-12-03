@@ -1201,6 +1201,7 @@ dependencies = [
  "deckcraft-ui-egui",
  "eframe",
  "egui",
+ "image",
  "js-sys",
  "log",
  "rfd",
