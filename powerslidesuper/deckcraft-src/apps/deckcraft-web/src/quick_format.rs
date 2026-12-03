@@ -130,7 +130,7 @@ impl BackgroundDialog{
         }}
         if !self.open{return;}
         let mut open=self.open;let mut apply=false;let mut remove=false;let mut cancel=false;
-        let ratio=app.session.active().map(|d|d.doc.slide_size.w/d.doc.slide_size.h.max(1.0)).unwrap_or(16.0/9.0);
+        let ratio: f64=app.session.active().map(|d|f64::from(d.doc.slide_size.width)/f64::from(d.doc.slide_size.height).max(1.0)).unwrap_or(16.0/9.0);
         let same_doc=app.session.active().is_some_and(|d|d.uid==self.uid);
         egui::Window::new("Insert Background").id(egui::Id::new("pss-background-dialog")).open(&mut open)
           .resizable(false).collapsible(false).default_width(340.0).show(ctx,|ui|{
@@ -138,7 +138,7 @@ impl BackgroundDialog{
             if let Some(img)=&self.choice{ui.label(&img.name);}else{ui.label("Drop image here or browse: PNG, JPG, WebP");}
             if self.busy{ui.spinner();}
             ui.label("Preview");
-            let (r,_)=ui.allocate_exact_size(Vec2::new(320.0,(320.0/ratio as f32).clamp(90.0,240.0)),egui::Sense::hover());
+            let (r,_)=ui.allocate_exact_size(Vec2::new(320.0,(320.0_f32/ratio as f32).clamp(90.0_f32,240.0_f32)),egui::Sense::hover());
             ui.painter().rect_filled(r,4.0,Color32::WHITE);
             if let (Some(img),Some(tex))=(&self.choice,&self.texture){
                 let (c,f)=picture_geometry(f64::from(img.width)/f64::from(img.height),f64::from(r.width()/r.height()),self.fit);
