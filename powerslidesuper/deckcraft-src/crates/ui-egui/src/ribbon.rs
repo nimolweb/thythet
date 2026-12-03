@@ -367,13 +367,18 @@ pub fn show(app: &mut SlideApp, ui: &mut Ui) {
     if !TABS.contains(&app.ui.tab.as_str()) && !ctx_tabs.contains(&app.ui.tab.as_str()) {
         app.ui.tab = "Home".into();
     }
-    let h = 28.0 + if app.ui.ribbon_collapsed { 4.0 } else { RIBBON_H + 20.0 };
+    let h = 38.0 + if app.ui.ribbon_collapsed { 4.0 } else { RIBBON_H + 34.0 };
     egui::Panel::top("ribbon").exact_size(h).frame(egui::Frame::NONE.fill(t.chrome)).show(ui, |ui| {
         let rect = ui.max_rect();
         // Tabs. File comes first and opens the File tab's full-window view (Backstage), as in
         // PowerPoint.
-        let mut x = rect.min.x + 12.0;
-        let y = rect.min.y + 2.0;
+        let tab_rect=Rect::from_min_size(rect.min,vec2(rect.width(),38.0));
+        let mut tabs_ui=ui.new_child(egui::UiBuilder::new().max_rect(tab_rect).layout(egui::Layout::top_down(egui::Align::Min)));
+        tabs_ui.set_clip_rect(tab_rect);
+        egui::ScrollArea::horizontal().id_salt("ribbon-tabs-scroll").auto_shrink([false,false]).max_height(38.0).show(&mut tabs_ui,|ui|{
+        let origin=ui.min_rect().min;
+        let mut x = origin.x + 12.0;
+        let y = origin.y + 2.0;
         {
             let w = ui.fonts_mut(|f| f.layout_no_wrap("File".to_string(), theme::font(13.0), t.text).size().x) + 18.0;
             let r = Rect::from_min_size(pos2(x, y), vec2(w, 24.0));
@@ -418,19 +423,22 @@ pub fn show(app: &mut SlideApp, ui: &mut Ui) {
             }
             x += w + 2.0;
         }
+        ui.allocate_space(vec2((x-origin.x).max(1.0),26.0));
+        });
         if app.ui.ribbon_collapsed {
             return;
         }
         // The white card.
-        let card = Rect::from_min_max(pos2(rect.min.x + 8.0, rect.min.y + 30.0), pos2(rect.max.x - 8.0, rect.min.y + 30.0 + RIBBON_H + 10.0));
+        let card = Rect::from_min_max(pos2(rect.min.x + 8.0, rect.min.y + 40.0), pos2(rect.max.x - 8.0, rect.min.y + 40.0 + RIBBON_H + 24.0));
         ui.painter().rect_filled(card.translate(vec2(0.0, 1.0)), CornerRadius::same(10), t.card_border);
         ui.painter().rect_filled(card, CornerRadius::same(10), t.card);
-        let inner = Rect::from_min_size(pos2(card.min.x + 10.0, card.min.y + 5.0), vec2(card.width() - 20.0, RIBBON_H));
+        let inner = Rect::from_min_size(pos2(card.min.x + 10.0, card.min.y + 5.0), vec2((card.width() - 20.0).max(1.0), RIBBON_H+14.0));
         let mut cui = ui.new_child(egui::UiBuilder::new().max_rect(inner).layout(egui::Layout::left_to_right(egui::Align::Min)));
         cui.set_clip_rect(inner.expand2(vec2(0.0, 3.0)));
         cui.spacing_mut().item_spacing.x = 1.0;
-        let ui = &mut cui;
         let tab = app.ui.tab.clone();
+        egui::ScrollArea::horizontal().id_salt(("ribbon-tools-scroll",tab.as_str())).auto_shrink([false,false]).max_height(RIBBON_H+14.0).show(&mut cui,|ui|{
+        ui.horizontal_top(|ui|{
         match tab.as_str() {
             "Home" => home(app, ui),
             "Insert" => insert(app, ui),
@@ -454,6 +462,8 @@ pub fn show(app: &mut SlideApp, ui: &mut Ui) {
             "Notes Master" => notes_master(app, ui),
             _ => {}
         }
+        });
+        });
     });
 }
 
@@ -1448,6 +1458,45 @@ pub fn menu_item(app: &mut SlideApp, ui: &mut Ui, icon: Icon, label: &str, id: &
     }
 }
 
+fn bordered_checkbox(ui:&mut Ui,value:&mut bool,label:&str)->egui::Response{
+    ui.scope(|ui|{
+        let visuals=&mut ui.visuals_mut().widgets;
+        for state in [&mut visuals.inactive,&mut visuals.hovered,&mut visuals.active,&mut visuals.open]{
+            state.bg_stroke=Stroke::new(1.2,Color32::from_gray(125));
+        }
+        ui.checkbox(value,label)
+    }).inner
+}
+fn quick_color_checkbox(ui:&mut Ui,enabled:&mut bool,label:&str,hex:&mut String,default:&str){
+    let response=bordered_checkbox(ui,enabled,label);
+    let menu=|ui:&mut Ui|{
+        ui.label(format!("{label} color"));
+        for (name,value) in [("Blue","#1677DD"),("Gold","#BC9600"),("Yellow","#FFCC00"),("Red","#E52235"),("Green","#1EAD69"),("White","#FFFFFF"),("Black","#000000")]{
+            if ui.button(name).clicked(){*hex=value.into();*enabled=true;ui.close();}
+        }
+        let mut c=quick_color(hex,default);
+        ui.horizontal(|ui|{
+            ui.label("More Colors");
+            if ui.color_edit_button_srgba(&mut c).changed(){*hex=format!("#{:02X}{:02X}{:02X}",c.r(),c.g(),c.b());*enabled=true;}
+        });
+        let id=egui::Id::new(("pss-quick-color-hex",label));
+        let mut value=ui.ctx().data(|d|d.get_temp::<String>(id)).unwrap_or_else(||hex.clone());
+        ui.horizontal(|ui|{
+            ui.label("HEX");ui.add_sized(vec2(76.0,20.0),egui::TextEdit::singleline(&mut value));
+            if ui.button("Apply").clicked()&&value.len()==7&&value.starts_with('#')&&value[1..].bytes().all(|b|b.is_ascii_hexdigit()){*hex=value.clone();*enabled=true;ui.close();}
+        });
+        ui.ctx().data_mut(|d|d.insert_temp(id,value));
+        if ui.button("Reset to default").clicked(){*hex=default.into();*enabled=true;ui.close();}
+    };
+    response.context_menu(menu);
+    let (swatch,_)=ui.allocate_exact_size(vec2(10.0,12.0),Sense::hover());
+    ui.painter().rect_filled(swatch,2.0,quick_color(hex,default));
+    ui.painter().rect_stroke(swatch,2.0,Stroke::new(1.0,Color32::GRAY),egui::StrokeKind::Inside);
+}
+fn quick_color(hex:&str,default:&str)->Color32{
+    let v=u32::from_str_radix(hex.trim_start_matches('#'),16).unwrap_or_else(|_|u32::from_str_radix(default.trim_start_matches('#'),16).unwrap_or(0));
+    Color32::from_rgb((v>>16) as u8,(v>>8) as u8,v as u8)
+}
 fn home(app: &mut SlideApp, ui: &mut Ui) {
     let st = fmt_state(app);
     clipboard_group(app, ui);
@@ -1461,46 +1510,15 @@ fn home(app: &mut SlideApp, ui: &mut Ui) {
                 }
             }else{
                 ui.vertical(|ui|{
-                    if ui.add_sized(vec2(225.0,29.0),egui::Button::new("Formatting")).clicked(){
+                    if ui.add_sized(vec2(260.0,29.0),egui::Button::new("Formatting")).clicked(){
                         ui.ctx().data_mut(|d|d.insert_temp(egui::Id::new("tahoe-format-apply-open"),true));
                     }
-                    let mut p=ui.ctx().data(|d|d.get_temp::<(bool,bool,bool,String)>(egui::Id::new("pss-quick-format-prefs"))).unwrap_or((false,false,true,"#1677DD".into()));
+                    let mut p=ui.ctx().data(|d|d.get_temp::<(bool,bool,bool,String,String)>(egui::Id::new("pss-quick-format-prefs"))).unwrap_or((false,false,true,"#1677DD".into(),"#222222".into()));
                     let old=p.clone();
                     ui.horizontal(|ui|{
-                        let response=ui.checkbox(&mut p.0,"Verse");
-                        response.context_menu(|ui|{
-                            ui.label("Verse number color");
-                            for (name,hex) in [("Blue","#1677DD"),("Gold","#BC9600"),("Yellow","#FFCC00"),("Red","#E52235"),("Green","#1EAD69"),("White","#FFFFFF"),("Black","#000000")]{
-                                if ui.button(name).clicked(){p.3=hex.into();p.0=true;ui.close();}
-                            }
-                            let mut c={
-                                let v=u32::from_str_radix(p.3.trim_start_matches('#'),16).unwrap_or(0x1677DD);
-                                Color32::from_rgb((v>>16) as u8,(v>>8) as u8,v as u8)
-                            };
-                            ui.horizontal(|ui|{
-                                ui.label("More Colors");
-                                if ui.color_edit_button_srgba(&mut c).changed(){
-                                    p.3=format!("#{:02X}{:02X}{:02X}",c.r(),c.g(),c.b());p.0=true;
-                                }
-                            });
-                            let mut hex=ui.ctx().data(|d|d.get_temp::<String>(egui::Id::new("pss-quick-color-hex"))).unwrap_or_else(||p.3.clone());
-                            ui.horizontal(|ui|{
-                                ui.label("HEX");ui.add_sized(vec2(76.0,20.0),egui::TextEdit::singleline(&mut hex));
-                                if ui.button("Apply").clicked()&&hex.len()==7&&hex.starts_with('#')&&hex[1..].bytes().all(|b|b.is_ascii_hexdigit()){
-                                    p.3=hex.clone();p.0=true;ui.close();
-                                }
-                            });
-                            ui.ctx().data_mut(|d|d.insert_temp(egui::Id::new("pss-quick-color-hex"),hex));
-                            if ui.button("Reset to default blue").clicked(){p.3="#1677DD".into();p.0=true;ui.close();}
-                        });
-                        let c={
-                                let v=u32::from_str_radix(p.3.trim_start_matches('#'),16).unwrap_or(0x1677DD);
-                                Color32::from_rgb((v>>16) as u8,(v>>8) as u8,v as u8)
-                            };
-                        let (swatch,_)=ui.allocate_exact_size(vec2(7.0,12.0),Sense::hover());
-                        ui.painter().rect_filled(swatch,2.0,c);
-                        ui.checkbox(&mut p.1,"Heading").on_hover_text("Apply Khmer OS Moul Light to Bible headings");
-                        ui.checkbox(&mut p.2,"Hide Single").on_hover_text("Hide verse numbers on single-verse slides");
+                        quick_color_checkbox(ui,&mut p.0,"Verse",&mut p.3,"#1677DD");
+                        quick_color_checkbox(ui,&mut p.1,"Heading",&mut p.4,"#222222");
+                        bordered_checkbox(ui,&mut p.2,"Hide Single").on_hover_text("Hide verse number only for an original single-verse reference");
                         if ui.button("BG").on_hover_text("Insert background image on all slides").clicked(){
                             ui.ctx().data_mut(|d|d.insert_temp(egui::Id::new("pss-quick-background"),true));
                         }

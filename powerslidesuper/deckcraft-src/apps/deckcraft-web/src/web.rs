@@ -2447,7 +2447,7 @@ impl BibleGenerator {
                 self.apply_text_style(app, 40.0, false)?;
             }
             app.run("format.autofit", json!({"mode": "shrink"}))?;
-            quick_format::generated(app,self.include_verse_numbers)?;
+            quick_format::generated(app,self.include_verse_numbers,selected.len()==1)?;
             made += 1;
         }
         Ok(made)
@@ -3290,7 +3290,7 @@ fn apply_smart_slides(app: &mut SlideApp, slides: &[SmartSlide], replace: bool, 
                     apply_generated_style(app, font, 40.0, false)?;
                 }
                 app.run("format.autofit", json!({"mode": "shrink"}))?;
-                quick_format::generated(app,true)?;
+                quick_format::generated(app,true,verse_start==verse_end)?;
             }
         }
         made += 1;

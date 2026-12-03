@@ -8,12 +8,12 @@ use std::{cell::RefCell, rc::Rc, sync::Arc};
 use egui::{Color32, Context, TextureHandle, Vec2};
 
 const PREF: &str = "powerslidesuper-quick-format-v1";
-fn default_prefs()->Prefs {(false,false,true,"#1677DD".into())}
+fn default_prefs()->Prefs {(false,false,true,"#1677DD".into(),"#222222".into())}
 fn load_prefs()->Prefs {
     web_sys::window().and_then(|w|w.local_storage().ok().flatten())
       .and_then(|s|s.get_item(PREF).ok().flatten())
-      .and_then(|s|serde_json::from_str::<Prefs>(&s).ok())
-      .filter(|p|valid_color(&p.3)).unwrap_or_else(default_prefs)
+      .and_then(|s|serde_json::from_str::<Prefs>(&s).ok().or_else(||serde_json::from_str::<(bool,bool,bool,String)>(&s).ok().map(|p|(p.0,p.1,p.2,p.3,"#222222".into()))))
+      .filter(|p|valid_color(&p.3)&&valid_color(&p.4)).unwrap_or_else(default_prefs)
 }
 thread_local! {
     static PREFS: RefCell<Prefs> = RefCell::new(load_prefs());
@@ -49,30 +49,32 @@ fn apply(app:&mut SlideApp,p:&Prefs,verse:bool,heading:bool,visibility:bool,only
 }
 // Called after the existing Bible generator finishes each Bible slide,
 // within the generator's existing edit transaction when it has one.
-pub(super) fn generated(app:&mut SlideApp,numbered:bool)->Result<(),String>{
+pub(super) fn generated(app:&mut SlideApp,numbered:bool,single:bool)->Result<(),String>{
     if !ENABLED.with(|v|v.get()){return Ok(());}
     let p=prefs();
     if p.0{super::request_selected_desktop_font(FONT);}
     if p.1{super::request_selected_desktop_font(HEADING);}
-    if !numbered{
-        app.session.edit(|doc,sel|{
-            if let Some(sl)=doc.slides.get_mut(sel.slide){Arc::make_mut(sl).tags.push((NO_NUMBERS.into(),"1".into()));}
-            Ok(())
-        }).map_err(|e|e.to_string())?;
-    }
+    app.session.edit(|doc,sel|{
+        if let Some(sl)=doc.slides.get_mut(sel.slide){
+            let sl=Arc::make_mut(sl);
+            remember_reference(sl,single);
+            if !numbered{sl.tags.push((NO_NUMBERS.into(),"1".into()));}
+        }
+        Ok(())
+    }).map_err(|e|e.to_string())?;
     apply(app,&p,true,true,true,true).map(|_|())
 }
 pub(super) fn poll(ctx:&Context,app:&mut SlideApp){
-    let event=ctx.data_mut(|d|d.remove_temp::<(bool,bool,bool,String)>(egui::Id::new("pss-quick-format-change")));
+    let event=ctx.data_mut(|d|d.remove_temp::<Prefs>(egui::Id::new("pss-quick-format-change")));
     if let Some(next)=event{
         let old=prefs();
-        if valid_color(&next.3){
-            let verse=(next.0&&!old.0)||next.3!=old.3;
-            let heading=next.1&&!old.1;
+        if valid_color(&next.3)&&valid_color(&next.4){
+            let verse=next.0!=old.0||(next.0&&next.3!=old.3);
+            let heading=next.1!=old.1||(next.1&&next.4!=old.4);
             let visibility=next.2!=old.2;
             if verse||heading||visibility{
-                if verse{super::request_selected_desktop_font(FONT);}
-                if heading{super::request_selected_desktop_font(HEADING);}
+                if verse&&next.0{super::request_selected_desktop_font(FONT);}
+                if heading&&next.1{super::request_selected_desktop_font(HEADING);}
                 match app.grouped_undo("Quick Bible Formatting",|app|apply(app,&next,verse,heading,visibility,false)){
                     Ok(n)=>{save(&next);app.set_status(format!("Quick formatting: {n} Bible slide(s)."));}
                     Err(e)=>app.set_status(e),
