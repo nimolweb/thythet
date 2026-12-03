@@ -16,6 +16,7 @@ use song_generate::SongGenerator;
 #[path = "song_v2.rs"]
 mod song_v2;
 use song_v2::SongTools;
+#[path = "quick_format.rs"]
 mod quick_format;
 
 use serde_json::json;
