@@ -3863,7 +3863,7 @@ mod tests {
         let ctx=egui::Context::default();
         let mut p=(false,false,true,"#1677DD".to_owned(),"#222222".to_owned());
         let mut actual=None;
-        let _=ctx.run_ui(egui::RawInput::default(),|ui|{
+        let mut out=ctx.run_ui(egui::RawInput::default(),|ui|{
             ui.horizontal_top(|ui|{
                 let neighbor=rows(ui,|ui|{
                     [small_button(ui,Icon::Layout,"Layout",true,false).rect,
@@ -3874,6 +3874,8 @@ mod tests {
                 actual=Some((neighbor,quick));
             });
         });
+        // Headless test: no GPU renderer consumes the atlas upload.
+        out.textures_delta.clear();
         let (neighbor,quick)=actual.unwrap();
         for i in 0..3{
             assert!((neighbor[i].center().y-quick[i].center().y).abs()<0.5,"row {i}: {:?} vs {:?}",neighbor[i],quick[i]);
