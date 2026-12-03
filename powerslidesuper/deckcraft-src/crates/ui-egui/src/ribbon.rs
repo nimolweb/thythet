@@ -360,6 +360,28 @@ fn contextual(app: &SlideApp) -> Vec<&'static str> {
 
 const TABS: [&str; 10] = ["Home", "Insert", "Draw", "Design", "Transitions", "Animations", "Slide Show", "Record", "Review", "View"];
 
+// Style only the ribbon scroll containers. The child content receives the
+// original style, so tool buttons, popups and other scroll areas are unchanged.
+fn ribbon_scroll_style(style:&mut egui::Style){
+    let dark=style.visuals.dark_mode;
+    let scroll=&mut style.spacing.scroll;
+    scroll.floating=false;
+    scroll.bar_width=4.0;
+    scroll.floating_width=4.0;
+    scroll.bar_inner_margin=3.0;
+    scroll.bar_outer_margin=0.0;
+    scroll.handle_min_length=24.0;
+    scroll.foreground_color=false;
+    let normal=if dark{Color32::from_rgb(101,111,125)}else{Color32::from_rgb(201,205,211)};
+    let hover=Color32::from_rgb(131,189,255);
+    style.visuals.extreme_bg_color=if dark{Color32::from_rgb(47,51,58)}else{Color32::from_rgb(241,242,244)};
+    style.visuals.widgets.inactive.bg_fill=normal;
+    style.visuals.widgets.hovered.bg_fill=hover;
+    style.visuals.widgets.active.bg_fill=hover;
+    style.visuals.widgets.inactive.corner_radius=CornerRadius::same(2);
+    style.visuals.widgets.hovered.corner_radius=CornerRadius::same(2);
+    style.visuals.widgets.active.corner_radius=CornerRadius::same(2);
+}
 /// Tab row and the ribbon card.
 pub fn show(app: &mut SlideApp, ui: &mut Ui) {
     let t = Tokens::get(ui.ctx());
@@ -367,15 +389,18 @@ pub fn show(app: &mut SlideApp, ui: &mut Ui) {
     if !TABS.contains(&app.ui.tab.as_str()) && !ctx_tabs.contains(&app.ui.tab.as_str()) {
         app.ui.tab = "Home".into();
     }
-    let h = 38.0 + if app.ui.ribbon_collapsed { 4.0 } else { RIBBON_H + 34.0 };
+    let h = 32.0 + if app.ui.ribbon_collapsed { 4.0 } else { RIBBON_H + 20.0 };
     egui::Panel::top("ribbon").exact_size(h).frame(egui::Frame::NONE.fill(t.chrome)).show(ui, |ui| {
         let rect = ui.max_rect();
         // Tabs. File comes first and opens the File tab's full-window view (Backstage), as in
         // PowerPoint.
-        let tab_rect=Rect::from_min_size(rect.min,vec2(rect.width(),38.0));
+        let tab_rect=Rect::from_min_size(rect.min,vec2(rect.width(),32.0));
         let mut tabs_ui=ui.new_child(egui::UiBuilder::new().max_rect(tab_rect).layout(egui::Layout::top_down(egui::Align::Min)));
         tabs_ui.set_clip_rect(tab_rect);
-        egui::ScrollArea::horizontal().id_salt("ribbon-tabs-scroll").auto_shrink([false,false]).max_height(38.0).show(&mut tabs_ui,|ui|{
+        let tabs_content_style=tabs_ui.style().clone();
+        ribbon_scroll_style(tabs_ui.style_mut());
+        egui::ScrollArea::horizontal().id_salt("ribbon-tabs-scroll").auto_shrink([false,false]).max_height(32.0).show(&mut tabs_ui,|ui|{
+        ui.set_style(tabs_content_style);
         let origin=ui.min_rect().min;
         let mut x = origin.x + 12.0;
         let y = origin.y + 2.0;
@@ -429,15 +454,18 @@ pub fn show(app: &mut SlideApp, ui: &mut Ui) {
             return;
         }
         // The white card.
-        let card = Rect::from_min_max(pos2(rect.min.x + 8.0, rect.min.y + 40.0), pos2(rect.max.x - 8.0, rect.min.y + 40.0 + RIBBON_H + 24.0));
+        let card = Rect::from_min_max(pos2(rect.min.x + 8.0, rect.min.y + 33.0), pos2(rect.max.x - 8.0, rect.min.y + 33.0 + RIBBON_H + 18.0));
         ui.painter().rect_filled(card.translate(vec2(0.0, 1.0)), CornerRadius::same(10), t.card_border);
         ui.painter().rect_filled(card, CornerRadius::same(10), t.card);
-        let inner = Rect::from_min_size(pos2(card.min.x + 10.0, card.min.y + 5.0), vec2((card.width() - 20.0).max(1.0), RIBBON_H+14.0));
+        let inner = Rect::from_min_size(pos2(card.min.x + 10.0, card.min.y + 5.0), vec2((card.width() - 20.0).max(1.0), RIBBON_H+8.0));
         let mut cui = ui.new_child(egui::UiBuilder::new().max_rect(inner).layout(egui::Layout::left_to_right(egui::Align::Min)));
         cui.set_clip_rect(inner.expand2(vec2(0.0, 3.0)));
         cui.spacing_mut().item_spacing.x = 1.0;
         let tab = app.ui.tab.clone();
-        egui::ScrollArea::horizontal().id_salt(("ribbon-tools-scroll",tab.as_str())).auto_shrink([false,false]).max_height(RIBBON_H+14.0).show(&mut cui,|ui|{
+        let tools_content_style=cui.style().clone();
+        ribbon_scroll_style(cui.style_mut());
+        egui::ScrollArea::horizontal().id_salt(("ribbon-tools-scroll",tab.as_str())).auto_shrink([false,false]).max_height(RIBBON_H+8.0).show(&mut cui,|ui|{
+        ui.set_style(tools_content_style);
         ui.horizontal_top(|ui|{
         match tab.as_str() {
             "Home" => home(app, ui),
@@ -1458,18 +1486,27 @@ pub fn menu_item(app: &mut SlideApp, ui: &mut Ui, icon: Icon, label: &str, id: &
     }
 }
 
+// Match the three 22-point rows of widgets::rows and small_button_ex.
+const QUICK_ROW_H:f32=22.0;
+const QUICK_DOT_R:f32=5.0;
+const QUICK_SWATCH:f32=9.0;
+const QUICK_GAP:f32=2.0;
+fn quick_label_width(ui:&mut Ui,label:&str)->f32{
+    ui.fonts_mut(|f|f.layout_no_wrap(label.to_owned(),theme::font(12.0),Color32::WHITE).size().x)
+}
+fn quick_option_width(ui:&mut Ui,label:&str)->f32{14.0+quick_label_width(ui,label)+1.0}
 // Independent checkbox semantics, with a compact radio-dot appearance.
 fn option_dot(ui:&mut Ui,value:&mut bool,label:&str,width:f32)->egui::Response{
-    let (rect,mut response)=ui.allocate_exact_size(vec2(width,18.0),Sense::click());
+    let (rect,mut response)=ui.allocate_exact_size(vec2(width,QUICK_ROW_H),Sense::click());
     if response.clicked(){*value=!*value;response.mark_changed();}
     response.widget_info(||egui::WidgetInfo::labeled(egui::WidgetType::Checkbox,true,label));
-    let center=pos2(rect.left()+7.5,rect.center().y);
+    let center=pos2(rect.left()+6.0,rect.center().y);
     let blue=Color32::from_rgb(22,119,221);
     let border=if *value{blue}else{Color32::from_gray(140)};
     if response.hovered(){ui.painter().rect_filled(rect,3.0,ui.visuals().widgets.hovered.weak_bg_fill);}
-    ui.painter().circle_stroke(center,6.2,Stroke::new(1.2,border));
-    if *value{ui.painter().circle_filled(center,3.7,blue);}
-    ui.painter().text(pos2(rect.left()+17.0,rect.center().y),Align2::LEFT_CENTER,label,theme::font(12.0),ui.visuals().text_color());
+    ui.painter().circle_stroke(center,QUICK_DOT_R,Stroke::new(1.1,border));
+    if *value{ui.painter().circle_filled(center,3.0,blue);}
+    ui.painter().text(pos2(rect.left()+14.0,rect.center().y),Align2::LEFT_CENTER,label,theme::font(12.0),ui.visuals().text_color());
     response
 }
 fn quick_color_checkbox(ui:&mut Ui,enabled:&mut bool,label:&str,hex:&mut String,default:&str,width:f32){
@@ -1488,7 +1525,8 @@ fn quick_color_checkbox(ui:&mut Ui,enabled:&mut bool,label:&str,hex:&mut String,
         if ui.button("Reset to default").clicked(){*hex=default.into();*enabled=true;ui.close();}
     };
     response.context_menu(menu);
-    let (swatch,hit)=ui.allocate_exact_size(vec2(12.0,14.0),Sense::click());
+    let (cell,hit)=ui.allocate_exact_size(vec2(QUICK_SWATCH,QUICK_ROW_H),Sense::click());
+    let swatch=Rect::from_center_size(cell.center(),vec2(QUICK_SWATCH,QUICK_SWATCH));
     ui.painter().rect_filled(swatch,2.0,quick_color(hex,default));
     ui.painter().rect_stroke(swatch,2.0,Stroke::new(1.0,Color32::GRAY),egui::StrokeKind::Inside);
     if hit.on_hover_text("More Colors").clicked(){
@@ -1498,6 +1536,44 @@ fn quick_color_checkbox(ui:&mut Ui,enabled:&mut bool,label:&str,hex:&mut String,
 fn quick_color(hex:&str,default:&str)->Color32{
     let v=u32::from_str_radix(hex.trim_start_matches('#'),16).unwrap_or_else(|_|u32::from_str_radix(default.trim_start_matches('#'),16).unwrap_or(0));
     Color32::from_rgb((v>>16) as u8,(v>>8) as u8,v as u8)
+}
+fn quick_text_button(ui:&mut Ui,label:&str,width:f32,header:bool)->egui::Response{
+    let (r,response)=ui.allocate_exact_size(vec2(width,QUICK_ROW_H),Sense::click());
+    let t=Tokens::get(ui.ctx());
+    if response.hovered()||header{
+        ui.painter().rect_filled(r.shrink2(vec2(0.0,1.0)),3.0,if response.hovered(){t.hover}else{ui.visuals().widgets.inactive.bg_fill});
+    }
+    ui.painter().text(r.center(),Align2::CENTER_CENTER,label,theme::font(12.0),t.text);
+    response.widget_info(||egui::WidgetInfo::labeled(egui::WidgetType::Button,true,label));
+    response
+}
+fn compact_quick_panel(ui:&mut Ui,p:&mut (bool,bool,bool,String,String))->[Rect;3]{
+    let verse_w=quick_option_width(ui,"Verse");
+    let heading_w=quick_option_width(ui,"Heading");
+    let col1=verse_w+QUICK_GAP+QUICK_SWATCH;
+    let col2=(heading_w+QUICK_GAP+QUICK_SWATCH).max(quick_label_width(ui,"Background")+6.0);
+    let width=col1+QUICK_GAP+col2;
+    // The same row helper as Layout / Reset / Section: zero vertical spacing
+    // and three exact-height rows. Measure labels rather than reserving blanks.
+    rows(ui,|ui|{
+        ui.spacing_mut().item_spacing=vec2(QUICK_GAP,0.0);
+        let first=quick_text_button(ui,"Formatting",width,true);
+        let top=first.rect;
+        if first.clicked(){ui.ctx().data_mut(|d|d.insert_temp(egui::Id::new("tahoe-format-apply-open"),true));}
+        let middle=ui.horizontal(|ui|{
+            ui.spacing_mut().item_spacing=vec2(QUICK_GAP,0.0);
+            quick_color_checkbox(ui,&mut p.0,"Verse",&mut p.3,"#1677DD",verse_w);
+            quick_color_checkbox(ui,&mut p.1,"Heading",&mut p.4,"#222222",heading_w);
+        }).response.rect;
+        let last=ui.horizontal(|ui|{
+            ui.spacing_mut().item_spacing=vec2(QUICK_GAP,0.0);
+            option_dot(ui,&mut p.2,"Hide",col1).on_hover_text("Hide verse number only for an original single-verse reference");
+            if quick_text_button(ui,"Background",col2,false).on_hover_text("Insert background image on all slides").clicked(){
+                ui.ctx().data_mut(|d|d.insert_temp(egui::Id::new("pss-quick-background"),true));
+            }
+        }).response.rect;
+        [top,middle,last]
+    })
 }
 fn home(app: &mut SlideApp, ui: &mut Ui) {
     let st = fmt_state(app);
@@ -1511,25 +1587,10 @@ fn home(app: &mut SlideApp, ui: &mut Ui) {
                     ui.ctx().data_mut(|d|d.insert_temp(egui::Id::new("tahoe-format-apply-open"),true));
                 }
             }else{
-                ui.vertical(|ui|{
-                    ui.spacing_mut().item_spacing=vec2(4.0,2.0);
-                    if ui.add_sized(vec2(182.0,21.0),egui::Button::new("Formatting")).clicked(){
-                        ui.ctx().data_mut(|d|d.insert_temp(egui::Id::new("tahoe-format-apply-open"),true));
-                    }
-                    let mut p=ui.ctx().data(|d|d.get_temp::<(bool,bool,bool,String,String)>(egui::Id::new("pss-quick-format-prefs"))).unwrap_or((false,false,true,"#1677DD".into(),"#222222".into()));
-                    let old=p.clone();
-                    ui.horizontal(|ui|{
-                        quick_color_checkbox(ui,&mut p.0,"Verse",&mut p.3,"#1677DD",63.0);
-                        quick_color_checkbox(ui,&mut p.1,"Heading",&mut p.4,"#222222",79.0);
-                    });
-                    ui.horizontal(|ui|{
-                        option_dot(ui,&mut p.2,"Hide",79.0).on_hover_text("Hide verse number only for an original single-verse reference");
-                        if ui.add_sized(vec2(99.0,18.0),egui::Button::new("Background")).on_hover_text("Insert background image on all slides").clicked(){
-                            ui.ctx().data_mut(|d|d.insert_temp(egui::Id::new("pss-quick-background"),true));
-                        }
-                    });
-                    if p!=old{ui.ctx().data_mut(|d|d.insert_temp(egui::Id::new("pss-quick-format-change"),p));}
-                });
+                let mut p=ui.ctx().data(|d|d.get_temp::<(bool,bool,bool,String,String)>(egui::Id::new("pss-quick-format-prefs"))).unwrap_or((false,false,true,"#1677DD".into(),"#222222".into()));
+                let old=p.clone();
+                compact_quick_panel(ui,&mut p);
+                if p!=old{ui.ctx().data_mut(|d|d.insert_temp(egui::Id::new("pss-quick-format-change"),p));}
             }
         });
     }
@@ -3781,6 +3842,46 @@ mod tests {
             .collect()
     }
 
+    #[test]
+    fn compact_ribbon_scroll_style_is_thin_and_theme_aware(){
+        for dark in [false,true]{
+            let mut style=egui::Style::default();
+            style.visuals=if dark{egui::Visuals::dark()}else{egui::Visuals::light()};
+            let text=style.visuals.text_color();
+            ribbon_scroll_style(&mut style);
+            assert_eq!(style.spacing.scroll.bar_width,4.0);
+            assert!(!style.spacing.scroll.floating);
+            assert_eq!(style.visuals.widgets.hovered.bg_fill,Color32::from_rgb(131,189,255));
+            assert_eq!(style.visuals.widgets.active.bg_fill,style.visuals.widgets.hovered.bg_fill);
+            assert_ne!(style.visuals.widgets.inactive.bg_fill,Color32::BLACK);
+            assert_eq!(style.visuals.widgets.active.corner_radius,CornerRadius::same(2));
+            assert_eq!(style.visuals.text_color(),text);
+        }
+    }
+    #[test]
+    fn compact_ribbon_rows_align_with_neighbor_controls(){
+        let ctx=egui::Context::default();
+        let mut p=(false,false,true,"#1677DD".to_owned(),"#222222".to_owned());
+        let mut actual=None;
+        let _=ctx.run_ui(egui::RawInput::default(),|ui|{
+            ui.horizontal_top(|ui|{
+                let neighbor=rows(ui,|ui|{
+                    [small_button(ui,Icon::Layout,"Layout",true,false).rect,
+                     small_button(ui,Icon::ResetSlide,"Reset",true,false).rect,
+                     small_button(ui,Icon::Section,"Section",true,false).rect]
+                });
+                let quick=compact_quick_panel(ui,&mut p);
+                actual=Some((neighbor,quick));
+            });
+        });
+        let (neighbor,quick)=actual.unwrap();
+        for i in 0..3{
+            assert!((neighbor[i].center().y-quick[i].center().y).abs()<0.5,"row {i}: {:?} vs {:?}",neighbor[i],quick[i]);
+            assert!((quick[i].height()-22.0).abs()<0.5);
+        }
+        assert!(quick[0].width()<180.0);
+        assert!(p.2);
+    }
     #[test]
     fn ribbon_tile_labels_follow_the_theme() {
         // #159: the transition and animation tiles were always painted with the light palette,
