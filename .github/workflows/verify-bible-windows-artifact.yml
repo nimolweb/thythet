@@ -1,0 +1,44 @@
+name: Verify large Bible Windows test artifact
+on:
+  push:
+    branches: ['cleanup/independent-project']
+    paths:
+      - '.github/workflows/verify-bible-windows-artifact.yml'
+  workflow_dispatch:
+permissions:
+  actions: read
+  contents: read
+jobs:
+  verify:
+    if: github.repository == 'thythetopen-nimol/thythet' && github.ref == 'refs/heads/cleanup/independent-project'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Download exact build artifact and verify its ZIP digest
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          curl --fail --silent --show-error --location --retry 3 \
+            --header "Authorization: Bearer $GH_TOKEN" \
+            --header 'Accept: application/vnd.github+json' \
+            'https://api.github.com/repos/thythetopen-nimol/thythet/actions/artifacts/15998053761/zip' \
+            --output bible-win.zip
+          echo '3a8c3569fc96706c83c36268e90a765b62196d35dbbc020a7ae5c28558691249  bible-win.zip' | sha256sum --check
+      - name: Recalculate both installer checksums
+        run: |
+          python - <<'PY'
+          import hashlib,zipfile
+          with zipfile.ZipFile('bible-win.zip') as z:
+              expected={'BibleApp-0.1.1-win-x64.exe','BibleApp-0.1.1-win-x64.msi'}
+              assert set(z.namelist())==expected|{'SHA256SUMS.txt'}
+              sums={n.strip():h for h,n in (l.split(None,1) for l in z.read('SHA256SUMS.txt').decode().splitlines() if l.strip())}
+              assert set(sums)==expected
+              for name in sorted(expected):
+                  h=hashlib.sha256()
+                  with z.open(name) as f:
+                      for block in iter(lambda:f.read(1024*1024),b''):
+                          h.update(block)
+                  assert h.hexdigest()==sums[name],name
+                  print('VERIFIED',name,z.getinfo(name).file_size,h.hexdigest())
+          PY

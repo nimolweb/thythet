@@ -13,7 +13,16 @@
 | Prayer Info 2 | prayinfo-pro | nimol-prayer |
 | Bible App and embedded Bible reader | bibleapp-software (already disconnected) | nimol-bible |
 
-These are initial groups, not an exhaustive inventory. Run the cleanup audit and read service-audit.json for all matching files, project IDs and source line locations. It deliberately does not print API keys, tokens, upload presets or secret values. A match is not proof of runtime use. Preserve sharing only between intended applications inside the new fork.
+The complete Phase 9 static report (workflow 47675478996, artifact 15998243078) additionally identifies these four inherited projects:
+ 
+| Application roots | Existing project ID (do not reuse) | Suggested new project name (unverified) |
+| --- | --- | --- |
+| bible, tahoe84 | bible1954 | nimol-bible1954 |
+| campcree | campcree-a5c70 | nimol-campcree |
+| prayinfo | thythet-prayinfo | nimol-prayer-legacy |
+| prayinfo2, qt | qt-app-ddabb | nimol-qt |
+
+Nine original project IDs still occur in source; Bible App's separate tenth historical project is already disconnected. Decide whether each identified group is still required before provisioning. Do not consolidate groups without reviewing their data boundaries. The report examined 2693 text files; 45 additional binary fixtures were skipped, besides known binary extensions. 214 files match Firebase, 209 Auth, 215 RTDB, 207 Storage, 150 Cloudinary, 188 original domains, 2 other cloud endpoints. Counts overlap and include inactive code/documentation. Cloudinary locations span 29 roots; no cloud account or preset ownership was verified. The two other-cloud matches are tahoe84/index.html and tahoe84/effect/ATTRIBUTION.md. The full report contains 289 matching file records and exact line locations. The report ZIP SHA-256 was independently verified against GitHub metadata. No Firestore match was detected; dynamic configuration and compiled code remain unverified. Run the cleanup audit and read service-audit.json for all matching files, project IDs and source line locations. It deliberately does not print API keys, tokens, upload presets or secret values. A match is not proof of runtime use. Preserve sharing only between intended applications inside the new fork.
 
 ## 1. Firebase (new account/project access required)
 
