@@ -425,7 +425,7 @@ assert(html.includes('src="./software.js"')&&sw.includes("./software.js"),"Softw
 // authorization. They must never replace the token-verified backend.
 const softwareJs=file("software.js");
 assert(softwareJs.includes('function renderFallback()')&&softwareJs.includes('RELEASE_PATH="/"+REPO+"/releases/download/"+RELEASE_TAG+"/"'),"Public release links need validated asset paths");
-for(const id of ["14619451633","14619327041","14619427337","14619841267"])assert(softwareJs.includes(id),"Missing verified installer artifact "+id);
+assert(softwareJs.includes('REPO="thythetopen-nimol/thythet"')&&!softwareJs.includes('44714193559'),"Only independent repository release URLs, no inherited artifacts");
 assert(softwareJs.includes('link.target="_blank";link.rel="noopener noreferrer"')&&softwareJs.includes('$("softwarePublicButton").onclick=()=>void open();'),"Public links must be safe and usable by signed-out visitors");
 assert(css.includes('.software-download-link')&&locales.en.softwareReleasePending&&locales.kh.softwareReleasePending,"Public download fallback must be styled and bilingual");
 assert(allIds.has("softwarePublicButton"),"Signed-out visitors must have a public Get Software button");
