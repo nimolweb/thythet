@@ -1,0 +1,102 @@
+{
+  "phase": 11,
+  "status": "complete",
+  "verified_source_commit": "322c69d39c13a1da07478778a1dae88d25996074",
+  "scope": "nimolweb/thythet cleanup/independent-project",
+  "audit_run": 47690794801,
+  "installer_run": 47690794833,
+  "verification_job": 146215512001,
+  "verification_artifact": 16005007874,
+  "verified_at_utc": "2026-12-06T19:29:28Z",
+  "old_username_scan": "passed: no matching tracked text files; excludes binaries and history",
+  "installer_count": 10,
+  "installers": [
+    {
+      "artifact": "test-pro-win",
+      "file": "PowerSlidePro-0.1.21-win-x64.exe",
+      "bytes": 101411973,
+      "sha256": "43f2881b1c8b17fe6a5a85c2fc21aff68e402736e7c0f5c1af567fb181f24ff0"
+    },
+    {
+      "artifact": "test-pro-mac",
+      "file": "PowerSlidePro-0.1.21-mac-arm64.dmg",
+      "bytes": 131901982,
+      "sha256": "737f1141e3d12e648490d2a04d3dbeb21764ac134421a2057a6d8730b4d7c46f"
+    },
+    {
+      "artifact": "test-pro-mac",
+      "file": "PowerSlidePro-0.1.21-mac-x64.dmg",
+      "bytes": 137751433,
+      "sha256": "4e4a0c620447fbc8364737ded90e5b6c2be013692e3ad97885833f98b6fe4a8b"
+    },
+    {
+      "artifact": "test-super-win",
+      "file": "PowerSlideSuper-1.0.18-win-x64.exe",
+      "bytes": 104103965,
+      "sha256": "a370dc830542b277183d557164bc47d7d762a2cee9d51334d36cf53926b37bfa"
+    },
+    {
+      "artifact": "test-super-mac",
+      "file": "PowerSlideSuper-1.0.18-mac-arm64.dmg",
+      "bytes": 135964374,
+      "sha256": "bbb3b80ebaa359d9e5aa89faa9788893e0573e1cdfa9128badfe357fa17cb16d"
+    },
+    {
+      "artifact": "test-super-mac",
+      "file": "PowerSlideSuper-1.0.18-mac-x64.dmg",
+      "bytes": 141881855,
+      "sha256": "659e6c8aee4c36cd1940bea7536f8e46352f01fed30d6d1c8689bb4dac60b36e"
+    },
+    {
+      "artifact": "test-bible-win",
+      "file": "BibleApp-0.1.1-win-x64.exe",
+      "bytes": 305618201,
+      "sha256": "22367b23ffdd3cecaea596acc8cf612fd9c02f89fb08fa881aa278f4260bd9f0"
+    },
+    {
+      "artifact": "test-bible-win",
+      "file": "BibleApp-0.1.1-win-x64.msi",
+      "bytes": 303124480,
+      "sha256": "4bc910635d870eb171ff3bf8c14279731634c6cc77a4fec8bfe8fca5348d3a50"
+    },
+    {
+      "artifact": "test-bible-mac-arm64",
+      "file": "BibleApp-0.1.1-mac-arm64.dmg",
+      "bytes": 11919233,
+      "sha256": "ccbb149c67fd25e965012a15641e879ba8ea343f9393593241a0bba7128b1218"
+    },
+    {
+      "artifact": "test-bible-mac-x64",
+      "file": "BibleApp-0.1.1-mac-x64.dmg",
+      "bytes": 11949720,
+      "sha256": "347eb01eef757114339f9df87cf69bcac821e2c15e4a6018d7e75a2f8d65175e"
+    }
+  ],
+  "additional_verified_files": [
+    {
+      "artifact": "test-pro-win",
+      "file": "PowerSlidePro-0.1.21-win-x64.exe.blockmap",
+      "bytes": 106138,
+      "sha256": "8a167a29a8eb3538de6dc1543d47311baaccd10ee720b0e33960b3868a1efa52"
+    },
+    {
+      "artifact": "test-pro-win",
+      "file": "latest.yml",
+      "bytes": 362,
+      "sha256": "0a4bc55191a142f3b57a8968ae23894dda84390e298d6b6016e3001b1b7602ac"
+    },
+    {
+      "artifact": "test-super-win",
+      "file": "PowerSlideSuper-1.0.18-win-x64.exe.blockmap",
+      "bytes": 109111,
+      "sha256": "4db3f13651446a7f1c7589309b2a7695de32eef54459decce980de6a3e876d29"
+    },
+    {
+      "artifact": "test-super-win",
+      "file": "latest.yml",
+      "bytes": 366,
+      "sha256": "eec0f640b8d132a47c2c932a27975a66fd04e66e1190cc068866e54e2473d3a4"
+    }
+  ],
+  "limitations": "Test builds only; real-device testing, production signing, release publication, hosting and cloud isolation remain pending. Checksums apply to this source revision only."
+}

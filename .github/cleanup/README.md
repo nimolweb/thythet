@@ -22,3 +22,6 @@ Work branch: cleanup/independent-project. Do not merge or publish until validati
 - No source or configuration in the original repository may be written. No actual old app folder deletion, production data transfer, release publishing or live test has been authorized by passing this audit alone.
 
 A backup branch retains historical objects; reducing the working tree is not equivalent to reducing Git storage. Do not rewrite history without separate authorization.
+
+## Current milestone
+Phase 11 complete: audit 47690794801 and installer workflow 47690794833 (final verifier 146215512001) passed. See [verified checksums](phase-11-verification.json) and [Phase 12 hosting plan](phase-12-hosting-plan.md). No production deployment is authorized.
