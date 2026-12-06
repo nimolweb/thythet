@@ -7,6 +7,8 @@ edit, export or present local slides after installation.
 
 ## Build
 
+> Cleanup phase 6: this source root is dedicated to PowerSlideSuper's desktop build. The current web application is Tahoe84; its existing redirect is retained. The six duplicated creative apps and the retired web shell are archived in the backup branch. The desktop shell, renderer, Rust workspace, fonts, Bible data, Bible reader and native integration remain local. Full offline staging requires the existing pinned Inter preparation script and generated icons. No installer is published by the cleanup validation.
+
 > Independent fork: PowerSlideSuper uses its own source root. Prepare bundled Inter using `bash powerslidesuper/powerslidepro-desktop/scripts/prepare-inter.sh` before the offline staging checks. The historical release workflow below is archived on the backup branch. Do not publish or run the inherited updater until independent release configuration is ready.
 
 Use Node.js 22 and npm on a Windows or macOS build computer:

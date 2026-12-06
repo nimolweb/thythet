@@ -4,7 +4,6 @@
 # Jekyll 3.10 treats plain strings as prefixes. A final character class
 # matches each archive root exactly, without excluding tahoe84 or the redirect.
 exclude:
-  - "taho[e]"
   - "tahoe8[3]"
   - "powerslidesupe[r]"
   - ".github"

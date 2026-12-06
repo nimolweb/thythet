@@ -45,6 +45,15 @@ jobs:
           node scripts/stage.cjs
           node --test tests/*.test.cjs
           node --test ../deckcraft-src/apps/deckcraft-web/generator-paste.test.cjs
+      - name: Prepare PowerSlideSuper build-only fonts and icon tools
+        run: |
+          python -m pip install --quiet 'Pillow==11.3.0'
+          bash powerslidesuper/powerslidepro-desktop/scripts/prepare-inter.sh
+      - name: Validate complete PowerSlideSuper offline bundle
+        working-directory: powerslidesuper/powerslidepro-desktop
+        run: |
+          npm run check
+          node --test ../deckcraft-src/apps/deckcraft-web/generator-paste.test.cjs
       - name: Validate standalone Bible App locally
         working-directory: bibleapp
         run: npm run check
