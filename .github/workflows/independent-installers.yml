@@ -5,6 +5,7 @@ on:
     paths:
       - '.github/workflows/independent-installers.yml'
       - '.github/cleanup/collect-installers.py'
+      - '.github/cleanup/verify-installers.py'
       - 'tahoe83/**'
       - 'powerslidesuper/**'
       - 'bibleapp/**'
@@ -198,5 +199,30 @@ jobs:
         with:
           name: test-bible-${{ matrix.target }}
           path: output/
+          if-no-files-found: error
+          retention-days: 30
+  verify-installers:
+    needs: [electron, bible]
+    if: github.repository == 'nimolweb/thythet' && github.ref == 'refs/heads/cleanup/independent-project'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: .github/cleanup
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: test-*
+          path: downloaded-installers
+          merge-multiple: false
+      - name: Recalculate SHA-256 for every downloaded installer
+        run: |
+          set -o pipefail
+          python3 .github/cleanup/verify-installers.py downloaded-installers | tee installer-verification.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: installer-verification
+          path: installer-verification.txt
           if-no-files-found: error
           retention-days: 30
