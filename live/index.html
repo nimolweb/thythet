@@ -5,12 +5,12 @@
    <!--  SHARE TITLE -->
   <meta property="og:title" content="LIVE WORSHIP" />
   <meta property="og:type" content="website" />
-  <meta property="og:url" content="https://thythet.com/live/" />
+  <meta property="og:url" content="https://nimolweb.github.io/thythet/live/" />
   <!--  SHARE TITLE end-->
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>ស្ដាប់ព្រះបន្ទូល</title>
-  <link rel="icon" type="image/svg+xml" href="https://thythet.com/assets/audio/mic-fill.svg?v=2">
+  <link rel="icon" type="image/svg+xml" href="../assets/audio/mic-fill.svg?v=2">
 
   <link href="https://cdn.jsdelivr.net/npm/remixicon/fonts/remixicon.css" rel="stylesheet">
   <link href="https://fonts.googleapis.com/css2?family=Kantumruy+Pro:wght@300;400;500;700&display=swap" rel="stylesheet">
@@ -18,7 +18,7 @@
   <style>
     @font-face {
       font-family: 'Krasar';
-      src: url('http://thythet.com/assets/fonts/Krasar.woff') format('woff');
+      src: url('../assets/fonts/Krasar.woff') format('woff');
       font-weight: normal;
       font-style: normal;
       font-display: swap;
@@ -1931,7 +1931,7 @@
           <div class="broadcast-grid">
             <div class="broadcast-field full">
               <label for="broadcastStorageBasesInput">Paste one base link per line</label>
-              <textarea id="broadcastStorageBasesInput" placeholder="https://thythet.github.io/NewRepo/audio2/"></textarea>
+              <textarea id="broadcastStorageBasesInput" placeholder="https://nimolweb.github.io/thythet/assets/audio/"></textarea>
             </div>
           </div>
 
@@ -2080,7 +2080,7 @@
         <span class="dot">•</span>
           <span>Developed by Thet.</span>
         <span class="dot">•</span>
-        <span>©thythet.com</span>
+        <span>©nimolweb.github.io/thythet</span>
       </div>
     </div>
   </div>
@@ -2105,15 +2105,10 @@
     const auth = getAuth(app);
     const db = getDatabase(app);
 
-    const PLAYLIST_BASE = 'https://thythet.com/assets/audio/';
-    const DEFAULT_AUDIO_FILE_BASES = [
-      'https://thythet.github.io/Design/audio1/',
-      'https://thythet.ct.ws/wp-content/uploads/2026/04/',
-      'https://thythet.ct.ws/asset/2026/04/',
-      'https://thythet.com/assets/audio/'
-    ];
+    const PLAYLIST_BASE = new URL('../assets/audio/', document.baseURI).href;
+    const DEFAULT_AUDIO_FILE_BASES = [PLAYLIST_BASE];
     let AUDIO_FILE_BASES = [...DEFAULT_AUDIO_FILE_BASES];
-    const THUMB_BASE = 'https://thythet.com/assets/audio/';
+    const THUMB_BASE = PLAYLIST_BASE;
     const PLAYLIST_BASENAME = 'playlist';
     const PLAYLIST_EXTENSION = '.json';
     const PLAYLIST_DISCOVERY_LIMIT = 50;
@@ -2341,7 +2336,7 @@
     }
 
     function buildLiveShareUrl(videoId) {
-      const url = new URL('https://thythet.com/word/');
+      const url = new URL('https://nimolweb.github.io/thythet/word/');
       if (videoId) url.searchParams.set('live', videoId);
       return url.toString();
     }
@@ -3135,7 +3130,7 @@
 
     function buildTrackShareUrl(file) {
       const item = playlist.find(track => track.file === file);
-      const url = new URL('https://thythet.com/word/');
+      const url = new URL('https://nimolweb.github.io/thythet/word/');
       url.searchParams.set('t', item?.shareId || file);
       return url.toString();
     }

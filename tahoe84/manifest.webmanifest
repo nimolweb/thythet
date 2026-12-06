@@ -1,8 +1,7 @@
 {
-  "id": "./",
-  "name": "Tahoe83",
-  "short_name": "Tahoe83",
-  "description": "Tahoe83 desktop with Word, Grid, Effect, PDF, Photo, Vector, PowerSlidePro, Bible and thechat.",
+  "name": "Tahoe84",
+  "short_name": "Tahoe84",
+  "description": "Tahoe84 desktop with Word, Grid, Effect, PDF, Photo, Vector, PowerSlidePro, Bible and thechat.",
   "start_url": "./?source=pwa",
   "scope": "./",
   "display": "standalone",

@@ -1,8 +1,28 @@
+// Independent hosting: scope every CacheStorage operation to this registration.
+const hostingCachePrefix = 'nimolweb-hosting-v1:' + self.registration.scope + ':';
+const nativeCacheStorage = self.caches;
+const caches = {
+  open: name => nativeCacheStorage.open(hostingCachePrefix + name),
+  delete: name => nativeCacheStorage.delete(hostingCachePrefix + name),
+  keys: async () => (await nativeCacheStorage.keys()).filter(k => k.startsWith(hostingCachePrefix)).map(k => k.slice(hostingCachePrefix.length)),
+  match: async (request, options = {}) => {
+    const {cacheName, ...query} = options;
+    const names = cacheName === undefined ? await caches.keys() : [cacheName];
+    for (const name of names) {
+      const hit = await nativeCacheStorage.match(request, {...query, cacheName: hostingCachePrefix + name});
+      if (hit) return hit;
+    }
+  }
+};
+const hostingScopePath = new URL(self.registration.scope).pathname;
 const CACHE='kid4pro-thechat-v1';
 const CORE=['./','./index.html','./manifest.webmanifest','./icons/icon-192.png','./icons/icon-512.png','./icons/icon-maskable-512.png','./icons/apple-touch-icon.png'];
 self.addEventListener('install',event=>{event.waitUntil(caches.open(CACHE).then(c=>c.addAll(CORE)).catch(()=>{}).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',event=>{event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith('kid4pro-thechat-v')&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
 self.addEventListener('fetch',event=>{
+  const hostingRequest = event.request, hostingURL = new URL(hostingRequest.url);
+  if (hostingURL.origin === self.location.origin && !hostingURL.pathname.startsWith(hostingScopePath)) return;
+
   const req=event.request;if(req.method!=='GET')return;const url=new URL(req.url);if(url.origin!==self.location.origin)return;
   if(req.mode==='navigate'){
     event.respondWith(fetch(req).then(res=>{const copy=res.clone();caches.open(CACHE).then(c=>c.put('./index.html',copy)).catch(()=>{});return res}).catch(()=>caches.match('./index.html')));return;

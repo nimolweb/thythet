@@ -1,3 +1,21 @@
+// Independent hosting: scope every CacheStorage operation to this registration.
+// Do not read or delete caches belonging to other applications on this origin.
+const hostingCachePrefix = 'nimolweb-hosting-v1:' + self.registration.scope + ':';
+const nativeCacheStorage = self.caches;
+const caches = {
+  open: name => nativeCacheStorage.open(hostingCachePrefix + name),
+  delete: name => nativeCacheStorage.delete(hostingCachePrefix + name),
+  keys: async () => (await nativeCacheStorage.keys()).filter(k => k.startsWith(hostingCachePrefix)).map(k => k.slice(hostingCachePrefix.length)),
+  match: async (request, options = {}) => {
+    const {cacheName, ...query} = options;
+    const names = cacheName === undefined ? await caches.keys() : [cacheName];
+    for (const name of names) {
+      const hit = await nativeCacheStorage.match(request, {...query, cacheName: hostingCachePrefix + name});
+      if (hit) return hit;
+    }
+  }
+};
+const hostingScopePath = new URL(self.registration.scope).pathname;
 /* Bible App offline cache: Scripture is cache-first; UI shell is network-first on reconnect. */
 const CACHE="bibleapp-web-v0.3.7";
 const CORE=["./","./index.html","./style.css","./i18n.js","./firebase-config.js","./app.js","./cloud-auth.js","./software.js","./search-worker.js","./manifest.webmanifest","./data/manifest.json","./assets/icon-192.png","./assets/icon-512.png","./assets/aba_mobile_1795149283438.png","./assets/fonts/khmer-os/KhmerOSbattambang.ttf","./assets/fonts/khmer-os/KhmerOSBattambang-Bold.ttf"];
@@ -18,6 +36,9 @@ self.addEventListener("activate",e=>e.waitUntil((async()=>{
   await self.clients.claim();
 })()));
 self.addEventListener("fetch",e=>{
+  const hostingRequest = e.request, hostingURL = new URL(hostingRequest.url);
+  if (hostingURL.origin === self.location.origin && !(hostingURL.pathname.startsWith(hostingScopePath))) return;
+
   if(e.request.method!=="GET")return;
   const url=new URL(e.request.url);
   if(url.origin!==self.location.origin)return;

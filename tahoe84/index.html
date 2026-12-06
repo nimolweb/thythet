@@ -58,7 +58,7 @@ html.tahoe-recovery .toolbar::before{display:none!important}
 }
 @font-face{
   font-family:"Krasar";
-  src:url("https://thythet.com/assets/Krasar.woff") format("woff");
+  src:url("../assets/Krasar.woff") format("woff");
   font-display:swap;
 }
 
@@ -7105,7 +7105,7 @@ function handlePwaLaunchShortcut(){
 }
 window.addEventListener("load",handlePwaLaunchShortcut,{once:true});
 
-if('serviceWorker' in navigator&&location.protocol!=='file:'){window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js?v=84-super118downloads1',{scope:'./',updateViaCache:'none'}).catch(()=>{}),{once:true})}
+if('serviceWorker' in navigator&&location.protocol!=='file:'){window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js?v=84-nimol-hosting1',{scope:'./',updateViaCache:'none'}).catch(()=>{}),{once:true})}
 
 /* Bind core controls before optional app modules: one failed module must never freeze Tahoe. */
 const tahoeSafeInit=(label,fn)=>{try{fn()}catch(e){console.error("[Tahoe startup] "+label,e);try{sessionStorage.setItem("tahoe.lastStartupError",label+": "+String(e?.message||e))}catch{}}};
@@ -7620,7 +7620,7 @@ function refreshSubscriptions(){
   },120);
 }
 async function signInGoogle(){
-  if(location.protocol==="file:")throw new Error("Google sign-in needs localhost or HTTPS. Open this page from localhost, macos-tahoe.web.app, or thythet.com.");
+  if(location.protocol==="file:")throw new Error("Google sign-in needs localhost or HTTPS. Open this page from localhost or the independent Tahoe84 HTTPS site. Cloud sign-in requires independent Firebase configuration.");
   return (await signInWithPopup(auth,provider)).user;
 }
 async function signInAnon(){

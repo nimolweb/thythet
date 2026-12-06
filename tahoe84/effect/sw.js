@@ -1,3 +1,21 @@
+// Independent hosting: scope every CacheStorage operation to this registration.
+// Do not read or delete caches belonging to other applications on this origin.
+const hostingCachePrefix = 'nimolweb-hosting-v1:' + self.registration.scope + ':';
+const nativeCacheStorage = self.caches;
+const caches = {
+  open: name => nativeCacheStorage.open(hostingCachePrefix + name),
+  delete: name => nativeCacheStorage.delete(hostingCachePrefix + name),
+  keys: async () => (await nativeCacheStorage.keys()).filter(k => k.startsWith(hostingCachePrefix)).map(k => k.slice(hostingCachePrefix.length)),
+  match: async (request, options = {}) => {
+    const {cacheName, ...query} = options;
+    const names = cacheName === undefined ? await caches.keys() : [cacheName];
+    for (const name of names) {
+      const hit = await nativeCacheStorage.match(request, {...query, cacheName: hostingCachePrefix + name});
+      if (hit) return hit;
+    }
+  }
+};
+const hostingScopePath = new URL(self.registration.scope).pathname;
 // EffectCraft service worker: the app works offline once loaded, and installs as an app.
 //
 // `cargo xtask web` fills in the build's file list and version. Every file is precached into a
@@ -27,6 +45,9 @@ self.addEventListener("activate", (event) => {
 });
 
 self.addEventListener("fetch", (event) => {
+  const hostingRequest = event.request, hostingURL = new URL(hostingRequest.url);
+  if (hostingURL.origin === self.location.origin && !(hostingURL.pathname.startsWith(hostingScopePath))) return;
+
   const req = event.request;
   const url = new URL(req.url);
   if (req.method !== "GET" || url.origin !== self.location.origin) return;

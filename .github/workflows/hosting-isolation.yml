@@ -1,0 +1,40 @@
+name: Independent hosting isolation (local tests only)
+on:
+  push:
+    branches: ['cleanup/independent-project']
+    paths:
+      - '**/*.html'
+      - '**/*.js'
+      - '**/*.webmanifest'
+      - '.github/cleanup/hosting-*'
+      - '.github/workflows/hosting-isolation.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  hosting:
+    if: github.repository == 'nimolweb/thythet' && github.ref == 'refs/heads/cleanup/independent-project'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Static route and isolated CacheStorage checks
+        run: node .github/cleanup/hosting-check.mjs
+      - name: Install isolated browser test dependencies
+        run: |
+          npm install --prefix "$RUNNER_TEMP/hosting-test" --no-audit --no-fund playwright@1.56.1
+          PLAYWRIGHT_BROWSERS_PATH="$RUNNER_TEMP/hosting-browsers" "$RUNNER_TEMP/hosting-test/node_modules/.bin/playwright" install chromium
+      - name: Test project routes and offline shells without external network
+        run: |
+          sudo unshare --net -- bash -c 'ip link set lo up; exec runuser -u "$SUDO_USER" -- env NODE_PATH="$1" PLAYWRIGHT_BROWSERS_PATH="$2" node .github/cleanup/hosting-browser.cjs' _ "$RUNNER_TEMP/hosting-test/node_modules" "$RUNNER_TEMP/hosting-browsers"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: hosting-isolation-report
+          path: |
+            hosting-inventory.json
+            hosting-browser-report.json
+          if-no-files-found: warn
+          retention-days: 14

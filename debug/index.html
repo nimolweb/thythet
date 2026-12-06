@@ -12,17 +12,16 @@
   <meta http-equiv="Permissions-Policy" content="camera=(), microphone=(), geolocation=(), payment=(), usb=(), magnetometer=(), gyroscope=()" />
   <meta property="og:title" content="JESUS LOVEME" />
   <meta property="og:description" content="Church sermon image and audio post platform." />
-  <meta property="og:image" content="https://thythet.com/assets/site-icon.svg" />
+  <meta property="og:image" content="https://nimolweb.github.io/thythet/assets/audio/mic-fill.svg" />
   <meta property="og:type" content="website" />
-  <meta property="og:url" content="https://thythet.com/" />
+  <meta property="og:url" content="https://nimolweb.github.io/thythet/" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="JESUS LOVEME" />
   <meta name="twitter:description" content="Church sermon image and audio post platform." />
-  <meta name="twitter:image" content="https://thythet.com/assets/site-icon.svg" />
+  <meta name="twitter:image" content="https://nimolweb.github.io/thythet/assets/audio/mic-fill.svg" />
   <link rel="icon" type="image/svg+xml" href="assets/site-icon.svg">
 
   <link rel="preconnect" href="https://res.cloudinary.com">
-  <link rel="preconnect" href="https://thythet.com">
   <link rel="preconnect" href="https://images.unsplash.com">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -32,7 +31,7 @@
   <style>
     @font-face{
       font-family:'Krasar';
-      src:url('https://thythet.com/assets/fonts/Krasar.woff') format('woff');
+      src:url('../assets/fonts/Krasar.woff') format('woff');
       font-weight:400;
       font-display:swap;
     }
@@ -6991,7 +6990,7 @@
 
     function currentIndexBaseUrl(){
       if(isAndroidWebViewApp()){
-        return new URL("https://thythet.com/me/");
+        return new URL("https://nimolweb.github.io/thythet/me/");
       }
       const url = new URL(location.href);
       url.search = "";
@@ -7016,7 +7015,7 @@
     function postShareImage(post){
       const image = (post?.images || [])[0] || "";
       if(/^https?:\/\//i.test(image)) return image;
-      return "https://thythet.com/assets/site-icon.svg";
+      return new URL('../assets/audio/mic-fill.svg', document.baseURI).href;
     }
 
     function createShareData(postId){
@@ -8840,7 +8839,7 @@
 
       const userHtml = users.length ? users.map(user => `
         <div class="request-row" data-request-uid="${escapeHTML(user.uid)}">
-          ${safeImageTag(user.photo || "https://thythet.com/assets/audio/mic-fill.svg?v=2", "", "request-avatar")}
+          ${safeImageTag(user.photo || new URL('../assets/audio/mic-fill.svg?v=2', document.baseURI).href, "", "request-avatar")}
           <div class="request-meta">
             <strong>${escapeHTML(user.name || "Church Member")}</strong>
             <span class="request-subline">${followerStatusHTML(user.uid)}</span>
@@ -8893,7 +8892,7 @@
         const statusClass = status === "approved" ? "approved" : (status === "rejected" ? "rejected" : "requested");
         return `
         <div class="request-row user-row ${isBlocked ? "blocked" : ""} ${isActionsOpen ? "actions-open" : ""}" data-user-uid="${escapeHTML(user.uid)}">
-          ${safeImageTag(user.photo || "https://thythet.com/assets/audio/mic-fill.svg?v=2", "", "request-avatar")}
+          ${safeImageTag(user.photo || new URL('../assets/audio/mic-fill.svg?v=2', document.baseURI).href, "", "request-avatar")}
           <div class="request-meta">
             <div class="request-title-line">
               <strong>${escapeHTML(user.name || "Church Member")}</strong>
@@ -8932,7 +8931,7 @@
         const email = user.email || "";
         return `
         <div class="request-row admin-online-row" data-online-user-uid="${escapeHTML(user.uid)}">
-          ${safeImageTag(user.photo || "https://thythet.com/assets/audio/mic-fill.svg?v=2", "", "admin-online-avatar")}
+          ${safeImageTag(user.photo || new URL('../assets/audio/mic-fill.svg?v=2', document.baseURI).href, "", "admin-online-avatar")}
           <div class="request-meta">
             <div class="admin-online-name-line">
               <strong>${escapeHTML(name)}</strong>
@@ -9047,7 +9046,7 @@
       const hdImages = Array.isArray(post.hdImages)
         ? post.hdImages
         : (post.hdUpload ? images.map(() => true) : []);
-      const firstAvatar = safeImageURL(post.authorPhoto, "https://thythet.com/assets/audio/mic-fill.svg?v=2");
+      const firstAvatar = safeImageURL(post.authorPhoto, new URL('../assets/audio/mic-fill.svg?v=2', document.baseURI).href);
       const safeCaption = escapeHTML(post.caption || "");
       const safeTitle = escapeHTML(post.title || "");
       const displayCaption = safeTitle

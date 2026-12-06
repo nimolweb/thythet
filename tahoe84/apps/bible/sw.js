@@ -1,3 +1,21 @@
+// Independent hosting: scope every CacheStorage operation to this registration.
+// Do not read or delete caches belonging to other applications on this origin.
+const hostingCachePrefix = 'nimolweb-hosting-v1:' + self.registration.scope + ':';
+const nativeCacheStorage = self.caches;
+const caches = {
+  open: name => nativeCacheStorage.open(hostingCachePrefix + name),
+  delete: name => nativeCacheStorage.delete(hostingCachePrefix + name),
+  keys: async () => (await nativeCacheStorage.keys()).filter(k => k.startsWith(hostingCachePrefix)).map(k => k.slice(hostingCachePrefix.length)),
+  match: async (request, options = {}) => {
+    const {cacheName, ...query} = options;
+    const names = cacheName === undefined ? await caches.keys() : [cacheName];
+    for (const name of names) {
+      const hit = await nativeCacheStorage.match(request, {...query, cacheName: hostingCachePrefix + name});
+      if (hit) return hit;
+    }
+  }
+};
+const hostingScopePath = new URL(self.registration.scope).pathname;
 const APP='tahoe83-bible-app-v1',BIBLE='tahoe83-shared-bible-v1',RUNTIME='tahoe83-bible-runtime-v1';
 const DATA=new URL('../../data/',self.location.href).href;
 const ASSETS=new URL('../../assets/',self.location.href).href;
@@ -28,13 +46,16 @@ async function stale(req,name){
   return hit||await net||Response.error()
 }
 self.addEventListener('fetch',e=>{
+  const hostingRequest = e.request, hostingURL = new URL(hostingRequest.url);
+  if (hostingURL.origin === self.location.origin && !(hostingURL.pathname.startsWith(hostingScopePath) || (hostingRequest.mode !== 'navigate' && ['../../assets/', '../../data/'].some(p => hostingURL.pathname.startsWith(new URL(p,self.registration.scope).pathname))))) return;
+
   if(e.request.method!=='GET')return;
   const u=new URL(e.request.url);
   if(u.origin===location.origin){
     if(u.pathname.includes('/data/books/'))return e.respondWith(cacheFirst(e.request,BIBLE));
     return e.respondWith(stale(e.request,APP))
   }
-  if(['fonts.googleapis.com','fonts.gstatic.com','thythet.com','www.gstatic.com','cdn.jsdelivr.net'].includes(u.hostname))
+  if(['fonts.googleapis.com','fonts.gstatic.com','www.gstatic.com','cdn.jsdelivr.net'].includes(u.hostname))
     e.respondWith(cacheFirst(e.request,RUNTIME))
 });
 async function manifest(){
