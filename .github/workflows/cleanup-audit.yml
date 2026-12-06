@@ -57,3 +57,7 @@ jobs:
       - name: Validate standalone Bible App locally
         working-directory: bibleapp
         run: npm run check
+      - name: Verify independent release and Bible configuration
+        run: |
+          node .github/cleanup/check-isolation.mjs
+          node --check tahoe84/assets/js/powerslidepro-downloads.js

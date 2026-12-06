@@ -73,10 +73,8 @@
     "artifactName": "PowerSlidePro-${version}-${os}-${arch}.${ext}",
     "publish": [
       {
-        "provider": "github",
-        "owner": "thythet",
-        "repo": "thythet",
-        "releaseType": "release"
+        "provider": "generic",
+        "url": "https://github.com/thythetopen-nimol/thythet/releases/download/powerslidepro-updates/"
       }
     ],
     "afterPack": "scripts/after-pack.cjs"

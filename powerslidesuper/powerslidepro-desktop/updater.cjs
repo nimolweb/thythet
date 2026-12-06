@@ -3,24 +3,26 @@
 // presentation editor has no access to update URLs, installers or filesystem paths.
 const { EventEmitter } = require('node:events');
 
-const GITHUB_RELEASES = 'https://github.com/thythet/powerslidesuper/releases';
-const GITHUB_PROVIDER = Object.freeze({ provider: 'github', owner: 'thythet', repo: 'powerslidesuper' });
+const GITHUB_RELEASES = 'https://github.com/thythetopen-nimol/thythet/releases';
+const GITHUB_PROVIDER = Object.freeze({ provider: 'generic', url: 'https://github.com/thythetopen-nimol/thythet/releases/download/powerslidesuper-updates/' });
+// Enable only after the product-specific update channel is provisioned and verified.
+const RELEASE_CHANNEL_READY = false;
 const CHECK_INTERVAL_MS = 6 * 60 * 60 * 1000;
 
-function createDesktopUpdater({ app, dialog, platform = process.platform, updater, getWindow, notify }) {
+function createDesktopUpdater({ app, dialog, platform = process.platform, updater, getWindow, notify, releaseChannelReady = RELEASE_CHANNEL_READY }) {
   if (!app || !dialog || typeof getWindow !== 'function' || typeof notify !== 'function')
     throw new Error('Missing desktop update dependencies');
   let state = { phase: 'idle', currentVersion: app.getVersion(), version: '', percent: 0, message: '' };
   let busy = false;
   let timer = null;
-  const supported = platform === 'win32' && app.isPackaged;
+  const supported = releaseChannelReady && platform === 'win32' && app.isPackaged;
   function publish(phase, update = {}) {
     state = { ...state, ...update, phase };
     notify({ ...state });
     return { ...state };
   }
   if (!supported || !updater) {
-    publish('unsupported', { message: platform === 'darwin'
+    publish('unsupported', { message: !releaseChannelReady ? 'Independent automatic updates are not configured yet. Check the release page manually.' : platform === 'darwin'
       ? 'Mac updates require a signed app. Download new versions from GitHub Releases.'
       : 'Automatic updates are available in the installed Windows application.' });
   } else {

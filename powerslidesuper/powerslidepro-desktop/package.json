@@ -59,10 +59,8 @@
     "artifactName": "PowerSlideSuper-${version}-${os}-${arch}.${ext}",
     "publish": [
       {
-        "provider": "github",
-        "owner": "thythet",
-        "repo": "powerslidesuper",
-        "releaseType": "release"
+        "provider": "generic",
+        "url": "https://github.com/thythetopen-nimol/thythet/releases/download/powerslidesuper-updates/"
       }
     ],
     "afterPack": "scripts/after-pack.cjs"

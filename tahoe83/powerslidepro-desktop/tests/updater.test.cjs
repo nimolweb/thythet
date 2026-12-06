@@ -4,7 +4,7 @@ const assert=require('node:assert/strict');
 const {EventEmitter}=require('node:events');
 const {createDesktopUpdater,GITHUB_PROVIDER}=require('../updater.cjs');
 
-function harness(platform='win32', packaged=true) {
+function harness(platform='win32', packaged=true, releaseChannelReady=true) {
   const updater=new EventEmitter();
   updater.checkForUpdates=async()=>{updater.emit('checking-for-update');updater.emit('update-available',{version:'0.1.4'});};
   updater.downloadUpdate=async()=>{updater.emit('download-progress',{percent:61});updater.emit('update-downloaded',{version:'0.1.4'});};
@@ -15,7 +15,7 @@ function harness(platform='win32', packaged=true) {
   const manager=createDesktopUpdater({
     app:{getVersion:()=> '0.1.3',isPackaged:packaged},
     dialog:{showMessageBox:async()=>({response})},
-    platform,updater,getWindow:()=>null,notify:s=>notifications.push(s)
+    platform,updater,releaseChannelReady,getWindow:()=>null,notify:s=>notifications.push(s)
   });
   return {manager,updater,notifications,permitInstall:()=>response=1};
 }
@@ -56,3 +56,6 @@ test('offline update error is nonfatal',async()=>{
   await manager.check({manual:true});
   assert.equal(manager.status().phase,'error');
 });
+
+test('unprovisioned independent channel never contacts updater',async()=>{const {manager,updater}=harness('win32',true,false);assert.equal(manager.supported,false);await manager.check();assert.equal(updater.feed,undefined);assert.equal(manager.status().phase,'unsupported');});
+test('product-specific update feed is isolated',()=>{assert.deepEqual(GITHUB_PROVIDER,{provider:'generic',url:'https://github.com/thythetopen-nimol/thythet/releases/download/powerslidepro-updates/'});});
