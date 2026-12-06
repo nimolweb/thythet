@@ -7,9 +7,11 @@ edit, export or present local slides after installation.
 
 ## Build
 
+> Independent fork: PowerSlideSuper uses its own source root. Prepare bundled Inter using `bash powerslidesuper/powerslidepro-desktop/scripts/prepare-inter.sh` before the offline staging checks. The historical release workflow below is archived on the backup branch. Do not publish or run the inherited updater until independent release configuration is ready.
+
 Use Node.js 22 and npm on a Windows or macOS build computer:
 
-    cd tahoe79/powerslidepro-desktop
+    cd powerslidesuper/powerslidepro-desktop
     npm install
     npm run check
     npm run dist:win       # Windows x64 NSIS installer, requires Windows

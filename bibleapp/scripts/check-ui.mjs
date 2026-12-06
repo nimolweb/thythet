@@ -88,7 +88,25 @@ assert(html.includes('id="verseContextMenu"')&&html.includes('role="menu"'),"Ver
 assert(/row\.oncontextmenu=e=>/.test(js),"Right-click handler must exist on individual verses");
 assert(/installLongPress\(row,v\.n\)/.test(js),"Touchscreens must have long-press formatting");
 assert(/state\.selection\.has\(n\)/.test(js)&&/function selectForContext/.test(js),"Right-clicking existing selection must preserve it");
-assert(html.includes('data-action="present"')&&/startPresentation\(selectedData\(\)\.map/.test(js),"Context menu Present must use selected verses");
+assert(html.includes('data-action="present"'),"Context menu Present must be available");
+const presentActionFn=js.match(/async function handleVerseAction\(action\)\{[\s\S]*?\n\}/)?.[0];
+assert(presentActionFn,"Verse action handler must be testable");
+const presentationBehavior=await runInNewContext([
+  'let selected=[{n:2,text:"Verse 2"},{n:4,text:"Verse 4"}],combined=false;',
+  'const calls=[];',
+  'const selectedData=()=>selected;',
+  'const selectedText=()=>"selected text";const closeVerseMenu=()=>{};',
+  'const tr=k=>k;const toast=message=>calls.push(["toast",message]);',
+  'const reference=v=>"JHN 1:"+v.n;',
+  'const presentInPowerSlideSuper=items=>{calls.push(["handoff",items.map(v=>v.n).join(",")]);return combined;};',
+  'const startPresentation=items=>calls.push(["standalone",items]);',
+  presentActionFn,
+  '(async()=>{await handleVerseAction("present");combined=true;await handleVerseAction("present");selected=[];await handleVerseAction("present");return JSON.stringify(calls);})()'
+].join("\n"),{},{timeout:1000});
+assert.deepEqual(JSON.parse(presentationBehavior),[
+  ["handoff","2,4"],["standalone",[{ref:"JHN 1:2",text:"Verse 2"},{ref:"JHN 1:4",text:"Verse 4"}]],
+  ["handoff","2,4"],["toast","noSelected"]
+],"Present must preserve selected verses, avoid a duplicate standalone presentation after successful handoff, and handle empty selection");
 assert(html.includes('data-action="color"')&&html.includes('id="versePalette" class="verse-palette" hidden'),"Palette must start hidden");
 assert(/if\(action==="color"\)\{showVersePalette\(\);return\}/.test(js),"Palette must open only after Color is clicked");
 assert(/\.verse-context-menu\[data-menu=palette\] \.verse-menu-grid\{display:none\}/.test(css),"Palette should replace actions to stay compact");

@@ -5,11 +5,6 @@
 # matches each archive root exactly, without excluding tahoe84 or the redirect.
 exclude:
   - "taho[e]"
-  - "tahoe7[7]"
-  - "tahoe7[9]"
-  - "tahoe8[0]"
-  - "tahoe8[1]"
-  - "tahoe8[2]"
   - "tahoe8[3]"
   - "powerslidesupe[r]"
   - ".github"
