@@ -1,0 +1,202 @@
+name: Independent installer builds (artifacts only)
+on:
+  push:
+    branches: ['cleanup/independent-project']
+    paths:
+      - '.github/workflows/independent-installers.yml'
+      - '.github/cleanup/collect-installers.py'
+      - 'tahoe83/**'
+      - 'powerslidesuper/**'
+      - 'bibleapp/**'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: independent-installers-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  stage:
+    if: github.repository == 'thythetopen-nimol/thythet' && github.ref == 'refs/heads/cleanup/independent-project'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install Pillow==11.3.0
+      - run: bash powerslidesuper/powerslidepro-desktop/scripts/prepare-inter.sh
+      - name: Verify independent configuration
+        run: node .github/cleanup/check-isolation.mjs
+      - name: Stage PowerSlidePro
+        working-directory: tahoe83/powerslidepro-desktop
+        run: npm run check
+      - name: Stage PowerSlideSuper
+        working-directory: powerslidesuper/powerslidepro-desktop
+        run: npm run check
+      - name: Validate Bible App source and Scripture
+        working-directory: bibleapp
+        run: |
+          npm run check
+          node scripts/verify.mjs
+      - name: Check checked-in compiled renderers
+        run: |
+          node --input-type=module - <<'JS'
+          import fs from 'node:fs';
+          import path from 'node:path';
+          for (const root of ['tahoe83','powerslidesuper']) {
+            const dir=path.join(root,'powerslidepro-desktop','payload','tahoe80','apps','deckcraft-web');
+            const html=fs.readFileSync(path.join(dir,'index.html'),'utf8');
+            const files=fs.readdirSync(dir);
+            const wasm=files.find(n=>n.endsWith('_bg.wasm')&&html.includes(n));
+            if(!wasm||!WebAssembly.validate(fs.readFileSync(path.join(dir,wasm))))throw Error(root+' invalid staged WASM');
+            if(!files.some(n=>/^deckcraft-web-.*\.js$/.test(n)&&html.includes(n)))throw Error(root+' missing module');
+          }
+          JS
+      - uses: actions/upload-artifact@v4
+        with:
+          name: stage-pro
+          path: tahoe83/powerslidepro-desktop/
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 7
+      - uses: actions/upload-artifact@v4
+        with:
+          name: stage-super
+          path: powerslidesuper/powerslidepro-desktop/
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 7
+      - uses: actions/upload-artifact@v4
+        with:
+          name: stage-bible
+          path: |
+            bibleapp/package.json
+            bibleapp/web/**
+            bibleapp/src-tauri/**
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 7
+      - uses: actions/upload-artifact@v4
+        with:
+          name: installer-verifier
+          path: .github/cleanup/collect-installers.py
+          if-no-files-found: error
+          retention-days: 7
+  electron:
+    needs: stage
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - product: pro
+            target: win
+            os: windows-latest
+          - product: pro
+            target: mac
+            os: macos-15
+          - product: super
+            target: win
+            os: windows-latest
+          - product: super
+            target: mac
+            os: macos-15
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: stage-${{ matrix.product }}
+          path: desktop
+      - uses: actions/download-artifact@v4
+        with:
+          name: installer-verifier
+          path: verifier
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install packaging dependencies
+        working-directory: desktop
+        run: npm install --no-audit --no-fund
+      - name: Build unsigned Windows or ad-hoc macOS packages
+        working-directory: desktop
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+        run: npm run dist:${{ matrix.target }}
+      - name: Verify packaged macOS applications
+        if: matrix.target == 'mac'
+        shell: bash
+        working-directory: desktop
+        run: |
+          set -euo pipefail
+          count=0
+          while IFS= read -r -d '' app; do
+            codesign --verify --deep --verbose=2 "$app"
+            count=$((count+1))
+          done < <(find dist -maxdepth 3 -name '*.app' -type d -print0)
+          test "$count" -ge 2
+      - name: Collect verified package names and checksums
+        run: python verifier/collect-installers.py ${{ matrix.product }} ${{ matrix.target }} desktop/dist output
+      - uses: actions/upload-artifact@v4
+        with:
+          name: test-${{ matrix.product }}-${{ matrix.target }}
+          path: output/
+          if-no-files-found: error
+          retention-days: 30
+  bible:
+    needs: stage
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            target: win
+            bundles: nsis,msi
+          - os: macos-15
+            target: mac-arm64
+            bundles: dmg
+          - os: macos-15-intel
+            target: mac-x64
+            bundles: dmg
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 90
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: stage-bible
+          path: bibleapp
+      - uses: actions/download-artifact@v4
+        with:
+          name: installer-verifier
+          path: verifier
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install dependencies and generate icons
+        working-directory: bibleapp
+        run: |
+          npm install --no-audit --no-fund
+          npm run icons
+      - name: Build offline Bible App
+        working-directory: bibleapp
+        run: npm exec -- tauri build --bundles ${{ matrix.bundles }}
+      - name: Collect verified package names and checksums
+        run: python verifier/collect-installers.py bible ${{ matrix.target }} bibleapp/src-tauri/target/release/bundle output
+      - uses: actions/upload-artifact@v4
+        with:
+          name: test-bible-${{ matrix.target }}
+          path: output/
+          if-no-files-found: error
+          retention-days: 30
