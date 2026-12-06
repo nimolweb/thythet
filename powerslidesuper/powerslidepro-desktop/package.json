@@ -60,7 +60,7 @@
     "publish": [
       {
         "provider": "generic",
-        "url": "https://github.com/thythetopen-nimol/thythet/releases/download/powerslidesuper-updates/"
+        "url": "https://github.com/nimolweb/thythet/releases/download/powerslidesuper-updates/"
       }
     ],
     "afterPack": "scripts/after-pack.cjs"

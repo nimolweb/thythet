@@ -10,7 +10,7 @@ permissions:
   contents: read
 jobs:
   verify:
-    if: github.repository == 'thythetopen-nimol/thythet' && github.ref == 'refs/heads/cleanup/independent-project'
+    if: github.repository == 'nimolweb/thythet' && github.ref == 'refs/heads/cleanup/independent-project'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -22,7 +22,7 @@ jobs:
           curl --fail --silent --show-error --location --retry 3 \
             --header "Authorization: Bearer $GH_TOKEN" \
             --header 'Accept: application/vnd.github+json' \
-            'https://api.github.com/repos/thythetopen-nimol/thythet/actions/artifacts/15998053761/zip' \
+            'https://api.github.com/repos/nimolweb/thythet/actions/artifacts/15998053761/zip' \
             --output bible-win.zip
           echo '3a8c3569fc96706c83c36268e90a765b62196d35dbbc020a7ae5c28558691249  bible-win.zip' | sha256sum --check
       - name: Recalculate both installer checksums

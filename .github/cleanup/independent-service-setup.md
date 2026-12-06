@@ -1,4 +1,4 @@
-# Independent service setup — thythetopen-nimol/thythet
+# Independent service setup — nimolweb/thythet
 
 **Do not deploy the website yet.** The cleanup branch is not a production-ready independent service. All original services and repositories must remain unchanged. No cloud project has been provisioned or accessed by this cleanup.
 
@@ -26,7 +26,7 @@ Nine original project IDs still occur in source; Bible App's separate tenth hist
 
 ## 1. Firebase (new account/project access required)
 
-Use https://console.firebase.google.com/ with the intended new service owner. Create separate projects for the groups above; choose available IDs and register a Web App for each. Enable Authentication providers actually needed by each app (including Google where already supported); create Realtime Database in the chosen region, and Storage only where required. Do not start from public/test-mode rules. Add the actual future trusted deployment hostname to Authentication authorized domains; for project Pages this is normally thythetopen-nimol.github.io, not the original thythet.com. Configure any OAuth redirect origin and callback as required by the new project. Copy only the public web app configuration into the fork, including matching apiKey, authDomain, databaseURL, projectId, storageBucket, messagingSenderId and appId. Keep private credentials out of Git and chat.
+Use https://console.firebase.google.com/ with the intended new service owner. Create separate projects for the groups above; choose available IDs and register a Web App for each. Enable Authentication providers actually needed by each app (including Google where already supported); create Realtime Database in the chosen region, and Storage only where required. Do not start from public/test-mode rules. Add the actual future trusted deployment hostname to Authentication authorized domains; for project Pages this is normally nimolweb.github.io, not the original thythet.com. Configure any OAuth redirect origin and callback as required by the new project. Copy only the public web app configuration into the fork, including matching apiKey, authDomain, databaseURL, projectId, storageBucket, messagingSenderId and appId. Keep private credentials out of Git and chat.
 
 For each group, review actual database paths, ownership, role/approval logic, storage operations and queries before writing deny-by-default rules. Test unauthorized users, pending/blocked accounts, cross-user reads and writes, owner/admin access, uploads, and deletion in the Firebase Emulator Suite. Never infer safe production rules from the client source alone. Keep separate backups. Do not export or migrate original users, messages, school records, or other production data without separate authorization and privacy review.
 

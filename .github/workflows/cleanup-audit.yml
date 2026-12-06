@@ -7,7 +7,7 @@ permissions:
   contents: read
 jobs:
   audit:
-    if: github.repository == 'thythetopen-nimol/thythet' && github.ref == 'refs/heads/cleanup/independent-project'
+    if: github.repository == 'nimolweb/thythet' && github.ref == 'refs/heads/cleanup/independent-project'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -69,3 +69,13 @@ jobs:
           path: service-audit.json
           if-no-files-found: error
           retention-days: 14
+      - name: Reject stale independent account references in tracked text
+        run: |
+          old_owner='thythetopen-''nimol'
+          if git grep -I -l -i -F "$old_owner" -- .; then
+            echo "::error::Stale independent account references remain in the listed files."
+            exit 1
+          else
+            status=$?
+            test "$status" -eq 1
+          fi

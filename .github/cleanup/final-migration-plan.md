@@ -1,6 +1,6 @@
 # Final independent service migration plan
 
-Scope: thythetopen-nimol/thythet only, branch cleanup/independent-project.
+Scope: nimolweb/thythet only, branch cleanup/independent-project.
 Baseline: 9cb44d082e158342f261a0b3ce49089eed661445. Recovery branch backup/pre-cleanup-2026-12-06 and fork main remain at c304d19430cb000cee7ac5246210e67e2552048a. Do not modify the original repository, original Firebase projects, original Cloudinary accounts, original domain or production data.
 
 ## Verified milestone
@@ -36,7 +36,7 @@ Create separate Cloudinary product environment(s), restricted per-app presets or
 
 ## Step 3 — implement configuration and route isolation (cleanup branch)
 1. Map all exact source locations from the service-audit JSON to selected new projects, including nested apps, worker scripts, duplicate configs and dynamic/local-storage fallbacks. Replace config objects atomically per group, not by global string replacement. Fail closed when required config missing; retain offline functions and expose clear unavailable states.
-2. Inventory and replace original-domain absolute URLs, root-relative paths and callbacks using the confirmed new hosting base. For GitHub project Pages, expected origin is https://thythetopen-nimol.github.io and base /thythet/; actual Pages configuration not yet confirmed. Update manifests, SW scopes/cache versions, service-worker precache lists and install links; avoid sharing local-storage origin with unrelated apps where applicable.
+2. Inventory and replace original-domain absolute URLs, root-relative paths and callbacks using the confirmed new hosting base. For GitHub project Pages, expected origin is https://nimolweb.github.io and base /thythet/; actual Pages configuration not yet confirmed. Update manifests, SW scopes/cache versions, service-worker precache lists and install links; avoid sharing local-storage origin with unrelated apps where applicable.
 3. Implement new backend security rules based on actual data paths and roles. Test in emulator with synthetic data, including pending/blocked, cross-user attempts, role escalation, anonymous writes, uploads and deletion. Validate storage quotas and media signing.
 4. Add automated browser network tests that reject requests to inherited service destinations, including custom domain, original storage and release endpoints. Scan generated files and service workers as well as source. Separate intentionally historical documentation from runnable references. Do not claim isolation based only on passing the current audit.
 

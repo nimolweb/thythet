@@ -10,7 +10,7 @@ const tr=(key,vars={})=>{
 };
 const RELEASE_TAG="bibleapp-v0.1.1";
 const PREVIOUS_RELEASE_TAG="bibleapp-v0.1.0";
-const REPO="thythetopen-nimol/thythet";
+const REPO="nimolweb/thythet";
 const RELEASE_API="https://api.github.com/repos/"+REPO+"/releases/tags/"+RELEASE_TAG;
 const RELEASE_PAGE="https://github.com/"+REPO+"/releases";
 const RELEASE_PATH="/"+REPO+"/releases/download/"+RELEASE_TAG+"/";

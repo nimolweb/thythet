@@ -1,6 +1,6 @@
 # Archived in cleanup phase 2
 
-Baseline audit: https://github.com/thythetopen-nimol/thythet/actions/runs/47670591403 (passed).
+Baseline audit: https://github.com/nimolweb/thythet/actions/runs/47670591403 (passed).
 Backup: backup/pre-cleanup-2026-12-06, commit c304d19430cb000cee7ac5246210e67e2552048a.
 
 The text audit found no references outside each candidate to tahoe1 through tahoe6 and tahoe76, and only _config.yml exclusion references to tahoe7 and tahoe8. All nine were already excluded from publication. Fourteen root drafts had no text references. These paths were archived by removing them from this branch while retaining them in the backup. The audit skipped binaries and some unreadable files; dynamic paths and external links have not been fully tested. This is a reversible candidate cleanup, not proof of runtime equivalence.

@@ -74,7 +74,7 @@
     "publish": [
       {
         "provider": "generic",
-        "url": "https://github.com/thythetopen-nimol/thythet/releases/download/powerslidepro-updates/"
+        "url": "https://github.com/nimolweb/thythet/releases/download/powerslidepro-updates/"
       }
     ],
     "afterPack": "scripts/after-pack.cjs"

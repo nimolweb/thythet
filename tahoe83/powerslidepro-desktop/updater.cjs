@@ -3,8 +3,8 @@
 // presentation editor has no access to update URLs, installers or filesystem paths.
 const { EventEmitter } = require('node:events');
 
-const GITHUB_RELEASES = 'https://github.com/thythetopen-nimol/thythet/releases';
-const GITHUB_PROVIDER = Object.freeze({ provider: 'generic', url: 'https://github.com/thythetopen-nimol/thythet/releases/download/powerslidepro-updates/' });
+const GITHUB_RELEASES = 'https://github.com/nimolweb/thythet/releases';
+const GITHUB_PROVIDER = Object.freeze({ provider: 'generic', url: 'https://github.com/nimolweb/thythet/releases/download/powerslidepro-updates/' });
 // Enable only after the product-specific update channel is provisioned and verified.
 const RELEASE_CHANNEL_READY = false;
 const CHECK_INTERVAL_MS = 6 * 60 * 60 * 1000;

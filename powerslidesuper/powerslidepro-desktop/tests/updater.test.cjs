@@ -58,4 +58,4 @@ test('offline update error is nonfatal',async()=>{
 });
 
 test('unprovisioned independent channel never contacts updater',async()=>{const {manager,updater}=harness('win32',true,false);assert.equal(manager.supported,false);await manager.check();assert.equal(updater.feed,undefined);assert.equal(manager.status().phase,'unsupported');});
-test('product-specific update feed is isolated',()=>{assert.deepEqual(GITHUB_PROVIDER,{provider:'generic',url:'https://github.com/thythetopen-nimol/thythet/releases/download/powerslidesuper-updates/'});});
+test('product-specific update feed is isolated',()=>{assert.deepEqual(GITHUB_PROVIDER,{provider:'generic',url:'https://github.com/nimolweb/thythet/releases/download/powerslidesuper-updates/'});});

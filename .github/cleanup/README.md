@@ -1,6 +1,6 @@
 # Independent fork cleanup: isolation and audit
 
-Target: thythetopen-nimol/thythet only.
+Target: nimolweb/thythet only.
 Baseline: c304d19430cb000cee7ac5246210e67e2552048a
 Recovery: backup/pre-cleanup-2026-12-06 (do not delete or rewrite).
 Work branch: cleanup/independent-project. Do not merge or publish until validation.
