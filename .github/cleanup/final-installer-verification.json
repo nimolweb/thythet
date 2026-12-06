@@ -1,0 +1,23 @@
+{
+  "buildRun": 47675331298,
+  "finalAuditRun": 47676326206,
+  "windowsVerificationRun": 47676326374,
+  "windowsArtifact": 15998053761,
+  "windowsZipSha256": "3a8c3569fc96706c83c36268e90a765b62196d35dbbc020a7ae5c28558691249",
+  "windowsInstallers": [
+    {
+      "name": "BibleApp-0.1.1-win-x64.exe",
+      "bytes": 305615216,
+      "sha256": "079bca6f069a2b38c127610eb448549f670f3c2924023847dd7123bf6ee00f09"
+    },
+    {
+      "name": "BibleApp-0.1.1-win-x64.msi",
+      "bytes": 303120384,
+      "sha256": "997c6856cd57a7fa306c2eac50c349b6000265ffde8dc47fbad175f395b57bb5"
+    }
+  ],
+  "allBuildsPassed": true,
+  "allTenChecksumsPassed": true,
+  "realDeviceTesting": false,
+  "publicRelease": false
+}

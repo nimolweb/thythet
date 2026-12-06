@@ -50,3 +50,6 @@ Review absolute URLs, root-relative URLs and service-worker scope/cache names fo
 - New Cloudinary cloud names and restricted preset names (or the independent signed upload backend endpoint).
 - Preferred new hosting hostname and whether existing production data should remain entirely separate (default: empty new databases).
 - Successful installer workflow and real-device tests. Publishing and enabling updates are separate steps.
+
+## Final verification milestone (Phase 10)
+All ten installers built and passed checksum verification. Build run 47675331298 succeeded; the large Bible Windows artifact was verified in read-only run 47676326374. Final audit 47676326206 passed every step, including both offline Electron bundles, standalone Bible and independent release isolation checks. See final-migration-plan.md for the implementation sequence and deployment gates. No new cloud projects or public releases exist as a result of this phase.
