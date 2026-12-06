@@ -1,0 +1,37 @@
+name: Independent fork cleanup audit
+on:
+  push:
+    branches: ['cleanup/independent-project']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  audit:
+    if: github.repository == 'thythetopen-nimol/thythet' && github.ref == 'refs/heads/cleanup/independent-project'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Inventory source references without printing configuration values
+        run: node .github/cleanup/audit.mjs
+      - name: Save reference inventory
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: cleanup-audit
+          path: cleanup-audit.json
+          if-no-files-found: warn
+          retention-days: 14
+      - name: Check preserved JavaScript
+        run: |
+          node --check powerslidesuper/deckcraft-src/apps/deckcraft-web/quick-scripture.js
+          node --check powerslidesuper/assets/js/powerslidepro-present-v1.js
+          node --check powerslidesuper/assets/js/powerslidepro-live-v1.js
+          node --check powerslidesuper/assets/js/powerslidepro-downloads.js
+          node --check tahoe84/assets/js/powerslidepro-downloads.js
+      - name: Run existing local unit tests
+        run: |
+          node --test powerslidesuper/powerslidepro-desktop/tests/presentation-windows.test.cjs
+          node --test powerslidesuper/deckcraft-src/apps/deckcraft-web/generator-paste.test.cjs

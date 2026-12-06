@@ -1,0 +1,30 @@
+import {execFileSync} from 'node:child_process';
+import {readFileSync,writeFileSync,statSync} from 'node:fs';
+import {TextDecoder} from 'node:util';
+import path from 'node:path';
+
+const files=execFileSync('git',['ls-files','-z'],{maxBuffer:32*1024*1024}).toString('utf8').split('\0').filter(Boolean);
+const roots=[...new Set(files.filter(p=>p.includes('/')).map(p=>p.split('/')[0]))];
+const oldTahoe=roots.filter(p=>/^tahoe(?:[1-8]|7[6-9]|8[0-3])?$/.test(p));
+const otherVersions=roots.filter(p=>/^(?:chat\d+|kid(?:\d+)?(?:pro)?(?:-draft)?|posts\d*|prayinfo\d*|draft|debug|test)$/.test(p));
+const drafts=files.filter(p=>!p.includes('/')&&/^(?:draft-|final|index[ _(-])/.test(p)&&p!=='index.html');
+const candidates=[...oldTahoe,...otherVersions,...drafts];
+const refs=Object.fromEntries(candidates.map(p=>[p,[]]));
+const services={'original-domain':/thythet\.com/i,'original-pages':/thythet\.github\.io/i,'original-repository':/\bthythet\/thythet\b/i,'original-super-releases':/\bthythet\/powerslidesuper\b/i,'firebase':/firebaseapp\.com|firebasedatabase\.app|firebasestorage\.app|firebaseio\.com|projectId\s*[:=]|firebaseConfig/i,'cloud-endpoints':/cloudfunctions\.net|supabase\.co|workers\.dev|amazonaws\.com|storage\.googleapis\.com/i,'credentials-config':/\b(?:apiKey|accessToken|clientSecret|privateKey|serviceAccount|secrets\.)\b/i};
+const serviceRefs=Object.fromEntries(Object.keys(services).map(k=>[k,[]]));
+const binary=/\.(?:wasm|part-[a-z]+|ttf|otf|woff2?|eot|png|jpe?g|gif|webp|avif|ico|icns|mp3|mp4|ogg|wav|flac|zip|pdf|dmg|exe|msi|gz|7z|bin)$/i;
+const escaped=s=>s.replace(/[.*+?^$(){}|[\]\\]/g,'\\$&');
+const patterns=candidates.map(c=>[c,new RegExp('(^|[^A-Za-z0-9_-])(?:'+[c,encodeURI(c),encodeURIComponent(c)].filter((x,i,a)=>a.indexOf(x)===i).map(escaped).join('|')+')(?=$|[^A-Za-z0-9_-])','i')]);
+let scanned=0, knownBinary=0; const skipped=[],decoder=new TextDecoder('utf-8',{fatal:true});
+for(const p of files){
+  if(p.startsWith('.github/cleanup/')||p==='.github/workflows/cleanup-audit.yml')continue;
+  if(binary.test(p)){knownBinary++;continue;}
+  let s;
+  try{const st=statSync(p);if(st.size>16*1024*1024){skipped.push({path:p,reason:'over 16 MiB'});continue;}const b=readFileSync(p);if(b.includes(0)){skipped.push({path:p,reason:'binary NUL'});continue;}s=decoder.decode(b);}catch{skipped.push({path:p,reason:'unreadable or non-UTF8'});continue;}
+  scanned++;
+  for(const [c,re] of patterns)if(p!==c&&!p.startsWith(c+'/')&&re.test(s))refs[c].push(p);
+  for(const [k,re] of Object.entries(services))if(re.test(s))serviceRefs[k].push(p);
+}
+const report={tracked:files.length,scanned,knownBinary,skipped,candidates:refs,services:serviceRefs,limitations:'Text matches are review leads, not proof of runtime use or non-use. Dynamic paths, binary resources and external clients require separate testing.'};
+writeFileSync('cleanup-audit.json',JSON.stringify(report,null,2));
+console.log(JSON.stringify({tracked:report.tracked,scanned,knownBinary,skipped:skipped.length,candidates:Object.fromEntries(Object.entries(refs).map(([k,v])=>[k,{count:v.length,sample:v.slice(0,8)}])),services:Object.fromEntries(Object.entries(serviceRefs).map(([k,v])=>[k,{count:v.length,sample:v.slice(0,8)}]))},null,2));
