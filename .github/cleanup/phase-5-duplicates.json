@@ -1,0 +1,782 @@
+[
+  {
+    "path": "tahoe83/apps/allsong-next/allsong-next.css",
+    "retained": "tahoe84/apps/allsong-next/allsong-next.css",
+    "sha": "e2ed7933140b2b46365d7c3aefe4fc03dc05595c",
+    "size": 12336
+  },
+  {
+    "path": "tahoe83/apps/allsong-next/allsong-next.js",
+    "retained": "tahoe84/apps/allsong-next/allsong-next.js",
+    "sha": "b54af893bdeaf28d854d17d98fd93959d2053e1f",
+    "size": 13376
+  },
+  {
+    "path": "tahoe83/apps/bible-next/bible-next.css",
+    "retained": "tahoe84/apps/bible-next/bible-next.css",
+    "sha": "f07b2051ea3715a9885bd9a4aa30fe881afe58d6",
+    "size": 22755
+  },
+  {
+    "path": "tahoe83/apps/bible-next/bible-next.js",
+    "retained": "tahoe84/apps/bible-next/bible-next.js",
+    "sha": "36b37139d021858e7aaf6baf03b9c0129057e2d2",
+    "size": 59963
+  },
+  {
+    "path": "tahoe83/apps/bible-next/search-worker.js",
+    "retained": "tahoe84/apps/bible-next/search-worker.js",
+    "sha": "0956947dd6e192f7c7b5583cb75a5643479ae4c2",
+    "size": 1049
+  },
+  {
+    "path": "tahoe83/apps/bible/app.js",
+    "retained": "tahoe84/apps/bible/app.js",
+    "sha": "139008572b20374b5a352a5f615e770f09a2b0af",
+    "size": 54864
+  },
+  {
+    "path": "tahoe83/apps/bible/index.html",
+    "retained": "tahoe84/apps/bible/index.html",
+    "sha": "21828aa2395ae09535c1f5ee5bb09101712ba578",
+    "size": 75716
+  },
+  {
+    "path": "tahoe83/apps/bible/manifest.webmanifest",
+    "retained": "tahoe84/apps/bible/manifest.webmanifest",
+    "sha": "456d88fef8304a6343ed70bfd95d0722d62afd48",
+    "size": 578
+  },
+  {
+    "path": "tahoe83/apps/bible/search-worker.js",
+    "retained": "tahoe84/apps/bible/search-worker.js",
+    "sha": "0956947dd6e192f7c7b5583cb75a5643479ae4c2",
+    "size": 1049
+  },
+  {
+    "path": "tahoe83/apps/bible/sw.js",
+    "retained": "tahoe84/apps/bible/sw.js",
+    "sha": "56b6414fba27b7d74d3510a0f03932e9b414c319",
+    "size": 2952
+  },
+  {
+    "path": "tahoe83/apps/powerslide-next/powerslide-next.css",
+    "retained": "tahoe84/apps/powerslide-next/powerslide-next.css",
+    "sha": "4b90a19596e5aafeca8ac4cd8149981f8d281726",
+    "size": 27499
+  },
+  {
+    "path": "tahoe83/apps/powerslide-next/powerslide-next.js",
+    "retained": "tahoe84/apps/powerslide-next/powerslide-next.js",
+    "sha": "1d1c4de666d14278cfc6135afe4f66dbab2c65c0",
+    "size": 100070
+  },
+  {
+    "path": "tahoe83/apps/powerslide/index.html",
+    "retained": "tahoe84/apps/powerslide/index.html",
+    "sha": "22048c4bd3c13b6298655d6b9813b27771dbce2b",
+    "size": 118066
+  },
+  {
+    "path": "tahoe83/apps/powerslide/manifest.webmanifest",
+    "retained": "tahoe84/apps/powerslide/manifest.webmanifest",
+    "sha": "6830e4c5d3f6172872bf04741c494fa82c70fe25",
+    "size": 382
+  },
+  {
+    "path": "tahoe83/apps/powerslide/powerslide.css",
+    "retained": "tahoe84/apps/powerslide/powerslide.css",
+    "sha": "df5177dc723f20dae9df7a4b5430be056a0472c7",
+    "size": 44110
+  },
+  {
+    "path": "tahoe83/apps/powerslide/powerslide.html",
+    "retained": "tahoe84/apps/powerslide/powerslide.html",
+    "sha": "3b1e1b132d3d172ebced72381be3ca16b0ec8e36",
+    "size": 17278
+  },
+  {
+    "path": "tahoe83/apps/powerslide/powerslide.js",
+    "retained": "tahoe84/apps/powerslide/powerslide.js",
+    "sha": "af98ba2767d85158b0f55f69c550d7565baf2013",
+    "size": 103647
+  },
+  {
+    "path": "tahoe83/apps/powerslide/sw.js",
+    "retained": "tahoe84/apps/powerslide/sw.js",
+    "sha": "01b05a2d8fccc40d62aeb653cee0f20470c29acf",
+    "size": 1743
+  },
+  {
+    "path": "tahoe83/effect/.htaccess",
+    "retained": "tahoe84/effect/.htaccess",
+    "sha": "60f128d3ec3392837b3a249b5489cc3e1cb90286",
+    "size": 476
+  },
+  {
+    "path": "tahoe83/effect/ATTRIBUTION.md",
+    "retained": "tahoe84/effect/ATTRIBUTION.md",
+    "sha": "be99cdce19ea2d24a49efa6280601b1df4a02c00",
+    "size": 14751
+  },
+  {
+    "path": "tahoe83/effect/HOSTING.md",
+    "retained": "tahoe84/effect/HOSTING.md",
+    "sha": "0a1f56fe8983081029dd9146249de4fde4a10dcc",
+    "size": 5134
+  },
+  {
+    "path": "tahoe83/effect/LICENSE-APACHE",
+    "retained": "tahoe84/effect/LICENSE-APACHE",
+    "sha": "f433b1a53f5b830a205fd2df78e2b34974656c7b",
+    "size": 10174
+  },
+  {
+    "path": "tahoe83/effect/LICENSE-MIT",
+    "retained": "tahoe84/effect/LICENSE-MIT",
+    "sha": "633fe3051018fd6d2d94f45ea2ea63d99801f922",
+    "size": 1103
+  },
+  {
+    "path": "tahoe83/effect/NOTICE",
+    "retained": "tahoe84/effect/NOTICE",
+    "sha": "43bd2e2a9ec5485bff0a01b6549c57ab4f0ac6d2",
+    "size": 1274
+  },
+  {
+    "path": "tahoe83/effect/README-TAHOE.md",
+    "retained": "tahoe84/effect/README-TAHOE.md",
+    "sha": "d9d84a7da99554c46f000eede09f551ee88dd377",
+    "size": 1424
+  },
+  {
+    "path": "tahoe83/effect/README.md",
+    "retained": "tahoe84/effect/README.md",
+    "sha": "5fa28f0bbae81a1f2a61fa9c95b99b0fcd785ea9",
+    "size": 23677
+  },
+  {
+    "path": "tahoe83/effect/_headers",
+    "retained": "tahoe84/effect/_headers",
+    "sha": "013e1cf8ad161c5d5e186eb8fca7bede6bc12769",
+    "size": 369
+  },
+  {
+    "path": "tahoe83/effect/audio-worklet.js",
+    "retained": "tahoe84/effect/audio-worklet.js",
+    "sha": "97756c52a75f02aef171a8f50b22e9126a515cb3",
+    "size": 1298
+  },
+  {
+    "path": "tahoe83/effect/effectcraft_web.js",
+    "retained": "tahoe84/effect/effectcraft_web.js",
+    "sha": "b33d5557e968d28612eabda0c4fa001527548a2f",
+    "size": 180117
+  },
+  {
+    "path": "tahoe83/effect/effectcraft_web_bg.wasm",
+    "retained": "tahoe84/effect/effectcraft_web_bg.wasm",
+    "sha": "e7fbd5f022c529100adf583ef864e353bebbd053",
+    "size": 63417467
+  },
+  {
+    "path": "tahoe83/effect/favicon.svg",
+    "retained": "tahoe84/effect/favicon.svg",
+    "sha": "150ac8f93ea8b94b9b1d2082d8fa7d0138395a7d",
+    "size": 350998
+  },
+  {
+    "path": "tahoe83/effect/icon-256.png",
+    "retained": "tahoe84/effect/icon-256.png",
+    "sha": "291feff664d2030bb63ee15a908695f0d187205f",
+    "size": 57151
+  },
+  {
+    "path": "tahoe83/effect/icon-512.png",
+    "retained": "tahoe84/effect/icon-512.png",
+    "sha": "6c2337754cb3f2d2d096bd0bdc3778145321dc04",
+    "size": 150412
+  },
+  {
+    "path": "tahoe83/effect/index.html",
+    "retained": "tahoe84/effect/index.html",
+    "sha": "85049007f1e9ac11b9ec1d751fad547d9be45304",
+    "size": 5664
+  },
+  {
+    "path": "tahoe83/effect/manifest.webmanifest",
+    "retained": "tahoe84/effect/manifest.webmanifest",
+    "sha": "4813e7e2f1e1b5590db2159df68ccc6a9598608b",
+    "size": 568
+  },
+  {
+    "path": "tahoe83/effect/snippets/effectcraft-web-5b4a90707761de19/js/host.js",
+    "retained": "tahoe84/effect/snippets/effectcraft-web-5b4a90707761de19/js/host.js",
+    "sha": "12cb90bfa135d330b02b63871571aadbb6f279d7",
+    "size": 27701
+  },
+  {
+    "path": "tahoe83/effect/sw.js",
+    "retained": "tahoe84/effect/sw.js",
+    "sha": "f272dc1ffd80e807ad9cd99b73ed6efd0b303a50",
+    "size": 2120
+  },
+  {
+    "path": "tahoe83/effect/worker.js",
+    "retained": "tahoe84/effect/worker.js",
+    "sha": "2d2c154bba94790bd82d6ac4c00d219b32f18832",
+    "size": 2144
+  },
+  {
+    "path": "tahoe83/grid/.htaccess",
+    "retained": "tahoe84/grid/.htaccess",
+    "sha": "7b7e6e185f6a3f3fda0ac89986ddfb3f0ae652ca",
+    "size": 495
+  },
+  {
+    "path": "tahoe83/grid/ATTRIBUTION.md",
+    "retained": "tahoe84/grid/ATTRIBUTION.md",
+    "sha": "36678d8a4aba125445d8925da0603216552ed4e9",
+    "size": 8370
+  },
+  {
+    "path": "tahoe83/grid/HOSTING.md",
+    "retained": "tahoe84/grid/HOSTING.md",
+    "sha": "90be0ecde42aeb302be8d7514904106ed38bf883",
+    "size": 4102
+  },
+  {
+    "path": "tahoe83/grid/LICENSE-APACHE",
+    "retained": "tahoe84/grid/LICENSE-APACHE",
+    "sha": "f433b1a53f5b830a205fd2df78e2b34974656c7b",
+    "size": 10174
+  },
+  {
+    "path": "tahoe83/grid/LICENSE-MIT",
+    "retained": "tahoe84/grid/LICENSE-MIT",
+    "sha": "eba4152b77057d8aa93380b1f11a65cdbddf35a5",
+    "size": 1101
+  },
+  {
+    "path": "tahoe83/grid/NOTICE",
+    "retained": "tahoe84/grid/NOTICE",
+    "sha": "1e3668b9d0708feeb2d9762f633937df5b9a8bc4",
+    "size": 742
+  },
+  {
+    "path": "tahoe83/grid/README-TAHOE.md",
+    "retained": "tahoe84/grid/README-TAHOE.md",
+    "sha": "1749ee4b264cd018645b75ec228d1fbdbeeb84c8",
+    "size": 1327
+  },
+  {
+    "path": "tahoe83/grid/README.md",
+    "retained": "tahoe84/grid/README.md",
+    "sha": "d9dc5eb3630aa1763bb1f2cdd215c41b2bf564ef",
+    "size": 23339
+  },
+  {
+    "path": "tahoe83/grid/_headers",
+    "retained": "tahoe84/grid/_headers",
+    "sha": "fac0fbe1fd5b6524b14f30265433df2f24137454",
+    "size": 326
+  },
+  {
+    "path": "tahoe83/grid/gridcraft-45f84b7721cb79a9.ico",
+    "retained": "tahoe84/grid/gridcraft-45f84b7721cb79a9.ico",
+    "sha": "35e37b8d6fd4a93e7105dc6e4031a497a2071b87",
+    "size": 26895
+  },
+  {
+    "path": "tahoe83/grid/gridcraft-web-c8912abe87360565.js",
+    "retained": "tahoe84/grid/gridcraft-web-c8912abe87360565.js",
+    "sha": "107dc85c60782982b1f8c46ea6e586cfe9e88c29",
+    "size": 160481
+  },
+  {
+    "path": "tahoe83/grid/gridcraft-web-c8912abe87360565_bg.wasm",
+    "retained": "tahoe84/grid/gridcraft-web-c8912abe87360565_bg.wasm",
+    "sha": "2c1ae9f665adbb9f56f8c53efe484887585f5c33",
+    "size": 20068579
+  },
+  {
+    "path": "tahoe83/grid/index.html",
+    "retained": "tahoe84/grid/index.html",
+    "sha": "c0b68423a1a368f7254e1949f94a2aa454b24347",
+    "size": 1604
+  },
+  {
+    "path": "tahoe83/index.html",
+    "retained": "powerslidesuper/index.html",
+    "sha": "c14618048fa2f7274a82455342e2a8299bf9fb9d",
+    "size": 545119
+  },
+  {
+    "path": "tahoe83/manifest.webmanifest",
+    "retained": "tahoe84/manifest.webmanifest",
+    "sha": "ffd2de5bb34954c6e0f36f4d12f421c6a618911b",
+    "size": 4174
+  },
+  {
+    "path": "tahoe83/pdf/.htaccess",
+    "retained": "tahoe84/pdf/.htaccess",
+    "sha": "7b7e6e185f6a3f3fda0ac89986ddfb3f0ae652ca",
+    "size": 495
+  },
+  {
+    "path": "tahoe83/pdf/ATTRIBUTION.md",
+    "retained": "tahoe84/pdf/ATTRIBUTION.md",
+    "sha": "593ae6e6855b92df0b09a36d7038968e3080e5e5",
+    "size": 98696
+  },
+  {
+    "path": "tahoe83/pdf/HOSTING.md",
+    "retained": "tahoe84/pdf/HOSTING.md",
+    "sha": "7aaa49d6a5fbb7880fc156c172ae39f098ab88a3",
+    "size": 4604
+  },
+  {
+    "path": "tahoe83/pdf/LICENSE-APACHE",
+    "retained": "tahoe84/pdf/LICENSE-APACHE",
+    "sha": "f433b1a53f5b830a205fd2df78e2b34974656c7b",
+    "size": 10174
+  },
+  {
+    "path": "tahoe83/pdf/LICENSE-MIT",
+    "retained": "tahoe84/pdf/LICENSE-MIT",
+    "sha": "d2c0cd3fbf0f4285fb1f521159163695c0e1e0d8",
+    "size": 1100
+  },
+  {
+    "path": "tahoe83/pdf/NOTICE",
+    "retained": "tahoe84/pdf/NOTICE",
+    "sha": "8cacb0b5853d12029e71c86c6ea96baf9b3712a8",
+    "size": 4184
+  },
+  {
+    "path": "tahoe83/pdf/README-TAHOE.md",
+    "retained": "tahoe84/pdf/README-TAHOE.md",
+    "sha": "2faa1dd63ff011f4218817a5e0dfc9ac0f274819",
+    "size": 1250
+  },
+  {
+    "path": "tahoe83/pdf/README.md",
+    "retained": "tahoe84/pdf/README.md",
+    "sha": "d39bec5aa99e108dfd496094ce177ccabb355fec",
+    "size": 38796
+  },
+  {
+    "path": "tahoe83/pdf/_headers",
+    "retained": "tahoe84/pdf/_headers",
+    "sha": "fac0fbe1fd5b6524b14f30265433df2f24137454",
+    "size": 326
+  },
+  {
+    "path": "tahoe83/pdf/index.html",
+    "retained": "tahoe84/pdf/index.html",
+    "sha": "b55d9963a036fc4c0cc86dd638d6413621041751",
+    "size": 1210
+  },
+  {
+    "path": "tahoe83/pdf/pdfcraft-web-3011a456ef82ee06.js",
+    "retained": "tahoe84/pdf/pdfcraft-web-3011a456ef82ee06.js",
+    "sha": "c8c5cf5745b7a22dc9abf8f7721eedc300927247",
+    "size": 165222
+  },
+  {
+    "path": "tahoe83/pdf/pdfcraft-web-3011a456ef82ee06_bg.wasm",
+    "retained": "tahoe84/pdf/pdfcraft-web-3011a456ef82ee06_bg.wasm",
+    "sha": "01218a7ed1c0ec2d80d0aa9f37f5a12a86e37a37",
+    "size": 42482990
+  },
+  {
+    "path": "tahoe83/photo/.htaccess",
+    "retained": "tahoe84/photo/.htaccess",
+    "sha": "4aca774cc8acfc772cda08c6a1ee3701f7be1767",
+    "size": 881
+  },
+  {
+    "path": "tahoe83/photo/ATTRIBUTION.md",
+    "retained": "tahoe84/photo/ATTRIBUTION.md",
+    "sha": "d8244b4fecc7c9841e16054fa440782ed9ff2387",
+    "size": 26336
+  },
+  {
+    "path": "tahoe83/photo/HOSTING.md",
+    "retained": "tahoe84/photo/HOSTING.md",
+    "sha": "1f62de0a9099bf1b1b86a35da1b6d4b79bfa22e7",
+    "size": 13270
+  },
+  {
+    "path": "tahoe83/photo/LICENSE-APACHE",
+    "retained": "tahoe84/photo/LICENSE-APACHE",
+    "sha": "f433b1a53f5b830a205fd2df78e2b34974656c7b",
+    "size": 10174
+  },
+  {
+    "path": "tahoe83/photo/LICENSE-MIT",
+    "retained": "tahoe84/photo/LICENSE-MIT",
+    "sha": "68facca4cf24f653b6656bccd8a31609deea88c8",
+    "size": 1102
+  },
+  {
+    "path": "tahoe83/photo/NOTICE",
+    "retained": "tahoe84/photo/NOTICE",
+    "sha": "a7302a940c97bf5954ca9412e39e2e0879143784",
+    "size": 1646
+  },
+  {
+    "path": "tahoe83/photo/README-TAHOE.md",
+    "retained": "tahoe84/photo/README-TAHOE.md",
+    "sha": "83146cf69014787d188602695d0e08daea5f003e",
+    "size": 1040
+  },
+  {
+    "path": "tahoe83/photo/README.md",
+    "retained": "tahoe84/photo/README.md",
+    "sha": "74a5c78f36ad0dce203274ef6aa675e45ff96c1b",
+    "size": 33515
+  },
+  {
+    "path": "tahoe83/photo/_headers",
+    "retained": "tahoe84/photo/_headers",
+    "sha": "f8a7e7ca45cdd77d3ae28dfc0a8be73fb9ef09aa",
+    "size": 704
+  },
+  {
+    "path": "tahoe83/photo/app/parts.txt",
+    "retained": "tahoe84/photo/app/parts.txt",
+    "sha": "3cdc6428b0a611ccb5ab26c93f3e5fe38259cb6a",
+    "size": 59
+  },
+  {
+    "path": "tahoe83/photo/app/photocraft-web-8f3ec355f51c2e97.part-aa",
+    "retained": "tahoe84/photo/app/photocraft-web-8f3ec355f51c2e97.part-aa",
+    "sha": "8332a4971d3747e70eb58ed61f4e456db2c34752",
+    "size": 11911894
+  },
+  {
+    "path": "tahoe83/photo/app/photocraft-web.js",
+    "retained": "tahoe84/photo/app/photocraft-web.js",
+    "sha": "c43c82dbd54c6206ebc9e36fc34dfc42e930c587",
+    "size": 174205
+  },
+  {
+    "path": "tahoe83/photo/index.html",
+    "retained": "tahoe84/photo/index.html",
+    "sha": "915029c11698229f78fcc75254ebd7e81cd6d18b",
+    "size": 2340
+  },
+  {
+    "path": "tahoe83/photo/photocraft-web-boot-5691882b80d95d9a.js",
+    "retained": "tahoe84/photo/photocraft-web-boot-5691882b80d95d9a.js",
+    "sha": "ad972a7dc838a57590c3148c10d3df16d3fa049f",
+    "size": 26999
+  },
+  {
+    "path": "tahoe83/photo/photocraft-web-boot-5691882b80d95d9a_bg.wasm",
+    "retained": "tahoe84/photo/photocraft-web-boot-5691882b80d95d9a_bg.wasm",
+    "sha": "8a85116b7ca1f102bb0d12507381d2e3db691e4f",
+    "size": 98880
+  },
+  {
+    "path": "tahoe83/sw.js",
+    "retained": "powerslidesuper/sw.js",
+    "sha": "842d160ee2ce2098a8146593e6d918d59ce05924",
+    "size": 5473
+  },
+  {
+    "path": "tahoe83/vector/.htaccess",
+    "retained": "tahoe84/vector/.htaccess",
+    "sha": "b798c12a0fedad0c7eb2efbe4ec67a7db775c044",
+    "size": 530
+  },
+  {
+    "path": "tahoe83/vector/ASSETS.md",
+    "retained": "tahoe84/vector/ASSETS.md",
+    "sha": "f8121c35bd9e3033d872153c9f0659ecffaf11a0",
+    "size": 62270
+  },
+  {
+    "path": "tahoe83/vector/HOSTING.md",
+    "retained": "tahoe84/vector/HOSTING.md",
+    "sha": "38a8d6209e499cb5ceb11afb4a43cda4ef935b38",
+    "size": 5107
+  },
+  {
+    "path": "tahoe83/vector/LICENSE-APACHE",
+    "retained": "tahoe84/vector/LICENSE-APACHE",
+    "sha": "f433b1a53f5b830a205fd2df78e2b34974656c7b",
+    "size": 10174
+  },
+  {
+    "path": "tahoe83/vector/LICENSE-MIT",
+    "retained": "tahoe84/vector/LICENSE-MIT",
+    "sha": "ac0ca44a4bfdf33240b8a5bcc76ae3b8df5ac388",
+    "size": 1103
+  },
+  {
+    "path": "tahoe83/vector/NOTICE",
+    "retained": "tahoe84/vector/NOTICE",
+    "sha": "5cf3c8952f3d45041c31cebb35ad45ebde01547a",
+    "size": 7053
+  },
+  {
+    "path": "tahoe83/vector/OFL-biz-ud-mincho.txt",
+    "retained": "tahoe84/vector/OFL-biz-ud-mincho.txt",
+    "sha": "1664f9f625f27e5ba8c6d616bdd02be6836dc67f",
+    "size": 4408
+  },
+  {
+    "path": "tahoe83/vector/OFL-biz-ud-pgothic.txt",
+    "retained": "tahoe84/vector/OFL-biz-ud-pgothic.txt",
+    "sha": "4df8604ddf1c71f3976116927dab08aada51cfd1",
+    "size": 4408
+  },
+  {
+    "path": "tahoe83/vector/OFL-noto-sans-arabic.txt",
+    "retained": "tahoe84/vector/OFL-noto-sans-arabic.txt",
+    "sha": "14c589f6384505ede3f8e52627d397513af3662d",
+    "size": 4382
+  },
+  {
+    "path": "tahoe83/vector/OFL-noto-sans-cjk-sc.txt",
+    "retained": "tahoe84/vector/OFL-noto-sans-cjk-sc.txt",
+    "sha": "d952d62c065f3f35fb83a173496e90b21525aef3",
+    "size": 4301
+  },
+  {
+    "path": "tahoe83/vector/OFL-noto-sans-georgian.txt",
+    "retained": "tahoe84/vector/OFL-noto-sans-georgian.txt",
+    "sha": "437070a9ee723a4018777b51bd7e4a6830b36502",
+    "size": 4384
+  },
+  {
+    "path": "tahoe83/vector/OFL-noto-sans-thai.txt",
+    "retained": "tahoe84/vector/OFL-noto-sans-thai.txt",
+    "sha": "7fa8dcb08ce4d2667b683ac4a8e79166e44e5277",
+    "size": 4380
+  },
+  {
+    "path": "tahoe83/vector/OFL-shippori-mincho.txt",
+    "retained": "tahoe84/vector/OFL-shippori-mincho.txt",
+    "sha": "a3f24cb5d7e61907ac03eecd760cb1e65a9eaef4",
+    "size": 4399
+  },
+  {
+    "path": "tahoe83/vector/README-TAHOE.md",
+    "retained": "tahoe84/vector/README-TAHOE.md",
+    "sha": "f47ec838a00b57813447cd1ebab9f7e941a7fbcf",
+    "size": 1000
+  },
+  {
+    "path": "tahoe83/vector/README.md",
+    "retained": "tahoe84/vector/README.md",
+    "sha": "1ce6f2d01d10ee3cb96b48f32a7ab429647d5639",
+    "size": 25205
+  },
+  {
+    "path": "tahoe83/vector/_headers",
+    "retained": "tahoe84/vector/_headers",
+    "sha": "f4f2ac1055802e4cd340e4caa06057a14e4f988c",
+    "size": 414
+  },
+  {
+    "path": "tahoe83/vector/fonts/5a1c559bb539583c/NotoSansThai.ttf",
+    "retained": "tahoe84/vector/fonts/5a1c559bb539583c/NotoSansThai.ttf",
+    "sha": "34b48ab6f74867dbfce19410a2f452abef34e3ff",
+    "size": 218652
+  },
+  {
+    "path": "tahoe83/vector/fonts/5a1c559bb539583c/OFL.txt",
+    "retained": "tahoe84/vector/fonts/5a1c559bb539583c/OFL.txt",
+    "sha": "7fa8dcb08ce4d2667b683ac4a8e79166e44e5277",
+    "size": 4380
+  },
+  {
+    "path": "tahoe83/vector/fonts/63111b5b2e074dd4/NotoSansArabic.ttf",
+    "retained": "tahoe84/vector/fonts/63111b5b2e074dd4/NotoSansArabic.ttf",
+    "sha": "f1d01edce4ebaedcbe9a06fc75fec07b304ec3df",
+    "size": 844676
+  },
+  {
+    "path": "tahoe83/vector/fonts/63111b5b2e074dd4/OFL.txt",
+    "retained": "tahoe84/vector/fonts/63111b5b2e074dd4/OFL.txt",
+    "sha": "14c589f6384505ede3f8e52627d397513af3662d",
+    "size": 4382
+  },
+  {
+    "path": "tahoe83/vector/fonts/dc591156f36842d3/NotoSansGeorgian.ttf",
+    "retained": "tahoe84/vector/fonts/dc591156f36842d3/NotoSansGeorgian.ttf",
+    "sha": "2b52bdf12ef35bfe9a18cad49d4e1303d9474e52",
+    "size": 231988
+  },
+  {
+    "path": "tahoe83/vector/fonts/dc591156f36842d3/OFL.txt",
+    "retained": "tahoe84/vector/fonts/dc591156f36842d3/OFL.txt",
+    "sha": "437070a9ee723a4018777b51bd7e4a6830b36502",
+    "size": 4384
+  },
+  {
+    "path": "tahoe83/vector/index.html",
+    "retained": "tahoe84/vector/index.html",
+    "sha": "8fa55f56ee04a90b15db7db1c0222560671a529a",
+    "size": 2513
+  },
+  {
+    "path": "tahoe83/vector/licenses/pdf-backend/hayro-cmap/LICENSE-APACHE",
+    "retained": "tahoe84/vector/licenses/pdf-backend/hayro-cmap/LICENSE-APACHE",
+    "sha": "4947287f7b5ccb5d1e8b7b2d3aa5d89f322c160d",
+    "size": 10173
+  },
+  {
+    "path": "tahoe83/vector/licenses/pdf-backend/hayro-cmap/LICENSE-MIT",
+    "retained": "tahoe84/vector/licenses/pdf-backend/hayro-cmap/LICENSE-MIT",
+    "sha": "ae3742de4e9ccb463cb46f05fe3ca0ec23fbb0d2",
+    "size": 1063
+  },
+  {
+    "path": "tahoe83/vector/licenses/pdf-backend/hayro-cmap/LICENSE.txt",
+    "retained": "tahoe84/vector/licenses/pdf-backend/hayro-cmap/LICENSE.txt",
+    "sha": "2552cc990c12f85cdc50ef3c5185061a8c64e326",
+    "size": 1453
+  },
+  {
+    "path": "tahoe83/vector/licenses/pdf-backend/hayro-interpret/LICENSE-APACHE",
+    "retained": "tahoe84/vector/licenses/pdf-backend/hayro-interpret/LICENSE-APACHE",
+    "sha": "4947287f7b5ccb5d1e8b7b2d3aa5d89f322c160d",
+    "size": 10173
+  },
+  {
+    "path": "tahoe83/vector/licenses/pdf-backend/hayro-interpret/LICENSE-MIT",
+    "retained": "tahoe84/vector/licenses/pdf-backend/hayro-interpret/LICENSE-MIT",
+    "sha": "ae3742de4e9ccb463cb46f05fe3ca0ec23fbb0d2",
+    "size": 1063
+  },
+  {
+    "path": "tahoe83/vector/licenses/pdf-backend/hayro-interpret/assets/CGATS_LICENSE.txt",
+    "retained": "tahoe84/vector/licenses/pdf-backend/hayro-interpret/assets/CGATS_LICENSE.txt",
+    "sha": "550e190e5c9ddeff82695fd411ca16edc5e4980e",
+    "size": 6552
+  },
+  {
+    "path": "tahoe83/vector/licenses/pdf-backend/hayro-interpret/assets/LICENSE_FOXIT",
+    "retained": "tahoe84/vector/licenses/pdf-backend/hayro-interpret/assets/LICENSE_FOXIT",
+    "sha": "8b4ed6dddf22b2fcc9f7f520cd23613b49307fa0",
+    "size": 1553
+  },
+  {
+    "path": "tahoe83/vector/licenses/pdf-backend/hayro-jbig2/LICENSE-APACHE",
+    "retained": "tahoe84/vector/licenses/pdf-backend/hayro-jbig2/LICENSE-APACHE",
+    "sha": "4947287f7b5ccb5d1e8b7b2d3aa5d89f322c160d",
+    "size": 10173
+  },
+  {
+    "path": "tahoe83/vector/licenses/pdf-backend/hayro-jbig2/LICENSE-MIT",
+    "retained": "tahoe84/vector/licenses/pdf-backend/hayro-jbig2/LICENSE-MIT",
+    "sha": "ae3742de4e9ccb463cb46f05fe3ca0ec23fbb0d2",
+    "size": 1063
+  },
+  {
+    "path": "tahoe83/vector/licenses/pdf-backend/hayro-syntax/LICENSE-APACHE",
+    "retained": "tahoe84/vector/licenses/pdf-backend/hayro-syntax/LICENSE-APACHE",
+    "sha": "4947287f7b5ccb5d1e8b7b2d3aa5d89f322c160d",
+    "size": 10173
+  },
+  {
+    "path": "tahoe83/vector/licenses/pdf-backend/hayro-syntax/LICENSE-MIT",
+    "retained": "tahoe84/vector/licenses/pdf-backend/hayro-syntax/LICENSE-MIT",
+    "sha": "ae3742de4e9ccb463cb46f05fe3ca0ec23fbb0d2",
+    "size": 1063
+  },
+  {
+    "path": "tahoe83/vector/vectorcraft-web-61be6fe98cdc367d.js",
+    "retained": "tahoe84/vector/vectorcraft-web-61be6fe98cdc367d.js",
+    "sha": "d23015238f064f04f7de8e1896f4c444a4d00ff8",
+    "size": 176544
+  },
+  {
+    "path": "tahoe83/vector/vectorcraft-web-61be6fe98cdc367d_bg.wasm",
+    "retained": "tahoe84/vector/vectorcraft-web-61be6fe98cdc367d_bg.wasm",
+    "sha": "ad428be7d87917e3e54e6400f0d790a00b002d15",
+    "size": 75181184
+  },
+  {
+    "path": "tahoe83/word/.htaccess",
+    "retained": "tahoe84/word/.htaccess",
+    "sha": "7b7e6e185f6a3f3fda0ac89986ddfb3f0ae652ca",
+    "size": 495
+  },
+  {
+    "path": "tahoe83/word/ATTRIBUTION.md",
+    "retained": "tahoe84/word/ATTRIBUTION.md",
+    "sha": "af1a2e29395e9a884dc22fcd4cd9f6c2e3a8ae9e",
+    "size": 21917
+  },
+  {
+    "path": "tahoe83/word/HOSTING.md",
+    "retained": "tahoe84/word/HOSTING.md",
+    "sha": "7868b95078dda69877dfa21d92c5776ab2432927",
+    "size": 4179
+  },
+  {
+    "path": "tahoe83/word/LICENSE-APACHE",
+    "retained": "tahoe84/word/LICENSE-APACHE",
+    "sha": "f433b1a53f5b830a205fd2df78e2b34974656c7b",
+    "size": 10174
+  },
+  {
+    "path": "tahoe83/word/LICENSE-MIT",
+    "retained": "tahoe84/word/LICENSE-MIT",
+    "sha": "c2c4a1caffa887f897f51eed773a903ac0864469",
+    "size": 1101
+  },
+  {
+    "path": "tahoe83/word/NOTICE",
+    "retained": "tahoe84/word/NOTICE",
+    "sha": "8e7c3d5117ab5ea6f3e822fb58fbfa97036b0c3a",
+    "size": 7489
+  },
+  {
+    "path": "tahoe83/word/README-TAHOE.md",
+    "retained": "tahoe84/word/README-TAHOE.md",
+    "sha": "c7b17a8ad654ff1c075967d0639814c68cad2ee8",
+    "size": 1284
+  },
+  {
+    "path": "tahoe83/word/README.md",
+    "retained": "tahoe84/word/README.md",
+    "sha": "42340c3133a5f19c85ce603e3924a5ddf8503eb4",
+    "size": 26825
+  },
+  {
+    "path": "tahoe83/word/_headers",
+    "retained": "tahoe84/word/_headers",
+    "sha": "fac0fbe1fd5b6524b14f30265433df2f24137454",
+    "size": 326
+  },
+  {
+    "path": "tahoe83/word/index.html",
+    "retained": "tahoe84/word/index.html",
+    "sha": "97b73b325aef162d7c31d80770c0d0b51ee4faaf",
+    "size": 1604
+  },
+  {
+    "path": "tahoe83/word/wordcraft-fa59e09a3f921e03.ico",
+    "retained": "tahoe84/word/wordcraft-fa59e09a3f921e03.ico",
+    "sha": "1f55672a17af23fa8a99dee7fa8e5c2cf136cdf0",
+    "size": 18378
+  },
+  {
+    "path": "tahoe83/word/wordcraft-web-8edbd1aaf3363941.js",
+    "retained": "tahoe84/word/wordcraft-web-8edbd1aaf3363941.js",
+    "sha": "4f93668ec31cb9e3621c695d490cc6228e6f1f1b",
+    "size": 164941
+  },
+  {
+    "path": "tahoe83/word/wordcraft-web-8edbd1aaf3363941_bg.wasm",
+    "retained": "tahoe84/word/wordcraft-web-8edbd1aaf3363941_bg.wasm",
+    "sha": "25f297bdfdeef5b76f576c69bc4e40cd9a5f2667",
+    "size": 45628236
+  }
+]

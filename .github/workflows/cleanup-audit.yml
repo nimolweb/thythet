@@ -43,7 +43,8 @@ jobs:
           node --check updater.cjs
           node --test tests/presentation-windows.test.cjs tests/updater.test.cjs
           node scripts/stage.cjs
-          node --test tests/mac-fonts.test.cjs
+          node --test tests/*.test.cjs
+          node --test ../deckcraft-src/apps/deckcraft-web/generator-paste.test.cjs
       - name: Validate standalone Bible App locally
         working-directory: bibleapp
         run: npm run check

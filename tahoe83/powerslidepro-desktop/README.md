@@ -7,6 +7,8 @@ edit, export or present local slides after installation.
 
 ## Build
 
+> This root now contains the retained PowerSlidePro build source, not a separate Tahoe web site. The latest web application is Tahoe84. The six creative application trees and the old web shell are archived in the pre-cleanup backup; their exact content remains available in the retained application trees. The desktop renderer, source, fonts, Scripture data and presentation bridge remain local to this root.
+
 > Independent fork: PowerSlidePro v0.1.21 is validated from Tahoe83; Tahoe84 remains the web entry. The historical release workflow below is archived on the backup branch. Do not publish or run the inherited updater until independent release configuration is ready.
 
 Use Node.js 22 and npm on a Windows or macOS build computer:
