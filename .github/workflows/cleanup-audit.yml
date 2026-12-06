@@ -35,3 +35,15 @@ jobs:
         run: |
           node --test powerslidesuper/powerslidepro-desktop/tests/presentation-windows.test.cjs
           node --test powerslidesuper/deckcraft-src/apps/deckcraft-web/generator-paste.test.cjs
+      - name: Validate canonical PowerSlidePro v0.1.21 offline bundle
+        working-directory: tahoe83/powerslidepro-desktop
+        run: |
+          node --check main.cjs
+          node --check preload.cjs
+          node --check updater.cjs
+          node --test tests/presentation-windows.test.cjs tests/updater.test.cjs
+          node scripts/stage.cjs
+          node --test tests/mac-fonts.test.cjs
+      - name: Validate standalone Bible App locally
+        working-directory: bibleapp
+        run: npm run check

@@ -1,21 +1,11 @@
-# GitHub Pages publication only. All archived directories remain tracked in Git.
-# Keep Tahoe84, the root site, and all shared/standalone apps on the custom domain.
+# GitHub Pages publication only. Archived directories are recoverable from the backup branch.
+# Preserve Tahoe84, root site and standalone apps; do not deploy until service isolation is complete.
 # The PowerSlideSuper development checkout is packaged by its own release workflow.
 # Jekyll 3.10 treats plain strings as prefixes. A final character class
 # matches each archive root exactly, without excluding tahoe84 or the redirect.
 exclude:
   - "taho[e]"
-  - "tahoe[1]"
-  - "tahoe[2]"
-  - "tahoe[3]"
-  - "tahoe[4]"
-  - "tahoe[5]"
-  - "tahoe[6]"
-  - "tahoe[7]"
-  - "tahoe[8]"
-  - "tahoe7[6]"
   - "tahoe7[7]"
-  - "tahoe7[8]"
   - "tahoe7[9]"
   - "tahoe8[0]"
   - "tahoe8[1]"

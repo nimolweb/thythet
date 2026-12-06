@@ -8,7 +8,7 @@ const roots=[...new Set(files.filter(p=>p.includes('/')).map(p=>p.split('/')[0])
 const oldTahoe=roots.filter(p=>/^tahoe(?:[1-8]|7[6-9]|8[0-3])?$/.test(p));
 const otherVersions=roots.filter(p=>/^(?:chat\d+|kid(?:\d+)?(?:pro)?(?:-draft)?|posts\d*|prayinfo\d*|draft|debug|test)$/.test(p));
 const drafts=files.filter(p=>!p.includes('/')&&/^(?:draft-|final|index[ _(-])/.test(p)&&p!=='index.html');
-const retired=["tahoe1","tahoe2","tahoe3","tahoe4","tahoe5","tahoe6","tahoe7","tahoe8","tahoe76","draft--effect-flash fix","draft-audio+live","draft-index-update-equalizer","final work fix share count index","final-index-with-updateeffects-and share meta","index (1).html","index (2).html","index-fixed share count","index-postsermon-","index-update share preview","index-upgrade-cloud storage","index__beforeadd-upload-audio-feature","index_draft_update_effects","index_listentotheword"];
+const retired=["tahoe1","tahoe2","tahoe3","tahoe4","tahoe5","tahoe6","tahoe7","tahoe8","tahoe76","draft--effect-flash fix","draft-audio+live","draft-index-update-equalizer","final work fix share count index","final-index-with-updateeffects-and share meta","index (1).html","index (2).html","index-fixed share count","index-postsermon-","index-update share preview","index-upgrade-cloud storage","index__beforeadd-upload-audio-feature","index_draft_update_effects","index_listentotheword","tahoe78","kid-draft","kid2pro-draft"];
 const candidates=[...new Set([...oldTahoe,...otherVersions,...drafts,...retired])];
 const refs=Object.fromEntries(candidates.map(p=>[p,[]]));
 const services={'original-domain':/thythet\.com/i,'original-pages':/thythet\.github\.io/i,'original-repository':/\bthythet\/thythet\b/i,'original-super-releases':/\bthythet\/powerslidesuper\b/i,'firebase':/firebaseapp\.com|firebasedatabase\.app|firebasestorage\.app|firebaseio\.com|projectId\s*[:=]|firebaseConfig/i,'cloud-endpoints':/cloudfunctions\.net|supabase\.co|workers\.dev|amazonaws\.com|storage\.googleapis\.com/i,'credentials-config':/\b(?:apiKey|accessToken|clientSecret|privateKey|serviceAccount|secrets\.)\b/i};
@@ -29,3 +29,25 @@ for(const p of files){
 const report={tracked:files.length,scanned,knownBinary,skipped,candidates:refs,services:serviceRefs,limitations:'Text matches are review leads, not proof of runtime use or non-use. Dynamic paths, binary resources and external clients require separate testing.'};
 writeFileSync('cleanup-audit.json',JSON.stringify(report,null,2));
 console.log(JSON.stringify({tracked:report.tracked,scanned,knownBinary,skipped:skipped.length,candidates:Object.fromEntries(Object.entries(refs).map(([k,v])=>[k,{count:v.length,sample:v.slice(0,8)}])),services:Object.fromEntries(Object.entries(serviceRefs).map(([k,v])=>[k,{count:v.length,sample:v.slice(0,8)}]))},null,2));
+
+// Distinguish literal path-shaped references from identifiers, metadata and prose.
+// Report locations, not source text or secret values. Virtual desktop payload
+// routes may also match and must be interpreted using the packaging source.
+const pathReviewTargets=['tahoe','tahoe77','tahoe78','tahoe79','tahoe80','tahoe81','tahoe82','tahoe83'];
+const pathReview=Object.fromEntries(pathReviewTargets.map(d=>[d,[]]));
+const literalPatterns=pathReviewTargets.map(d=>[d,new RegExp('(?:^|[^A-Za-z0-9_-])'+escaped(d)+'(?:/|\\\\|%2[fF])','g')]);
+for(const p of files){
+  if(p.startsWith('.github/cleanup/')||p==='.github/workflows/cleanup-audit.yml'||binary.test(p))continue;
+  let s;try{if(statSync(p).size>16*1024*1024)continue;const b=readFileSync(p);if(b.includes(0))continue;s=decoder.decode(b);}catch{continue;}
+  const lines=s.split(/\r?\n/);
+  for(const [d,re] of literalPatterns){
+    if(p.startsWith(d+'/'))continue;
+    const hits=[];
+    for(let i=0;i<lines.length;i++){re.lastIndex=0;if(re.test(lines[i]))hits.push(i+1);}
+    if(hits.length)pathReview[d].push({path:p,lines:hits});
+  }
+}
+report.legacyLiteralPaths=pathReview;
+report.legacyPathsOutsideOldTahoe=Object.fromEntries(Object.entries(pathReview).map(([d,rows])=>[d,rows.filter(x=>!/^tahoe(?:7[7-9]|8[0-3])?\//.test(x.path))]));
+writeFileSync('cleanup-audit.json',JSON.stringify(report,null,2));
+console.log('LEGACY_PATH_REVIEW '+JSON.stringify(report.legacyPathsOutsideOldTahoe));
