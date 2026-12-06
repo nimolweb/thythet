@@ -61,3 +61,11 @@ jobs:
         run: |
           node .github/cleanup/check-isolation.mjs
           node --check tahoe84/assets/js/powerslidepro-downloads.js
+      - name: Inventory remaining Firebase, Cloudinary and API dependencies
+        run: node .github/cleanup/service-audit.mjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: service-audit
+          path: service-audit.json
+          if-no-files-found: error
+          retention-days: 14
