@@ -9,6 +9,8 @@ on:
       - 'tahoe83/**'
       - 'powerslidesuper/**'
       - 'bibleapp/**'
+      - 'tahoe84/index.html'
+      - 'tahoe84/apps/bible-next/bible-next.js'
   workflow_dispatch:
 permissions:
   contents: read

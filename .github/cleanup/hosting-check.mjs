@@ -15,13 +15,18 @@ for(const p of tracked){
  if(p.startsWith('.github/'))continue;
  let s;try{if(statSync(p).size>16*1024*1024){skipped.push({path:p,reason:'large'});continue;}let b=readFileSync(p);if(b.includes(0)){skipped.push({path:p,reason:'binary'});continue;}s=decoder.decode(b);}catch{skipped.push({path:p,reason:'not UTF-8'});continue;}
  scanned++;
- const old=[],root=[];
+ const old=[],root=[],references=[];
  const lines=s.split(/\r?\n/);
  for(let i=0;i<lines.length;i++){
-  if(/(?:thythet\.com|thythet\.github\.io|thythet\.ct\.ws)/i.test(lines[i]))old.push(i+1);
+  if(/(?:thythet\.com|thythet\.github\.io|thythet\.ct\.ws)/i.test(lines[i])){
+   old.push(i+1);
+   const line=lines[i];
+   const category=/\b(?:fetch|importScripts|new URL|axios|XMLHttpRequest)\s*\(|\b(?:src|href|action|poster)\s*=|url\s*\(|\b(?:endpoint|baseURL|authDomain|databaseURL|redirect_uri|cors)\b/i.test(line)?'potential-runtime-dependency':/\b(?:copyright|attribution|license|author|credits?)\b/i.test(line)?'possible-attribution':/\.(?:md|txt)$/i.test(p)?'documentation-review':/\.(?:json|csv|xml|tsv)$/i.test(p)?'data-reference-review':'source-reference-review';
+   references.push({line:i+1,category});
+  }
   if(/(?:\b(?:src|href|action|poster)\s*=\s*["']\/(?!\/)|\b(?:fetch|new URL|importScripts)\s*\(\s*["']\/(?!\/)|url\(\s*["']?\/(?!\/)|["'](?:start_url|scope|id|src|url)["']\s*:\s*["']\/(?!\/))/i.test(lines[i]))root.push(i+1);
  }
- if(old.length||root.length)inventory.push({path:p,kind:/\.(?:md|txt)$/i.test(p)?'documentation':'source-or-data',oldDomainLines:old,rootRelativeCandidateLines:root});
+ if(old.length||root.length)inventory.push({path:p,kind:/\.(?:md|txt)$/i.test(p)?'documentation':'source-or-data',oldDomainLines:old,rootRelativeCandidateLines:root,references});
  if(p.endsWith('.webmanifest')){
   const m=JSON.parse(s), url=localURL(p), start=new URL(m.start_url||'./',url), scope=new URL(m.scope||'./',url);
   const missing=[...(m.icons||[]),...(m.shortcuts||[]).flatMap(x=>x.icons||[])].map(x=>x.src).filter(x=>x&&!present(new URL(x,url)));
@@ -53,6 +58,7 @@ for(const p of tracked){
 assert(!tracked.some(p=>/(^|\/)CNAME$/.test(p)),'Inherited CNAME must not exist');
 assert.equal(workers.length,24,'Expected 24 service workers');
 assert.equal(manifests.length,24,'Expected 24 manifests');
-const report={scanned,skipped,manifests,workers,inventory,limitations:'Static candidate lines are not proof of runtime use. Binary/large files skipped. Worker cache behavior exercised with mock CacheStorage and no network.'};
+const report={scanned,skipped,manifests,workers,inventory,limitations:'Heuristic classifications are review candidates, not proof of runtime use or human approval. Binary/large files skipped. Worker cache behavior exercised with mock CacheStorage and no network.'};
 writeFileSync('hosting-inventory.json',JSON.stringify(report,null,2));
+console.log('HOSTING_REFERENCE_CLASSIFICATION '+JSON.stringify(inventory.filter(x=>x.oldDomainLines.length).map(x=>({path:x.path,categories:[...new Set(x.references.map(r=>r.category))],count:x.references.length}))));
 console.log('HOSTING_INVENTORY '+JSON.stringify({scanned,skipped:skipped.length,workerScopes:workers.length,manifests:manifests.length,oldDomainFiles:inventory.filter(x=>x.oldDomainLines.length).length,rootRelativeFiles:inventory.filter(x=>x.rootRelativeCandidateLines.length).length,missingIcons:manifests.filter(x=>x.missingIcons.length),missingPrecache:workers.filter(x=>x.missingPrecache.length),outOfScopeShortcuts:manifests.filter(x=>x.outOfScopeShortcuts.length)}));
