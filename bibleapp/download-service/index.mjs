@@ -18,7 +18,7 @@ const fail=(res,status,error)=>send(res,status,{error});
 const objectPath=file=>"software/bibleapp/"+version+"/"+file.name;
 
 export const softwareDownload=onRequest(
-  {region:"asia-southeast1",cors:["https://thythet.com"],maxInstances:20,timeoutSeconds:30},
+  {region:"asia-southeast1",cors:(process.env.BIBLEAPP_ALLOWED_ORIGINS||"").split(",").map(s=>s.trim()).filter(Boolean),maxInstances:20,timeoutSeconds:30},
   async(req,res)=>{
     res.set("Cache-Control","no-store");
     try{
