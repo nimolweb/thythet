@@ -3,6 +3,8 @@ on:
   push:
     branches: ['cleanup/independent-project']
     paths:
+      - '_config.yml'
+      - '.github/cleanup/phase12-domain-review.json'
       - '**/*.html'
       - '**/*.js'
       - '**/*.webmanifest'
@@ -22,6 +24,14 @@ jobs:
           persist-credentials: false
       - name: Static route and isolated CacheStorage checks
         run: node .github/cleanup/hosting-check.mjs
+      - name: Install GitHub Pages-compatible Jekyll
+        run: gem install github-pages --version 232 --no-document --user-install
+      - name: Build locally and certify archived URLs return 404
+        run: |
+          export PATH="$(ruby -r rubygems -e 'puts Gem.user_dir')/bin:$PATH"
+          export JEKYLL_ENV=production
+          jekyll build --source "$GITHUB_WORKSPACE" --destination "$RUNNER_TEMP/pages-cert/thythet" --baseurl /thythet
+          python3 .github/cleanup/hosting-archives.py "$RUNNER_TEMP/pages-cert"
       - name: Install isolated browser test dependencies
         run: |
           npm install --prefix "$RUNNER_TEMP/hosting-test" --no-audit --no-fund playwright@1.56.1
@@ -36,5 +46,6 @@ jobs:
           path: |
             hosting-inventory.json
             hosting-browser-report.json
+            hosting-archive-report.json
           if-no-files-found: warn
           retention-days: 14
