@@ -1,0 +1,1416 @@
+{
+  "baseline": "1815fec8e3b5a185c5839e631487635fe3c99b35",
+  "baselineWorkflow": 48049494950,
+  "originalReferenceFiles": 165,
+  "baselineReferenceFiles": 161,
+  "counts": {
+    "historical-variant-candidate-not-yet-excluded": 130,
+    "documentation-preserve-review-before-use": 19,
+    "branding-attribution-preserve": 2,
+    "source-correction-committed": 10
+  },
+  "limitations": [
+    "Historical variants classified by path naming, not proven unreachable. Do not publish those variants before verifying or excluding them.",
+    "Documentation and attribution preserved; review setup instructions before use.",
+    "Source corrections committed but require new CI verification.",
+    "Original cloud service IDs require separate migration; no cloud calls or deployment authorized."
+  ],
+  "files": [
+    {
+      "path": "Allsong/index-only-one-path-json-fetch",
+      "categories": [
+        "potential-runtime-dependency"
+      ],
+      "count": 1,
+      "review": "historical-variant-candidate-not-yet-excluded"
+    },
+    {
+      "path": "ListentotheWord/index-16.html",
+      "categories": [
+        "potential-runtime-dependency",
+        "source-reference-review"
+      ],
+      "count": 12,
+      "review": "historical-variant-candidate-not-yet-excluded"
+    },
+    {
+      "path": "ListentotheWord/index-live15.html",
+      "categories": [
+        "potential-runtime-dependency",
+        "source-reference-review"
+      ],
+      "count": 10,
+      "review": "historical-variant-candidate-not-yet-excluded"
+    },
+    {
+      "path": "ListentotheWord/v17_ស្ដាប់ព្រះបន្ទូលindex.html",
+      "categories": [
+        "potential-runtime-dependency",
+        "source-reference-review"
+      ],
+      "count": 12,
+      "review": "historical-variant-candidate-not-yet-excluded"
+    },
+    {
+      "path": "account/STUDIO-README.md",
+      "categories": [
+        "documentation-review",
+        "possible-attribution"
+      ],
+      "count": 3,
+      "review": "documentation-preserve-review-before-use"
+    },
+    {
+      "path": "account/index.html",
+      "categories": [
+        "source-reference-review"
+      ],
+      "count": 4,
+      "review": "branding-attribution-preserve"
+    },
+    {
+      "path": "account/studio.js",
+      "categories": [
+        "potential-runtime-dependency"
+      ],
+      "count": 1,
+      "review": "source-correction-committed"
+    },
+    {
+      "path": "analytic/index.html",
+      "categories": [
+        "source-reference-review"
+      ],
+      "count": 1,
+      "review": "branding-attribution-preserve"
+    },
+    {
+      "path": "assets/old-index.html",
+      "categories": [
+        "potential-runtime-dependency"
+      ],
+      "count": 1,
+      "review": "historical-variant-candidate-not-yet-excluded"
+    },
+    {
+      "path": "bibleapp/firebase/SETUP.md",
+      "categories": [
+        "documentation-review"
+      ],
+      "count": 2,
+      "review": "documentation-preserve-review-before-use"
+    },
+    {
+      "path": "chat/off-index.html",
+      "categories": [
+        "potential-runtime-dependency"
+      ],
+      "count": 1,
+      "review": "historical-variant-candidate-not-yet-excluded"
+    },
+    {
+      "path": "chat/old-index.html",
+      "categories": [
+        "potential-runtime-dependency"
+      ],
+      "count": 1,
+      "review": "historical-variant-candidate-not-yet-excluded"
+    },
+    {
+      "path": "faster/V2 index.html",
+      "categories": [
+        "source-reference-review",
+        "potential-runtime-dependency"
+      ],
+      "count": 11,
+      "review": "historical-variant-candidate-not-yet-excluded"
+    },
+    {
+      "path": "faster/v1_index.html",
+      "categories": [
+        "source-reference-review",
+        "potential-runtime-dependency"
+      ],
+      "count": 11,
+      "review": "historical-variant-candidate-not-yet-excluded"
+    },
+    {
+      "path": "kid/ADMIN-USERS-APPROVAL.md",
+      "categories": [
+        "documentation-review"
+      ],
+      "count": 1,
+      "review": "documentation-preserve-review-before-use"
+    },
+    {
+      "path": "kid/README-UPGRADE.md",
+      "categories": [
+        "documentation-review"
+      ],
+      "count": 1,
+      "review": "documentation-preserve-review-before-use"
+    },
+    {
+      "path": "kid/RESTORE-INFO.md",
+      "categories": [
+        "documentation-review"
+      ],
+      "count": 3,
+      "review": "documentation-preserve-review-before-use"
+    },
+    {
+      "path": "kid/chat/index.html",
+      "categories": [
+        "potential-runtime-dependency"
+      ],
+      "count": 1,
+      "review": "source-correction-committed"
+    },
+    {
+      "path": "kid2/README-UPGRADE.md",
+      "categories": [
+        "documentation-review"
+      ],
+      "count": 1,
+      "review": "documentation-preserve-review-before-use"
+    },
+    {
+      "path": "kid2/chat/index.html",
+      "categories": [
+        "potential-runtime-dependency"
+      ],
+      "count": 1,
+      "review": "source-correction-committed"
+    },
+    {
+      "path": "kid2pro/ADMIN-USERS-APPROVAL.md",
+      "categories": [
+        "documentation-review"
+      ],
+      "count": 1,
+      "review": "documentation-preserve-review-before-use"
+    },
+    {
+      "path": "kid2pro/README-UPGRADE.md",
+      "categories": [
+        "documentation-review"
+      ],
+      "count": 1,
+      "review": "documentation-preserve-review-before-use"
+    },
+    {
+      "path": "kid2pro/RESTORE-INFO.md",
+      "categories": [
+        "documentation-review"
+      ],
+      "count": 3,
+      "review": "documentation-preserve-review-before-use"
+    },
+    {
+      "path": "kid2pro/chat/index.html",
+      "categories": [
+        "potential-runtime-dependency"
+      ],
+      "count": 1,
+      "review": "source-correction-committed"
+    },
+    {
+      "path": "kid3/chat/index.html",
+      "categories": [
+        "potential-runtime-dependency"
+      ],
+      "count": 1,
+      "review": "source-correction-committed"
+    },
+    {
+      "path": "kid3pro/ADMIN-USERS-APPROVAL.md",
+      "categories": [
+        "documentation-review"
+      ],
+      "count": 1,
+      "review": "documentation-preserve-review-before-use"
+    },
+    {
+      "path": "kid3pro/README-UPGRADE.md",
+      "categories": [
+        "documentation-review"
+      ],
+      "count": 1,
+      "review": "documentation-preserve-review-before-use"
+    },
+    {
+      "path": "kid3pro/RESTORE-INFO.md",
+      "categories": [
+        "documentation-review"
+      ],
+      "count": 3,
+      "review": "documentation-preserve-review-before-use"
+    },
+    {
+      "path": "kid3pro/chat/index.html",
+      "categories": [
+        "potential-runtime-dependency"
+      ],
+      "count": 1,
+      "review": "source-correction-committed"
+    },
+    {
+      "path": "kid4/chat/index.html",
+      "categories": [
+        "potential-runtime-dependency"
+      ],
+      "count": 1,
+      "review": "source-correction-committed"
+    },
+    {
+      "path": "kid4pro/ADMIN-USERS-APPROVAL.md",
+      "categories": [
+        "documentation-review"
+      ],
+      "count": 1,
+      "review": "documentation-preserve-review-before-use"
+    },
+    {
+      "path": "kid4pro/README-UPGRADE.md",
+      "categories": [
+        "documentation-review"
+      ],
+      "count": 1,
+      "review": "documentation-preserve-review-before-use"
+    },
+    {
+      "path": "kid4pro/RESTORE-INFO.md",
+      "categories": [
+        "documentation-review"
+      ],
+      "count": 3,
+      "review": "documentation-preserve-review-before-use"
+    },
+    {
+      "path": "kid4pro/chat/index.html",
+      "categories": [
+        "potential-runtime-dependency"
+      ],
+      "count": 1,
+      "review": "source-correction-committed"
+    },
+    {
+      "path": "listentotheword/index-2.html",
+      "categories": [
+        "source-reference-review",
+        "potential-runtime-dependency"
+      ],
+      "count": 4,
+      "review": "historical-variant-candidate-not-yet-excluded"
+    },
+    {
+      "path": "listentotheword/v4_index.html",
+      "categories": [
+        "potential-runtime-dependency",
+        "source-reference-review"
+      ],
+      "count": 12,
+      "review": "historical-variant-candidate-not-yet-excluded"
+    },
+    {
+      "path": "live/index-live.html",
+      "categories": [
+        "source-reference-review",
+        "potential-runtime-dependency"
+      ],
+      "count": 13,
+      "review": "historical-variant-candidate-not-yet-excluded"
+    },
+    {
+      "path": "live/index-liveshare.html",
+      "categories": [
+        "source-reference-review"
+      ],
+      "count": 2,
+      "review": "historical-variant-candidate-not-yet-excluded"
+    },
+    {
+      "path": "me/index-added-term-privacy",
+      "categories": [
+        "source-reference-review",
+        "potential-runtime-dependency"
+      ],
+      "count": 10,
+      "review": "historical-variant-candidate-not-yet-excluded"
+    },
+    {
+      "path": "me/index-before add search feature",
+      "categories": [
+        "source-reference-review",
+        "potential-runtime-dependency"
+      ],
+      "count": 9,
+      "review": "historical-variant-candidate-not-yet-excluded"
+    },
+    {
+      "path": "me/index-can upload file",
+      "categories": [
+        "source-reference-review",
+        "potential-runtime-dependency"
+      ],
+      "count": 9,
+      "review": "historical-variant-candidate-not-yet-excluded"
+    },
+    {
+      "path": "me/index-fix logged in preload not show the welcome page",
+      "categories": [
+        "source-reference-review",
+        "potential-runtime-dependency"
+      ],
+      "count": 10,
+      "review": "historical-variant-candidate-not-yet-excluded"
+    },
+    {
+      "path": "me/index-fix the preload not work remove proload skeleton",
+      "categories": [
+        "source-reference-review",
+        "potential-runtime-dependency"
+      ],
+      "count": 10,
+      "review": "historical-variant-candidate-not-yet-excluded"
+    },
+    {
+      "path": "me/index-upload drag drop file button",
+      "categories": [
+        "source-reference-review",
+        "potential-runtime-dependency"
+      ],
+      "count": 10,
+      "review": "historical-variant-candidate-not-yet-excluded"
+    },
+    {
+      "path": "me/index-v10",
+      "categories": [
+        "source-reference-review",
+        "potential-runtime-dependency"
+      ],
+      "count": 9,
+      "review": "historical-variant-candidate-not-yet-excluded"
+    },
+    {
+      "path": "me/index_V4",
+      "categories": [
+        "source-reference-review",
+        "potential-runtime-dependency"
+      ],
+      "count": 7,
+      "review": "historical-variant-candidate-not-yet-excluded"
+    },
+    {
+      "path": "me/index_V5",
+      "categories": [
+        "source-reference-review",
+        "potential-runtime-dependency"
+      ],
+      "count": 8,
+      "review": "historical-variant-candidate-not-yet-excluded"
+    },
+    {
+      "path": "me/index_V6",
+      "categories": [
+        "source-reference-review",
+        "potential-runtime-dependency"
+      ],
+      "count": 8,
+      "review": "historical-variant-candidate-not-yet-excluded"
+    },
+    {
+      "path": "me/index_V8-added block",
+      "categories": [
+        "source-reference-review",
+        "potential-runtime-dependency"
+      ],
+      "count": 9,
+      "review": "historical-variant-candidate-not-yet-excluded"
+    },
+    {
+      "path": "me/index_V9 add audience option",
+      "categories": [
+        "source-reference-review",
+        "potential-runtime-dependency"
+      ],
+      "count": 9,
+      "review": "historical-variant-candidate-not-yet-excluded"
+    },
+    {
+      "path": "me/index_____worked100",
+      "categories": [
+        "source-reference-review",
+        "potential-runtime-dependency"
+      ],
+      "count": 10,
+      "review": "historical-variant-candidate-not-yet-excluded"
+    },
+    {
+      "path": "me/index__before add term privacy",
+      "categories": [
+        "source-reference-review",
+        "potential-runtime-dependency"
+      ],
+      "count": 9,
+      "review": "historical-variant-candidate-not-yet-excluded"
+    },
+    {
+      "path": "me/index_v1",
+      "categories": [
+        "source-reference-review",
+        "potential-runtime-dependency"
+      ],
+      "count": 6,
+      "review": "historical-variant-candidate-not-yet-excluded"
+    },
+    {
+      "path": "me/index_v10-before add upload feature",
+      "categories": [
+        "source-reference-review",
+        "potential-runtime-dependency"
+      ],
+      "count": 9,
+      "review": "historical-variant-candidate-not-yet-excluded"
+    },
+    {
+      "path": "me/index_v2",
+      "categories": [
+        "source-reference-review",
+        "potential-runtime-dependency"
+      ],
+      "count": 7,
+      "review": "historical-variant-candidate-not-yet-excluded"
+    },
+    {
+      "path": "me/index_v3",
+      "categories": [
+        "source-reference-review",
+        "potential-runtime-dependency"
+      ],
+      "count": 7,
+      "review": "historical-variant-candidate-not-yet-excluded"
+    },
+    {
+      "path": "me/index_v7",
+      "categories": [
+        "source-reference-review",
+        "potential-runtime-dependency"
+      ],
+      "count": 8,
+      "review": "historical-variant-candidate-not-yet-excluded"
+    },
+    {
+      "path": "me/index_v8 fix share link",
+      "categories": [
+        "source-reference-review",
+        "potential-runtime-dependency"
+      ],
+      "count": 9,
+      "review": "historical-variant-candidate-not-yet-excluded"
+    },
+    {
+      "path": "post/01index.html",
+      "categories": [
+        "source-reference-review",
+        "potential-runtime-dependency"
+      ],
+      "count": 10,
+      "review": "historical-variant-candidate-not-yet-excluded"
+    },
+    {
+      "path": "post/index---------final--error.html",
+      "categories": [
+        "source-reference-review",
+        "potential-runtime-dependency"
+      ],
+      "count": 11,
+      "review": "historical-variant-candidate-not-yet-excluded"
+    },
+    {
+      "path": "post/index---remove refresh skeleton-still work",
+      "categories": [
+        "source-reference-review",
+        "potential-runtime-dependency"
+      ],
+      "count": 10,
+      "review": "historical-variant-candidate-not-yet-excluded"
+    },
+    {
+      "path": "post/index-add-search",
+      "categories": [
+        "source-reference-review",
+        "potential-runtime-dependency"
+      ],
+      "count": 9,
+      "review": "historical-variant-candidate-not-yet-excluded"
+    },
+    {
+      "path": "post/index-added multi audio and",
+      "categories": [
+        "source-reference-review",
+        "potential-runtime-dependency"
+      ],
+      "count": 9,
+      "review": "historical-variant-candidate-not-yet-excluded"
+    },
+    {
+      "path": "post/index-added restore deleted",
+      "categories": [
+        "source-reference-review",
+        "potential-runtime-dependency"
+      ],
+      "count": 9,
+      "review": "historical-variant-candidate-not-yet-excluded"
+    },
+    {
+      "path": "post/index-added restore fature",
+      "categories": [
+        "source-reference-review",
+        "potential-runtime-dependency"
+      ],
+      "count": 9,
+      "review": "historical-variant-candidate-not-yet-excluded"
+    },
+    {
+      "path": "post/index-added search feature and audio multi",
+      "categories": [
+        "source-reference-review",
+        "potential-runtime-dependency"
+      ],
+      "count": 9,
+      "review": "historical-variant-candidate-not-yet-excluded"
+    },
+    {
+      "path": "post/index-before-add-multi-audio",
+      "categories": [
+        "source-reference-review",
+        "potential-runtime-dependency"
+      ],
+      "count": 9,
+      "review": "historical-variant-candidate-not-yet-excluded"
+    },
+    {
+      "path": "post/index-before-add-upload-drag-drop-file.html",
+      "categories": [
+        "source-reference-review",
+        "potential-runtime-dependency"
+      ],
+      "count": 10,
+      "review": "historical-variant-candidate-not-yet-excluded"
+    },
+    {
+      "path": "post/index-fixed audio control lockscreen- worked",
+      "categories": [
+        "source-reference-review",
+        "potential-runtime-dependency"
+      ],
+      "count": 11,
+      "review": "historical-variant-candidate-not-yet-excluded"
+    },
+    {
+      "path": "post/index-update restore",
+      "categories": [
+        "source-reference-review",
+        "potential-runtime-dependency"
+      ],
+      "count": 9,
+      "review": "historical-variant-candidate-not-yet-excluded"
+    },
+    {
+      "path": "post/index-update-share-can-set-audio-public",
+      "categories": [
+        "source-reference-review",
+        "potential-runtime-dependency"
+      ],
+      "count": 9,
+      "review": "historical-variant-candidate-not-yet-excluded"
+    },
+    {
+      "path": "post/index-updated shared can play audio by set public audio",
+      "categories": [
+        "source-reference-review",
+        "potential-runtime-dependency"
+      ],
+      "count": 9,
+      "review": "historical-variant-candidate-not-yet-excluded"
+    },
+    {
+      "path": "post/index_add upload image and audio and storage",
+      "categories": [
+        "source-reference-review",
+        "potential-runtime-dependency"
+      ],
+      "count": 9,
+      "review": "historical-variant-candidate-not-yet-excluded"
+    },
+    {
+      "path": "post/index_v2-final-before add upload image feature",
+      "categories": [
+        "source-reference-review",
+        "potential-runtime-dependency"
+      ],
+      "count": 9,
+      "review": "historical-variant-candidate-not-yet-excluded"
+    },
+    {
+      "path": "post/index_v3-added upload image and add storage able",
+      "categories": [
+        "source-reference-review",
+        "potential-runtime-dependency"
+      ],
+      "count": 9,
+      "review": "historical-variant-candidate-not-yet-excluded"
+    },
+    {
+      "path": "posts/1index.html",
+      "categories": [
+        "source-reference-review",
+        "potential-runtime-dependency"
+      ],
+      "count": 9,
+      "review": "historical-variant-candidate-not-yet-excluded"
+    },
+    {
+      "path": "posts/off_index.html",
+      "categories": [
+        "source-reference-review",
+        "potential-runtime-dependency"
+      ],
+      "count": 10,
+      "review": "historical-variant-candidate-not-yet-excluded"
+    },
+    {
+      "path": "posts/zindex.html",
+      "categories": [
+        "source-reference-review",
+        "potential-runtime-dependency"
+      ],
+      "count": 11,
+      "review": "historical-variant-candidate-not-yet-excluded"
+    },
+    {
+      "path": "postsermon/index--not yet add search feature",
+      "categories": [
+        "source-reference-review",
+        "potential-runtime-dependency"
+      ],
+      "count": 9,
+      "review": "historical-variant-candidate-not-yet-excluded"
+    },
+    {
+      "path": "postsermon/index-add file upload and add storage",
+      "categories": [
+        "source-reference-review",
+        "potential-runtime-dependency"
+      ],
+      "count": 9,
+      "review": "historical-variant-candidate-not-yet-excluded"
+    },
+    {
+      "path": "postsermon/index-added upload image feature and storage",
+      "categories": [
+        "source-reference-review",
+        "potential-runtime-dependency"
+      ],
+      "count": 9,
+      "review": "historical-variant-candidate-not-yet-excluded"
+    },
+    {
+      "path": "postsermon/index-update-view-realcount-seen",
+      "categories": [
+        "source-reference-review",
+        "potential-runtime-dependency"
+      ],
+      "count": 7,
+      "review": "historical-variant-candidate-not-yet-excluded"
+    },
+    {
+      "path": "postsermon/index-v17-add-multi-audio-storage",
+      "categories": [
+        "potential-runtime-dependency",
+        "source-reference-review"
+      ],
+      "count": 5,
+      "review": "historical-variant-candidate-not-yet-excluded"
+    },
+    {
+      "path": "postsermon/index-v22-add-3dot-show-hide-pending-allow",
+      "categories": [
+        "potential-runtime-dependency",
+        "source-reference-review"
+      ],
+      "count": 4,
+      "review": "historical-variant-candidate-not-yet-excluded"
+    },
+    {
+      "path": "postsermon/index-v35-add-block",
+      "categories": [
+        "source-reference-review",
+        "potential-runtime-dependency"
+      ],
+      "count": 9,
+      "review": "historical-variant-candidate-not-yet-excluded"
+    },
+    {
+      "path": "postsermon/index.V12_addseenavatar",
+      "categories": [
+        "potential-runtime-dependency",
+        "source-reference-review"
+      ],
+      "count": 4,
+      "review": "historical-variant-candidate-not-yet-excluded"
+    },
+    {
+      "path": "postsermon/index._V34-add-heart-and-ripple animation",
+      "categories": [
+        "source-reference-review",
+        "potential-runtime-dependency"
+      ],
+      "count": 8,
+      "review": "historical-variant-candidate-not-yet-excluded"
+    },
+    {
+      "path": "postsermon/index_20-update-user-list.",
+      "categories": [
+        "potential-runtime-dependency",
+        "source-reference-review"
+      ],
+      "count": 5,
+      "review": "historical-variant-candidate-not-yet-excluded"
+    },
+    {
+      "path": "postsermon/index_V-before add upload feature",
+      "categories": [
+        "source-reference-review",
+        "potential-runtime-dependency"
+      ],
+      "count": 9,
+      "review": "historical-variant-candidate-not-yet-excluded"
+    },
+    {
+      "path": "postsermon/index_V10",
+      "categories": [
+        "potential-runtime-dependency",
+        "source-reference-review"
+      ],
+      "count": 4,
+      "review": "historical-variant-candidate-not-yet-excluded"
+    },
+    {
+      "path": "postsermon/index_V11",
+      "categories": [
+        "potential-runtime-dependency",
+        "source-reference-review"
+      ],
+      "count": 4,
+      "review": "historical-variant-candidate-not-yet-excluded"
+    },
+    {
+      "path": "postsermon/index_V13-seenadded",
+      "categories": [
+        "potential-runtime-dependency",
+        "source-reference-review"
+      ],
+      "count": 4,
+      "review": "historical-variant-candidate-not-yet-excluded"
+    },
+    {
+      "path": "postsermon/index_V14_add-follower-and-remove-email-address",
+      "categories": [
+        "potential-runtime-dependency",
+        "source-reference-review"
+      ],
+      "count": 4,
+      "review": "historical-variant-candidate-not-yet-excluded"
+    },
+    {
+      "path": "postsermon/index_V15-black-backgroundcolork-image",
+      "categories": [
+        "potential-runtime-dependency",
+        "source-reference-review"
+      ],
+      "count": 4,
+      "review": "historical-variant-candidate-not-yet-excluded"
+    },
+    {
+      "path": "postsermon/index_V21-add delete permenant",
+      "categories": [
+        "potential-runtime-dependency",
+        "source-reference-review"
+      ],
+      "count": 5,
+      "review": "historical-variant-candidate-not-yet-excluded"
+    },
+    {
+      "path": "postsermon/index_V23-fixed-image-glitch-with-realtimedatabase-and add read-unread",
+      "categories": [
+        "potential-runtime-dependency",
+        "source-reference-review"
+      ],
+      "count": 4,
+      "review": "historical-variant-candidate-not-yet-excluded"
+    },
+    {
+      "path": "postsermon/index_V24-remove-audiobar-if nosound",
+      "categories": [
+        "potential-runtime-dependency",
+        "source-reference-review"
+      ],
+      "count": 4,
+      "review": "historical-variant-candidate-not-yet-excluded"
+    },
+    {
+      "path": "postsermon/index_V25-hide-unfollow-notifi",
+      "categories": [
+        "potential-runtime-dependency",
+        "source-reference-review"
+      ],
+      "count": 4,
+      "review": "historical-variant-candidate-not-yet-excluded"
+    },
+    {
+      "path": "postsermon/index_V3",
+      "categories": [
+        "potential-runtime-dependency",
+        "source-reference-review"
+      ],
+      "count": 2,
+      "review": "historical-variant-candidate-not-yet-excluded"
+    },
+    {
+      "path": "postsermon/index_V31-add-online-and-real-countview",
+      "categories": [
+        "source-reference-review",
+        "potential-runtime-dependency"
+      ],
+      "count": 7,
+      "review": "historical-variant-candidate-not-yet-excluded"
+    },
+    {
+      "path": "postsermon/index_V34-before added block user",
+      "categories": [
+        "source-reference-review",
+        "potential-runtime-dependency"
+      ],
+      "count": 10,
+      "review": "historical-variant-candidate-not-yet-excluded"
+    },
+    {
+      "path": "postsermon/index_V35-update like notification double",
+      "categories": [
+        "source-reference-review",
+        "potential-runtime-dependency"
+      ],
+      "count": 8,
+      "review": "historical-variant-candidate-not-yet-excluded"
+    },
+    {
+      "path": "postsermon/index_V37-share",
+      "categories": [
+        "source-reference-review",
+        "potential-runtime-dependency"
+      ],
+      "count": 10,
+      "review": "historical-variant-candidate-not-yet-excluded"
+    },
+    {
+      "path": "postsermon/index_V4",
+      "categories": [
+        "potential-runtime-dependency",
+        "source-reference-review"
+      ],
+      "count": 4,
+      "review": "historical-variant-candidate-not-yet-excluded"
+    },
+    {
+      "path": "postsermon/index_V6",
+      "categories": [
+        "potential-runtime-dependency",
+        "source-reference-review"
+      ],
+      "count": 4,
+      "review": "historical-variant-candidate-not-yet-excluded"
+    },
+    {
+      "path": "postsermon/index_V7",
+      "categories": [
+        "potential-runtime-dependency",
+        "source-reference-review"
+      ],
+      "count": 4,
+      "review": "historical-variant-candidate-not-yet-excluded"
+    },
+    {
+      "path": "postsermon/index_V8",
+      "categories": [
+        "potential-runtime-dependency",
+        "source-reference-review"
+      ],
+      "count": 4,
+      "review": "historical-variant-candidate-not-yet-excluded"
+    },
+    {
+      "path": "postsermon/index__22 notification-read-undread",
+      "categories": [
+        "potential-runtime-dependency",
+        "source-reference-review"
+      ],
+      "count": 4,
+      "review": "historical-variant-candidate-not-yet-excluded"
+    },
+    {
+      "path": "postsermon/index__fix-audiostopwhen-click-follow",
+      "categories": [
+        "potential-runtime-dependency",
+        "source-reference-review"
+      ],
+      "count": 4,
+      "review": "historical-variant-candidate-not-yet-excluded"
+    },
+    {
+      "path": "postsermon/index_add-follow-icon+",
+      "categories": [
+        "potential-runtime-dependency",
+        "source-reference-review"
+      ],
+      "count": 4,
+      "review": "historical-variant-candidate-not-yet-excluded"
+    },
+    {
+      "path": "postsermon/index_before-add-multi-audio",
+      "categories": [
+        "source-reference-review",
+        "potential-runtime-dependency"
+      ],
+      "count": 9,
+      "review": "historical-variant-candidate-not-yet-excluded"
+    },
+    {
+      "path": "postsermon/index_hide-notifi-when-unfollow",
+      "categories": [
+        "potential-runtime-dependency",
+        "source-reference-review"
+      ],
+      "count": 4,
+      "review": "historical-variant-candidate-not-yet-excluded"
+    },
+    {
+      "path": "postsermon/index_v1",
+      "categories": [
+        "potential-runtime-dependency",
+        "source-reference-review"
+      ],
+      "count": 2,
+      "review": "historical-variant-candidate-not-yet-excluded"
+    },
+    {
+      "path": "postsermon/index_v12",
+      "categories": [
+        "potential-runtime-dependency",
+        "source-reference-review"
+      ],
+      "count": 4,
+      "review": "historical-variant-candidate-not-yet-excluded"
+    },
+    {
+      "path": "postsermon/index_v13_notification-new-post",
+      "categories": [
+        "potential-runtime-dependency",
+        "source-reference-review"
+      ],
+      "count": 4,
+      "review": "historical-variant-candidate-not-yet-excluded"
+    },
+    {
+      "path": "postsermon/index_v14_add-followback-and-can-visit profile",
+      "categories": [
+        "potential-runtime-dependency",
+        "source-reference-review"
+      ],
+      "count": 4,
+      "review": "historical-variant-candidate-not-yet-excluded"
+    },
+    {
+      "path": "postsermon/index_v16-glassy follow btn",
+      "categories": [
+        "potential-runtime-dependency",
+        "source-reference-review"
+      ],
+      "count": 4,
+      "review": "historical-variant-candidate-not-yet-excluded"
+    },
+    {
+      "path": "postsermon/index_v18_fix-follow btn",
+      "categories": [
+        "potential-runtime-dependency",
+        "source-reference-review"
+      ],
+      "count": 5,
+      "review": "historical-variant-candidate-not-yet-excluded"
+    },
+    {
+      "path": "postsermon/index_v19-fix-follow icon inline with user name",
+      "categories": [
+        "potential-runtime-dependency",
+        "source-reference-review"
+      ],
+      "count": 5,
+      "review": "historical-variant-candidate-not-yet-excluded"
+    },
+    {
+      "path": "postsermon/index_v2",
+      "categories": [
+        "potential-runtime-dependency",
+        "source-reference-review"
+      ],
+      "count": 2,
+      "review": "historical-variant-candidate-not-yet-excluded"
+    },
+    {
+      "path": "postsermon/index_v24-add-modern-unread-notifi",
+      "categories": [
+        "potential-runtime-dependency",
+        "source-reference-review"
+      ],
+      "count": 4,
+      "review": "historical-variant-candidate-not-yet-excluded"
+    },
+    {
+      "path": "postsermon/index_v26",
+      "categories": [
+        "potential-runtime-dependency",
+        "source-reference-review"
+      ],
+      "count": 4,
+      "review": "historical-variant-candidate-not-yet-excluded"
+    },
+    {
+      "path": "postsermon/index_v26_Audio progress fill now has a smooth blue light animation",
+      "categories": [
+        "potential-runtime-dependency",
+        "source-reference-review"
+      ],
+      "count": 4,
+      "review": "historical-variant-candidate-not-yet-excluded"
+    },
+    {
+      "path": "postsermon/index_v27-add-fav-and-profile-setting",
+      "categories": [
+        "source-reference-review",
+        "potential-runtime-dependency"
+      ],
+      "count": 6,
+      "review": "historical-variant-candidate-not-yet-excluded"
+    },
+    {
+      "path": "postsermon/index_v27-share-count-and-audiotools",
+      "categories": [
+        "potential-runtime-dependency",
+        "source-reference-review"
+      ],
+      "count": 4,
+      "review": "historical-variant-candidate-not-yet-excluded"
+    },
+    {
+      "path": "postsermon/index_v28-update-saved-hover",
+      "categories": [
+        "source-reference-review",
+        "potential-runtime-dependency"
+      ],
+      "count": 6,
+      "review": "historical-variant-candidate-not-yet-excluded"
+    },
+    {
+      "path": "postsermon/index_v28_add-saved-and-fav-icon",
+      "categories": [
+        "source-reference-review",
+        "potential-runtime-dependency"
+      ],
+      "count": 6,
+      "review": "historical-variant-candidate-not-yet-excluded"
+    },
+    {
+      "path": "postsermon/index_v29 add more tab in create post.",
+      "categories": [
+        "source-reference-review",
+        "potential-runtime-dependency"
+      ],
+      "count": 6,
+      "review": "historical-variant-candidate-not-yet-excluded"
+    },
+    {
+      "path": "postsermon/index_v30-update-add-upgrade-tab",
+      "categories": [
+        "source-reference-review",
+        "potential-runtime-dependency"
+      ],
+      "count": 6,
+      "review": "historical-variant-candidate-not-yet-excluded"
+    },
+    {
+      "path": "postsermon/index_v31-add-online",
+      "categories": [
+        "source-reference-review",
+        "potential-runtime-dependency"
+      ],
+      "count": 7,
+      "review": "historical-variant-candidate-not-yet-excluded"
+    },
+    {
+      "path": "postsermon/index_v32-before-add-date",
+      "categories": [
+        "source-reference-review",
+        "potential-runtime-dependency"
+      ],
+      "count": 7,
+      "review": "historical-variant-candidate-not-yet-excluded"
+    },
+    {
+      "path": "postsermon/index_v33_upgradshare",
+      "categories": [
+        "source-reference-review",
+        "potential-runtime-dependency"
+      ],
+      "count": 8,
+      "review": "historical-variant-candidate-not-yet-excluded"
+    },
+    {
+      "path": "postsermon/index_v39-added",
+      "categories": [
+        "source-reference-review",
+        "potential-runtime-dependency"
+      ],
+      "count": 9,
+      "review": "historical-variant-candidate-not-yet-excluded"
+    },
+    {
+      "path": "postsermon/index_v5",
+      "categories": [
+        "potential-runtime-dependency",
+        "source-reference-review"
+      ],
+      "count": 4,
+      "review": "historical-variant-candidate-not-yet-excluded"
+    },
+    {
+      "path": "postsermon/index_v9",
+      "categories": [
+        "potential-runtime-dependency",
+        "source-reference-review"
+      ],
+      "count": 4,
+      "review": "historical-variant-candidate-not-yet-excluded"
+    },
+    {
+      "path": "postsermon/index_vbefore added upload feature",
+      "categories": [
+        "source-reference-review",
+        "potential-runtime-dependency"
+      ],
+      "count": 9,
+      "review": "historical-variant-candidate-not-yet-excluded"
+    },
+    {
+      "path": "prayinfo2/assets/QT/backup/index.html",
+      "categories": [
+        "potential-runtime-dependency"
+      ],
+      "count": 1,
+      "review": "historical-variant-candidate-not-yet-excluded"
+    },
+    {
+      "path": "qt/off-index.html",
+      "categories": [
+        "source-reference-review"
+      ],
+      "count": 2,
+      "review": "historical-variant-candidate-not-yet-excluded"
+    },
+    {
+      "path": "qt/v1--index.html",
+      "categories": [
+        "source-reference-review"
+      ],
+      "count": 1,
+      "review": "historical-variant-candidate-not-yet-excluded"
+    },
+    {
+      "path": "qt/v10_index.html",
+      "categories": [
+        "potential-runtime-dependency"
+      ],
+      "count": 1,
+      "review": "historical-variant-candidate-not-yet-excluded"
+    },
+    {
+      "path": "qt/v11_index.html",
+      "categories": [
+        "potential-runtime-dependency"
+      ],
+      "count": 1,
+      "review": "historical-variant-candidate-not-yet-excluded"
+    },
+    {
+      "path": "qt/v12_index.html",
+      "categories": [
+        "potential-runtime-dependency"
+      ],
+      "count": 1,
+      "review": "historical-variant-candidate-not-yet-excluded"
+    },
+    {
+      "path": "qt/v13_index.html",
+      "categories": [
+        "potential-runtime-dependency"
+      ],
+      "count": 1,
+      "review": "historical-variant-candidate-not-yet-excluded"
+    },
+    {
+      "path": "qt/v14_index.html",
+      "categories": [
+        "potential-runtime-dependency"
+      ],
+      "count": 1,
+      "review": "historical-variant-candidate-not-yet-excluded"
+    },
+    {
+      "path": "qt/v15_index.html",
+      "categories": [
+        "potential-runtime-dependency"
+      ],
+      "count": 1,
+      "review": "historical-variant-candidate-not-yet-excluded"
+    },
+    {
+      "path": "qt/v16_index.html",
+      "categories": [
+        "potential-runtime-dependency"
+      ],
+      "count": 1,
+      "review": "historical-variant-candidate-not-yet-excluded"
+    },
+    {
+      "path": "qt/v17_index",
+      "categories": [
+        "source-reference-review"
+      ],
+      "count": 1,
+      "review": "historical-variant-candidate-not-yet-excluded"
+    },
+    {
+      "path": "qt/v1index - Copy.html",
+      "categories": [
+        "source-reference-review"
+      ],
+      "count": 1,
+      "review": "historical-variant-candidate-not-yet-excluded"
+    },
+    {
+      "path": "qt/v3index - Copy.html",
+      "categories": [
+        "potential-runtime-dependency"
+      ],
+      "count": 1,
+      "review": "historical-variant-candidate-not-yet-excluded"
+    },
+    {
+      "path": "qt/v4index - Copy.html",
+      "categories": [
+        "potential-runtime-dependency"
+      ],
+      "count": 1,
+      "review": "historical-variant-candidate-not-yet-excluded"
+    },
+    {
+      "path": "qt/v5index - Copy.html",
+      "categories": [
+        "potential-runtime-dependency"
+      ],
+      "count": 1,
+      "review": "historical-variant-candidate-not-yet-excluded"
+    },
+    {
+      "path": "qt/v6index - Copy.html",
+      "categories": [
+        "potential-runtime-dependency"
+      ],
+      "count": 1,
+      "review": "historical-variant-candidate-not-yet-excluded"
+    },
+    {
+      "path": "qt/v7-workedindex.html",
+      "categories": [
+        "potential-runtime-dependency"
+      ],
+      "count": 1,
+      "review": "historical-variant-candidate-not-yet-excluded"
+    },
+    {
+      "path": "qt/v8_index.html",
+      "categories": [
+        "potential-runtime-dependency"
+      ],
+      "count": 1,
+      "review": "historical-variant-candidate-not-yet-excluded"
+    },
+    {
+      "path": "qt/v9_index.html",
+      "categories": [
+        "potential-runtime-dependency"
+      ],
+      "count": 2,
+      "review": "historical-variant-candidate-not-yet-excluded"
+    },
+    {
+      "path": "sundaykidpro/ADMIN-USERS-APPROVAL.md",
+      "categories": [
+        "documentation-review"
+      ],
+      "count": 1,
+      "review": "documentation-preserve-review-before-use"
+    },
+    {
+      "path": "sundaykidpro/README-UPGRADE.md",
+      "categories": [
+        "documentation-review"
+      ],
+      "count": 1,
+      "review": "documentation-preserve-review-before-use"
+    },
+    {
+      "path": "sundaykidpro/RESTORE-INFO.md",
+      "categories": [
+        "documentation-review"
+      ],
+      "count": 3,
+      "review": "documentation-preserve-review-before-use"
+    },
+    {
+      "path": "tahoe84/effect/README-TAHOE.md",
+      "categories": [
+        "documentation-review"
+      ],
+      "count": 1,
+      "review": "documentation-preserve-review-before-use"
+    },
+    {
+      "path": "tahoe84/index.html",
+      "categories": [
+        "source-reference-review"
+      ],
+      "count": 1,
+      "review": "source-correction-committed"
+    },
+    {
+      "path": "test/index.html",
+      "categories": [
+        "source-reference-review",
+        "potential-runtime-dependency"
+      ],
+      "count": 11,
+      "review": "source-correction-committed"
+    }
+  ]
+}
