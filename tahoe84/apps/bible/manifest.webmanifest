@@ -20,18 +20,5 @@
       "purpose": "any maskable"
     }
   ],
-  "shortcuts": [
-    {
-      "name": "PowerSlide",
-      "url": "../powerslide/",
-      "icons": [
-        {
-          "src": "../../assets/icon-192.png",
-          "sizes": "192x192",
-          "type": "image/png"
-        }
-      ]
-    }
-  ],
   "scope": "./"
 }
