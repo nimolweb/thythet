@@ -9307,7 +9307,7 @@
 
               <div class="top-info">
                 <div class="profile" data-profile-uid="${escapeHTML(post.authorUid || "")}">
-                  <div class="avatar"><img src="${escapeHTML(firstAvatar)}" alt="" referrerpolicy="no-referrer"></div>
+                  <div class="avatar">${safeImageTag(firstAvatar)}</div>
                   <div class="meta">
                     <div class="name-row">
                       <div class="name">${escapeHTML(post.authorName || "Church Member")}</div>
