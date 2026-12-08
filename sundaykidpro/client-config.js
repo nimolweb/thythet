@@ -14,7 +14,7 @@ export const firebaseConfig=Object.freeze({
   appId:"1:855692058999:web:b3c41eae77488670b50172"
 });
 export const clientDeployment=Object.freeze({
-  siteUrls:["https://thythet.com/sundaykidpro/","https://www.thythet.com/sundaykidpro/"]
+  siteUrls:["https://nimolweb.github.io/thythet/sundaykidpro/"]
 });
 // Deployment safety guard; Firebase RTDB/Storage security rules are STILL required.
 export function enforceClientDeployment(){
@@ -25,8 +25,7 @@ export function enforceClientDeployment(){
   const cfg=firebaseConfig;
   const valid=["apiKey","authDomain","databaseURL","projectId","appId"].every(k=>
     typeof cfg[k]==="string"&&cfg[k].trim()&&!/YOUR_|REPLACE_|CHANGE_ME/.test(cfg[k]));
-  const originalSite=["https://thythet.com/sundaykidpro/","https://www.thythet.com/sundaykidpro/"].includes(deployedBase);
-  const blocked=!expected||!valid||(!originalSite&&cfg.projectId==="sunday-school-system-7f1f8");
+  const blocked=!expected||!valid||cfg.projectId==="sunday-school-system-7f1f8";
   if(!blocked)return;
   const box=document.createElement("main");
   box.style.cssText="max-width:570px;margin:10vh auto;padding:28px;border:1px solid #cbd5e1;border-radius:18px;font:16px/1.6 system-ui,sans-serif;background:#fff;color:#15243a";
