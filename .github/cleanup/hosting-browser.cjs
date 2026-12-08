@@ -37,7 +37,8 @@ const blocked=new Set(),missing=new Set();
    try{const r=await page.goto(origin+base+route,{waitUntil:'domcontentloaded',timeout:20000});await page.waitForTimeout(500);report.browserPages.push({route,status:r?.status(),finalPath:new URL(page.url()).pathname,title:await page.title()});}catch(e){report.browserPages.push({route,error:String(e.message).split('\n')[0]});}finally{await page.close();}
   }
   await ctx.close();
-  for(const app of ['tahoe84/','bibleapp/web/']){
+  const apps=[...tracked].filter(p=>/(^|\/)sw\.js$/.test(p)&&!p.startsWith('powerslidesuper/')&&!p.startsWith('tahoe83/')).map(p=>p.replace(/sw\.js$/,''));
+  for(const app of apps){
    const c=await browser.newContext({serviceWorkers:'allow'}),p=await c.newPage();
    try{
     await p.goto(origin+base+app+'__hosting_probe.html');
@@ -59,5 +60,6 @@ const blocked=new Set(),missing=new Set();
  }
  assert(report.routes.every(x=>x.status===200),'Missing local entry route(s)');
  assert(report.browserPages.every(x=>!x.error&&x.status===200&&x.finalPath.startsWith(base)),'Browser route failure');
- assert(report.offline.length===2&&report.offline.every(x=>x.passed),'Offline shell test failed');
+ assert(report.missingLocal.length===0,'Missing local browser assets: '+report.missingLocal.join(', '));
+ assert(report.offline.length>0&&report.offline.every(x=>x.passed),'Offline shell test failed');
 })().catch(e=>{console.error(e);process.exitCode=1;});
