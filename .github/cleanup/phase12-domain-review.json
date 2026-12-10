@@ -4,16 +4,17 @@
   "originalReferenceFiles": 165,
   "baselineReferenceFiles": 161,
   "counts": {
-    "historical-variant-candidate-not-yet-excluded": 130,
+    "historical-variant-excluded-verified-404": 130,
     "documentation-preserve-review-before-use": 19,
     "branding-attribution-preserve": 2,
-    "source-correction-committed": 10
+    "source-correction-verified-absent": 10
   },
   "limitations": [
-    "Historical variants classified by path naming, not proven unreachable. Do not publish those variants before verifying or excluding them.",
+    "Hosting domain classification covers scanned text only; 620 binary/large/non-UTF8 files skipped in hosting scan.",
+    "130 archive sources preserved and HTTP 404 certified in local Jekyll build, not deployed.",
     "Documentation and attribution preserved; review setup instructions before use.",
-    "Source corrections committed but require new CI verification.",
-    "Original cloud service IDs require separate migration; no cloud calls or deployment authorized."
+    "Original cloud service IDs require separate migration; no cloud calls or deployment authorized.",
+    "Browser regression uses a static project-base server with external network blocked, separate from production-style archive certification."
   ],
   "files": [
     {
@@ -22,7 +23,8 @@
         "potential-runtime-dependency"
       ],
       "count": 1,
-      "review": "historical-variant-candidate-not-yet-excluded"
+      "review": "historical-variant-excluded-verified-404",
+      "latestReferenceCount": 1
     },
     {
       "path": "ListentotheWord/index-16.html",
@@ -31,7 +33,8 @@
         "source-reference-review"
       ],
       "count": 12,
-      "review": "historical-variant-candidate-not-yet-excluded"
+      "review": "historical-variant-excluded-verified-404",
+      "latestReferenceCount": 12
     },
     {
       "path": "ListentotheWord/index-live15.html",
@@ -40,7 +43,8 @@
         "source-reference-review"
       ],
       "count": 10,
-      "review": "historical-variant-candidate-not-yet-excluded"
+      "review": "historical-variant-excluded-verified-404",
+      "latestReferenceCount": 10
     },
     {
       "path": "ListentotheWord/v17_ស្ដាប់ព្រះបន្ទូលindex.html",
@@ -49,7 +53,8 @@
         "source-reference-review"
       ],
       "count": 12,
-      "review": "historical-variant-candidate-not-yet-excluded"
+      "review": "historical-variant-excluded-verified-404",
+      "latestReferenceCount": 12
     },
     {
       "path": "account/STUDIO-README.md",
@@ -58,7 +63,8 @@
         "possible-attribution"
       ],
       "count": 3,
-      "review": "documentation-preserve-review-before-use"
+      "review": "documentation-preserve-review-before-use",
+      "latestReferenceCount": 3
     },
     {
       "path": "account/index.html",
@@ -66,7 +72,8 @@
         "source-reference-review"
       ],
       "count": 4,
-      "review": "branding-attribution-preserve"
+      "review": "branding-attribution-preserve",
+      "latestReferenceCount": 4
     },
     {
       "path": "account/studio.js",
@@ -74,7 +81,8 @@
         "potential-runtime-dependency"
       ],
       "count": 1,
-      "review": "source-correction-committed"
+      "review": "source-correction-verified-absent",
+      "latestReferenceCount": 0
     },
     {
       "path": "analytic/index.html",
@@ -82,7 +90,8 @@
         "source-reference-review"
       ],
       "count": 1,
-      "review": "branding-attribution-preserve"
+      "review": "branding-attribution-preserve",
+      "latestReferenceCount": 1
     },
     {
       "path": "assets/old-index.html",
@@ -90,7 +99,8 @@
         "potential-runtime-dependency"
       ],
       "count": 1,
-      "review": "historical-variant-candidate-not-yet-excluded"
+      "review": "historical-variant-excluded-verified-404",
+      "latestReferenceCount": 1
     },
     {
       "path": "bibleapp/firebase/SETUP.md",
@@ -98,7 +108,8 @@
         "documentation-review"
       ],
       "count": 2,
-      "review": "documentation-preserve-review-before-use"
+      "review": "documentation-preserve-review-before-use",
+      "latestReferenceCount": 2
     },
     {
       "path": "chat/off-index.html",
@@ -106,7 +117,8 @@
         "potential-runtime-dependency"
       ],
       "count": 1,
-      "review": "historical-variant-candidate-not-yet-excluded"
+      "review": "historical-variant-excluded-verified-404",
+      "latestReferenceCount": 1
     },
     {
       "path": "chat/old-index.html",
@@ -114,7 +126,8 @@
         "potential-runtime-dependency"
       ],
       "count": 1,
-      "review": "historical-variant-candidate-not-yet-excluded"
+      "review": "historical-variant-excluded-verified-404",
+      "latestReferenceCount": 1
     },
     {
       "path": "faster/V2 index.html",
@@ -123,7 +136,8 @@
         "potential-runtime-dependency"
       ],
       "count": 11,
-      "review": "historical-variant-candidate-not-yet-excluded"
+      "review": "historical-variant-excluded-verified-404",
+      "latestReferenceCount": 11
     },
     {
       "path": "faster/v1_index.html",
@@ -132,7 +146,8 @@
         "potential-runtime-dependency"
       ],
       "count": 11,
-      "review": "historical-variant-candidate-not-yet-excluded"
+      "review": "historical-variant-excluded-verified-404",
+      "latestReferenceCount": 11
     },
     {
       "path": "kid/ADMIN-USERS-APPROVAL.md",
@@ -140,7 +155,8 @@
         "documentation-review"
       ],
       "count": 1,
-      "review": "documentation-preserve-review-before-use"
+      "review": "documentation-preserve-review-before-use",
+      "latestReferenceCount": 1
     },
     {
       "path": "kid/README-UPGRADE.md",
@@ -148,7 +164,8 @@
         "documentation-review"
       ],
       "count": 1,
-      "review": "documentation-preserve-review-before-use"
+      "review": "documentation-preserve-review-before-use",
+      "latestReferenceCount": 1
     },
     {
       "path": "kid/RESTORE-INFO.md",
@@ -156,7 +173,8 @@
         "documentation-review"
       ],
       "count": 3,
-      "review": "documentation-preserve-review-before-use"
+      "review": "documentation-preserve-review-before-use",
+      "latestReferenceCount": 3
     },
     {
       "path": "kid/chat/index.html",
@@ -164,7 +182,8 @@
         "potential-runtime-dependency"
       ],
       "count": 1,
-      "review": "source-correction-committed"
+      "review": "source-correction-verified-absent",
+      "latestReferenceCount": 0
     },
     {
       "path": "kid2/README-UPGRADE.md",
@@ -172,7 +191,8 @@
         "documentation-review"
       ],
       "count": 1,
-      "review": "documentation-preserve-review-before-use"
+      "review": "documentation-preserve-review-before-use",
+      "latestReferenceCount": 1
     },
     {
       "path": "kid2/chat/index.html",
@@ -180,7 +200,8 @@
         "potential-runtime-dependency"
       ],
       "count": 1,
-      "review": "source-correction-committed"
+      "review": "source-correction-verified-absent",
+      "latestReferenceCount": 0
     },
     {
       "path": "kid2pro/ADMIN-USERS-APPROVAL.md",
@@ -188,7 +209,8 @@
         "documentation-review"
       ],
       "count": 1,
-      "review": "documentation-preserve-review-before-use"
+      "review": "documentation-preserve-review-before-use",
+      "latestReferenceCount": 1
     },
     {
       "path": "kid2pro/README-UPGRADE.md",
@@ -196,7 +218,8 @@
         "documentation-review"
       ],
       "count": 1,
-      "review": "documentation-preserve-review-before-use"
+      "review": "documentation-preserve-review-before-use",
+      "latestReferenceCount": 1
     },
     {
       "path": "kid2pro/RESTORE-INFO.md",
@@ -204,7 +227,8 @@
         "documentation-review"
       ],
       "count": 3,
-      "review": "documentation-preserve-review-before-use"
+      "review": "documentation-preserve-review-before-use",
+      "latestReferenceCount": 3
     },
     {
       "path": "kid2pro/chat/index.html",
@@ -212,7 +236,8 @@
         "potential-runtime-dependency"
       ],
       "count": 1,
-      "review": "source-correction-committed"
+      "review": "source-correction-verified-absent",
+      "latestReferenceCount": 0
     },
     {
       "path": "kid3/chat/index.html",
@@ -220,7 +245,8 @@
         "potential-runtime-dependency"
       ],
       "count": 1,
-      "review": "source-correction-committed"
+      "review": "source-correction-verified-absent",
+      "latestReferenceCount": 0
     },
     {
       "path": "kid3pro/ADMIN-USERS-APPROVAL.md",
@@ -228,7 +254,8 @@
         "documentation-review"
       ],
       "count": 1,
-      "review": "documentation-preserve-review-before-use"
+      "review": "documentation-preserve-review-before-use",
+      "latestReferenceCount": 1
     },
     {
       "path": "kid3pro/README-UPGRADE.md",
@@ -236,7 +263,8 @@
         "documentation-review"
       ],
       "count": 1,
-      "review": "documentation-preserve-review-before-use"
+      "review": "documentation-preserve-review-before-use",
+      "latestReferenceCount": 1
     },
     {
       "path": "kid3pro/RESTORE-INFO.md",
@@ -244,7 +272,8 @@
         "documentation-review"
       ],
       "count": 3,
-      "review": "documentation-preserve-review-before-use"
+      "review": "documentation-preserve-review-before-use",
+      "latestReferenceCount": 3
     },
     {
       "path": "kid3pro/chat/index.html",
@@ -252,7 +281,8 @@
         "potential-runtime-dependency"
       ],
       "count": 1,
-      "review": "source-correction-committed"
+      "review": "source-correction-verified-absent",
+      "latestReferenceCount": 0
     },
     {
       "path": "kid4/chat/index.html",
@@ -260,7 +290,8 @@
         "potential-runtime-dependency"
       ],
       "count": 1,
-      "review": "source-correction-committed"
+      "review": "source-correction-verified-absent",
+      "latestReferenceCount": 0
     },
     {
       "path": "kid4pro/ADMIN-USERS-APPROVAL.md",
@@ -268,7 +299,8 @@
         "documentation-review"
       ],
       "count": 1,
-      "review": "documentation-preserve-review-before-use"
+      "review": "documentation-preserve-review-before-use",
+      "latestReferenceCount": 1
     },
     {
       "path": "kid4pro/README-UPGRADE.md",
@@ -276,7 +308,8 @@
         "documentation-review"
       ],
       "count": 1,
-      "review": "documentation-preserve-review-before-use"
+      "review": "documentation-preserve-review-before-use",
+      "latestReferenceCount": 1
     },
     {
       "path": "kid4pro/RESTORE-INFO.md",
@@ -284,7 +317,8 @@
         "documentation-review"
       ],
       "count": 3,
-      "review": "documentation-preserve-review-before-use"
+      "review": "documentation-preserve-review-before-use",
+      "latestReferenceCount": 3
     },
     {
       "path": "kid4pro/chat/index.html",
@@ -292,7 +326,8 @@
         "potential-runtime-dependency"
       ],
       "count": 1,
-      "review": "source-correction-committed"
+      "review": "source-correction-verified-absent",
+      "latestReferenceCount": 0
     },
     {
       "path": "listentotheword/index-2.html",
@@ -301,7 +336,8 @@
         "potential-runtime-dependency"
       ],
       "count": 4,
-      "review": "historical-variant-candidate-not-yet-excluded"
+      "review": "historical-variant-excluded-verified-404",
+      "latestReferenceCount": 4
     },
     {
       "path": "listentotheword/v4_index.html",
@@ -310,7 +346,8 @@
         "source-reference-review"
       ],
       "count": 12,
-      "review": "historical-variant-candidate-not-yet-excluded"
+      "review": "historical-variant-excluded-verified-404",
+      "latestReferenceCount": 12
     },
     {
       "path": "live/index-live.html",
@@ -319,7 +356,8 @@
         "potential-runtime-dependency"
       ],
       "count": 13,
-      "review": "historical-variant-candidate-not-yet-excluded"
+      "review": "historical-variant-excluded-verified-404",
+      "latestReferenceCount": 13
     },
     {
       "path": "live/index-liveshare.html",
@@ -327,7 +365,8 @@
         "source-reference-review"
       ],
       "count": 2,
-      "review": "historical-variant-candidate-not-yet-excluded"
+      "review": "historical-variant-excluded-verified-404",
+      "latestReferenceCount": 2
     },
     {
       "path": "me/index-added-term-privacy",
@@ -336,7 +375,8 @@
         "potential-runtime-dependency"
       ],
       "count": 10,
-      "review": "historical-variant-candidate-not-yet-excluded"
+      "review": "historical-variant-excluded-verified-404",
+      "latestReferenceCount": 10
     },
     {
       "path": "me/index-before add search feature",
@@ -345,7 +385,8 @@
         "potential-runtime-dependency"
       ],
       "count": 9,
-      "review": "historical-variant-candidate-not-yet-excluded"
+      "review": "historical-variant-excluded-verified-404",
+      "latestReferenceCount": 9
     },
     {
       "path": "me/index-can upload file",
@@ -354,7 +395,8 @@
         "potential-runtime-dependency"
       ],
       "count": 9,
-      "review": "historical-variant-candidate-not-yet-excluded"
+      "review": "historical-variant-excluded-verified-404",
+      "latestReferenceCount": 9
     },
     {
       "path": "me/index-fix logged in preload not show the welcome page",
@@ -363,7 +405,8 @@
         "potential-runtime-dependency"
       ],
       "count": 10,
-      "review": "historical-variant-candidate-not-yet-excluded"
+      "review": "historical-variant-excluded-verified-404",
+      "latestReferenceCount": 10
     },
     {
       "path": "me/index-fix the preload not work remove proload skeleton",
@@ -372,7 +415,8 @@
         "potential-runtime-dependency"
       ],
       "count": 10,
-      "review": "historical-variant-candidate-not-yet-excluded"
+      "review": "historical-variant-excluded-verified-404",
+      "latestReferenceCount": 10
     },
     {
       "path": "me/index-upload drag drop file button",
@@ -381,7 +425,8 @@
         "potential-runtime-dependency"
       ],
       "count": 10,
-      "review": "historical-variant-candidate-not-yet-excluded"
+      "review": "historical-variant-excluded-verified-404",
+      "latestReferenceCount": 10
     },
     {
       "path": "me/index-v10",
@@ -390,7 +435,8 @@
         "potential-runtime-dependency"
       ],
       "count": 9,
-      "review": "historical-variant-candidate-not-yet-excluded"
+      "review": "historical-variant-excluded-verified-404",
+      "latestReferenceCount": 9
     },
     {
       "path": "me/index_V4",
@@ -399,7 +445,8 @@
         "potential-runtime-dependency"
       ],
       "count": 7,
-      "review": "historical-variant-candidate-not-yet-excluded"
+      "review": "historical-variant-excluded-verified-404",
+      "latestReferenceCount": 7
     },
     {
       "path": "me/index_V5",
@@ -408,7 +455,8 @@
         "potential-runtime-dependency"
       ],
       "count": 8,
-      "review": "historical-variant-candidate-not-yet-excluded"
+      "review": "historical-variant-excluded-verified-404",
+      "latestReferenceCount": 8
     },
     {
       "path": "me/index_V6",
@@ -417,7 +465,8 @@
         "potential-runtime-dependency"
       ],
       "count": 8,
-      "review": "historical-variant-candidate-not-yet-excluded"
+      "review": "historical-variant-excluded-verified-404",
+      "latestReferenceCount": 8
     },
     {
       "path": "me/index_V8-added block",
@@ -426,7 +475,8 @@
         "potential-runtime-dependency"
       ],
       "count": 9,
-      "review": "historical-variant-candidate-not-yet-excluded"
+      "review": "historical-variant-excluded-verified-404",
+      "latestReferenceCount": 9
     },
     {
       "path": "me/index_V9 add audience option",
@@ -435,7 +485,8 @@
         "potential-runtime-dependency"
       ],
       "count": 9,
-      "review": "historical-variant-candidate-not-yet-excluded"
+      "review": "historical-variant-excluded-verified-404",
+      "latestReferenceCount": 9
     },
     {
       "path": "me/index_____worked100",
@@ -444,7 +495,8 @@
         "potential-runtime-dependency"
       ],
       "count": 10,
-      "review": "historical-variant-candidate-not-yet-excluded"
+      "review": "historical-variant-excluded-verified-404",
+      "latestReferenceCount": 10
     },
     {
       "path": "me/index__before add term privacy",
@@ -453,7 +505,8 @@
         "potential-runtime-dependency"
       ],
       "count": 9,
-      "review": "historical-variant-candidate-not-yet-excluded"
+      "review": "historical-variant-excluded-verified-404",
+      "latestReferenceCount": 9
     },
     {
       "path": "me/index_v1",
@@ -462,7 +515,8 @@
         "potential-runtime-dependency"
       ],
       "count": 6,
-      "review": "historical-variant-candidate-not-yet-excluded"
+      "review": "historical-variant-excluded-verified-404",
+      "latestReferenceCount": 6
     },
     {
       "path": "me/index_v10-before add upload feature",
@@ -471,7 +525,8 @@
         "potential-runtime-dependency"
       ],
       "count": 9,
-      "review": "historical-variant-candidate-not-yet-excluded"
+      "review": "historical-variant-excluded-verified-404",
+      "latestReferenceCount": 9
     },
     {
       "path": "me/index_v2",
@@ -480,7 +535,8 @@
         "potential-runtime-dependency"
       ],
       "count": 7,
-      "review": "historical-variant-candidate-not-yet-excluded"
+      "review": "historical-variant-excluded-verified-404",
+      "latestReferenceCount": 7
     },
     {
       "path": "me/index_v3",
@@ -489,7 +545,8 @@
         "potential-runtime-dependency"
       ],
       "count": 7,
-      "review": "historical-variant-candidate-not-yet-excluded"
+      "review": "historical-variant-excluded-verified-404",
+      "latestReferenceCount": 7
     },
     {
       "path": "me/index_v7",
@@ -498,7 +555,8 @@
         "potential-runtime-dependency"
       ],
       "count": 8,
-      "review": "historical-variant-candidate-not-yet-excluded"
+      "review": "historical-variant-excluded-verified-404",
+      "latestReferenceCount": 8
     },
     {
       "path": "me/index_v8 fix share link",
@@ -507,7 +565,8 @@
         "potential-runtime-dependency"
       ],
       "count": 9,
-      "review": "historical-variant-candidate-not-yet-excluded"
+      "review": "historical-variant-excluded-verified-404",
+      "latestReferenceCount": 9
     },
     {
       "path": "post/01index.html",
@@ -516,7 +575,8 @@
         "potential-runtime-dependency"
       ],
       "count": 10,
-      "review": "historical-variant-candidate-not-yet-excluded"
+      "review": "historical-variant-excluded-verified-404",
+      "latestReferenceCount": 10
     },
     {
       "path": "post/index---------final--error.html",
@@ -525,7 +585,8 @@
         "potential-runtime-dependency"
       ],
       "count": 11,
-      "review": "historical-variant-candidate-not-yet-excluded"
+      "review": "historical-variant-excluded-verified-404",
+      "latestReferenceCount": 11
     },
     {
       "path": "post/index---remove refresh skeleton-still work",
@@ -534,7 +595,8 @@
         "potential-runtime-dependency"
       ],
       "count": 10,
-      "review": "historical-variant-candidate-not-yet-excluded"
+      "review": "historical-variant-excluded-verified-404",
+      "latestReferenceCount": 10
     },
     {
       "path": "post/index-add-search",
@@ -543,7 +605,8 @@
         "potential-runtime-dependency"
       ],
       "count": 9,
-      "review": "historical-variant-candidate-not-yet-excluded"
+      "review": "historical-variant-excluded-verified-404",
+      "latestReferenceCount": 9
     },
     {
       "path": "post/index-added multi audio and",
@@ -552,7 +615,8 @@
         "potential-runtime-dependency"
       ],
       "count": 9,
-      "review": "historical-variant-candidate-not-yet-excluded"
+      "review": "historical-variant-excluded-verified-404",
+      "latestReferenceCount": 9
     },
     {
       "path": "post/index-added restore deleted",
@@ -561,7 +625,8 @@
         "potential-runtime-dependency"
       ],
       "count": 9,
-      "review": "historical-variant-candidate-not-yet-excluded"
+      "review": "historical-variant-excluded-verified-404",
+      "latestReferenceCount": 9
     },
     {
       "path": "post/index-added restore fature",
@@ -570,7 +635,8 @@
         "potential-runtime-dependency"
       ],
       "count": 9,
-      "review": "historical-variant-candidate-not-yet-excluded"
+      "review": "historical-variant-excluded-verified-404",
+      "latestReferenceCount": 9
     },
     {
       "path": "post/index-added search feature and audio multi",
@@ -579,7 +645,8 @@
         "potential-runtime-dependency"
       ],
       "count": 9,
-      "review": "historical-variant-candidate-not-yet-excluded"
+      "review": "historical-variant-excluded-verified-404",
+      "latestReferenceCount": 9
     },
     {
       "path": "post/index-before-add-multi-audio",
@@ -588,7 +655,8 @@
         "potential-runtime-dependency"
       ],
       "count": 9,
-      "review": "historical-variant-candidate-not-yet-excluded"
+      "review": "historical-variant-excluded-verified-404",
+      "latestReferenceCount": 9
     },
     {
       "path": "post/index-before-add-upload-drag-drop-file.html",
@@ -597,7 +665,8 @@
         "potential-runtime-dependency"
       ],
       "count": 10,
-      "review": "historical-variant-candidate-not-yet-excluded"
+      "review": "historical-variant-excluded-verified-404",
+      "latestReferenceCount": 10
     },
     {
       "path": "post/index-fixed audio control lockscreen- worked",
@@ -606,7 +675,8 @@
         "potential-runtime-dependency"
       ],
       "count": 11,
-      "review": "historical-variant-candidate-not-yet-excluded"
+      "review": "historical-variant-excluded-verified-404",
+      "latestReferenceCount": 11
     },
     {
       "path": "post/index-update restore",
@@ -615,7 +685,8 @@
         "potential-runtime-dependency"
       ],
       "count": 9,
-      "review": "historical-variant-candidate-not-yet-excluded"
+      "review": "historical-variant-excluded-verified-404",
+      "latestReferenceCount": 9
     },
     {
       "path": "post/index-update-share-can-set-audio-public",
@@ -624,7 +695,8 @@
         "potential-runtime-dependency"
       ],
       "count": 9,
-      "review": "historical-variant-candidate-not-yet-excluded"
+      "review": "historical-variant-excluded-verified-404",
+      "latestReferenceCount": 9
     },
     {
       "path": "post/index-updated shared can play audio by set public audio",
@@ -633,7 +705,8 @@
         "potential-runtime-dependency"
       ],
       "count": 9,
-      "review": "historical-variant-candidate-not-yet-excluded"
+      "review": "historical-variant-excluded-verified-404",
+      "latestReferenceCount": 9
     },
     {
       "path": "post/index_add upload image and audio and storage",
@@ -642,7 +715,8 @@
         "potential-runtime-dependency"
       ],
       "count": 9,
-      "review": "historical-variant-candidate-not-yet-excluded"
+      "review": "historical-variant-excluded-verified-404",
+      "latestReferenceCount": 9
     },
     {
       "path": "post/index_v2-final-before add upload image feature",
@@ -651,7 +725,8 @@
         "potential-runtime-dependency"
       ],
       "count": 9,
-      "review": "historical-variant-candidate-not-yet-excluded"
+      "review": "historical-variant-excluded-verified-404",
+      "latestReferenceCount": 9
     },
     {
       "path": "post/index_v3-added upload image and add storage able",
@@ -660,7 +735,8 @@
         "potential-runtime-dependency"
       ],
       "count": 9,
-      "review": "historical-variant-candidate-not-yet-excluded"
+      "review": "historical-variant-excluded-verified-404",
+      "latestReferenceCount": 9
     },
     {
       "path": "posts/1index.html",
@@ -669,7 +745,8 @@
         "potential-runtime-dependency"
       ],
       "count": 9,
-      "review": "historical-variant-candidate-not-yet-excluded"
+      "review": "historical-variant-excluded-verified-404",
+      "latestReferenceCount": 9
     },
     {
       "path": "posts/off_index.html",
@@ -678,7 +755,8 @@
         "potential-runtime-dependency"
       ],
       "count": 10,
-      "review": "historical-variant-candidate-not-yet-excluded"
+      "review": "historical-variant-excluded-verified-404",
+      "latestReferenceCount": 10
     },
     {
       "path": "posts/zindex.html",
@@ -687,7 +765,8 @@
         "potential-runtime-dependency"
       ],
       "count": 11,
-      "review": "historical-variant-candidate-not-yet-excluded"
+      "review": "historical-variant-excluded-verified-404",
+      "latestReferenceCount": 11
     },
     {
       "path": "postsermon/index--not yet add search feature",
@@ -696,7 +775,8 @@
         "potential-runtime-dependency"
       ],
       "count": 9,
-      "review": "historical-variant-candidate-not-yet-excluded"
+      "review": "historical-variant-excluded-verified-404",
+      "latestReferenceCount": 9
     },
     {
       "path": "postsermon/index-add file upload and add storage",
@@ -705,7 +785,8 @@
         "potential-runtime-dependency"
       ],
       "count": 9,
-      "review": "historical-variant-candidate-not-yet-excluded"
+      "review": "historical-variant-excluded-verified-404",
+      "latestReferenceCount": 9
     },
     {
       "path": "postsermon/index-added upload image feature and storage",
@@ -714,7 +795,8 @@
         "potential-runtime-dependency"
       ],
       "count": 9,
-      "review": "historical-variant-candidate-not-yet-excluded"
+      "review": "historical-variant-excluded-verified-404",
+      "latestReferenceCount": 9
     },
     {
       "path": "postsermon/index-update-view-realcount-seen",
@@ -723,7 +805,8 @@
         "potential-runtime-dependency"
       ],
       "count": 7,
-      "review": "historical-variant-candidate-not-yet-excluded"
+      "review": "historical-variant-excluded-verified-404",
+      "latestReferenceCount": 7
     },
     {
       "path": "postsermon/index-v17-add-multi-audio-storage",
@@ -732,7 +815,8 @@
         "source-reference-review"
       ],
       "count": 5,
-      "review": "historical-variant-candidate-not-yet-excluded"
+      "review": "historical-variant-excluded-verified-404",
+      "latestReferenceCount": 5
     },
     {
       "path": "postsermon/index-v22-add-3dot-show-hide-pending-allow",
@@ -741,7 +825,8 @@
         "source-reference-review"
       ],
       "count": 4,
-      "review": "historical-variant-candidate-not-yet-excluded"
+      "review": "historical-variant-excluded-verified-404",
+      "latestReferenceCount": 4
     },
     {
       "path": "postsermon/index-v35-add-block",
@@ -750,7 +835,8 @@
         "potential-runtime-dependency"
       ],
       "count": 9,
-      "review": "historical-variant-candidate-not-yet-excluded"
+      "review": "historical-variant-excluded-verified-404",
+      "latestReferenceCount": 9
     },
     {
       "path": "postsermon/index.V12_addseenavatar",
@@ -759,7 +845,8 @@
         "source-reference-review"
       ],
       "count": 4,
-      "review": "historical-variant-candidate-not-yet-excluded"
+      "review": "historical-variant-excluded-verified-404",
+      "latestReferenceCount": 4
     },
     {
       "path": "postsermon/index._V34-add-heart-and-ripple animation",
@@ -768,7 +855,8 @@
         "potential-runtime-dependency"
       ],
       "count": 8,
-      "review": "historical-variant-candidate-not-yet-excluded"
+      "review": "historical-variant-excluded-verified-404",
+      "latestReferenceCount": 8
     },
     {
       "path": "postsermon/index_20-update-user-list.",
@@ -777,7 +865,8 @@
         "source-reference-review"
       ],
       "count": 5,
-      "review": "historical-variant-candidate-not-yet-excluded"
+      "review": "historical-variant-excluded-verified-404",
+      "latestReferenceCount": 5
     },
     {
       "path": "postsermon/index_V-before add upload feature",
@@ -786,7 +875,8 @@
         "potential-runtime-dependency"
       ],
       "count": 9,
-      "review": "historical-variant-candidate-not-yet-excluded"
+      "review": "historical-variant-excluded-verified-404",
+      "latestReferenceCount": 9
     },
     {
       "path": "postsermon/index_V10",
@@ -795,7 +885,8 @@
         "source-reference-review"
       ],
       "count": 4,
-      "review": "historical-variant-candidate-not-yet-excluded"
+      "review": "historical-variant-excluded-verified-404",
+      "latestReferenceCount": 4
     },
     {
       "path": "postsermon/index_V11",
@@ -804,7 +895,8 @@
         "source-reference-review"
       ],
       "count": 4,
-      "review": "historical-variant-candidate-not-yet-excluded"
+      "review": "historical-variant-excluded-verified-404",
+      "latestReferenceCount": 4
     },
     {
       "path": "postsermon/index_V13-seenadded",
@@ -813,7 +905,8 @@
         "source-reference-review"
       ],
       "count": 4,
-      "review": "historical-variant-candidate-not-yet-excluded"
+      "review": "historical-variant-excluded-verified-404",
+      "latestReferenceCount": 4
     },
     {
       "path": "postsermon/index_V14_add-follower-and-remove-email-address",
@@ -822,7 +915,8 @@
         "source-reference-review"
       ],
       "count": 4,
-      "review": "historical-variant-candidate-not-yet-excluded"
+      "review": "historical-variant-excluded-verified-404",
+      "latestReferenceCount": 4
     },
     {
       "path": "postsermon/index_V15-black-backgroundcolork-image",
@@ -831,7 +925,8 @@
         "source-reference-review"
       ],
       "count": 4,
-      "review": "historical-variant-candidate-not-yet-excluded"
+      "review": "historical-variant-excluded-verified-404",
+      "latestReferenceCount": 4
     },
     {
       "path": "postsermon/index_V21-add delete permenant",
@@ -840,7 +935,8 @@
         "source-reference-review"
       ],
       "count": 5,
-      "review": "historical-variant-candidate-not-yet-excluded"
+      "review": "historical-variant-excluded-verified-404",
+      "latestReferenceCount": 5
     },
     {
       "path": "postsermon/index_V23-fixed-image-glitch-with-realtimedatabase-and add read-unread",
@@ -849,7 +945,8 @@
         "source-reference-review"
       ],
       "count": 4,
-      "review": "historical-variant-candidate-not-yet-excluded"
+      "review": "historical-variant-excluded-verified-404",
+      "latestReferenceCount": 4
     },
     {
       "path": "postsermon/index_V24-remove-audiobar-if nosound",
@@ -858,7 +955,8 @@
         "source-reference-review"
       ],
       "count": 4,
-      "review": "historical-variant-candidate-not-yet-excluded"
+      "review": "historical-variant-excluded-verified-404",
+      "latestReferenceCount": 4
     },
     {
       "path": "postsermon/index_V25-hide-unfollow-notifi",
@@ -867,7 +965,8 @@
         "source-reference-review"
       ],
       "count": 4,
-      "review": "historical-variant-candidate-not-yet-excluded"
+      "review": "historical-variant-excluded-verified-404",
+      "latestReferenceCount": 4
     },
     {
       "path": "postsermon/index_V3",
@@ -876,7 +975,8 @@
         "source-reference-review"
       ],
       "count": 2,
-      "review": "historical-variant-candidate-not-yet-excluded"
+      "review": "historical-variant-excluded-verified-404",
+      "latestReferenceCount": 2
     },
     {
       "path": "postsermon/index_V31-add-online-and-real-countview",
@@ -885,7 +985,8 @@
         "potential-runtime-dependency"
       ],
       "count": 7,
-      "review": "historical-variant-candidate-not-yet-excluded"
+      "review": "historical-variant-excluded-verified-404",
+      "latestReferenceCount": 7
     },
     {
       "path": "postsermon/index_V34-before added block user",
@@ -894,7 +995,8 @@
         "potential-runtime-dependency"
       ],
       "count": 10,
-      "review": "historical-variant-candidate-not-yet-excluded"
+      "review": "historical-variant-excluded-verified-404",
+      "latestReferenceCount": 10
     },
     {
       "path": "postsermon/index_V35-update like notification double",
@@ -903,7 +1005,8 @@
         "potential-runtime-dependency"
       ],
       "count": 8,
-      "review": "historical-variant-candidate-not-yet-excluded"
+      "review": "historical-variant-excluded-verified-404",
+      "latestReferenceCount": 8
     },
     {
       "path": "postsermon/index_V37-share",
@@ -912,7 +1015,8 @@
         "potential-runtime-dependency"
       ],
       "count": 10,
-      "review": "historical-variant-candidate-not-yet-excluded"
+      "review": "historical-variant-excluded-verified-404",
+      "latestReferenceCount": 10
     },
     {
       "path": "postsermon/index_V4",
@@ -921,7 +1025,8 @@
         "source-reference-review"
       ],
       "count": 4,
-      "review": "historical-variant-candidate-not-yet-excluded"
+      "review": "historical-variant-excluded-verified-404",
+      "latestReferenceCount": 4
     },
     {
       "path": "postsermon/index_V6",
@@ -930,7 +1035,8 @@
         "source-reference-review"
       ],
       "count": 4,
-      "review": "historical-variant-candidate-not-yet-excluded"
+      "review": "historical-variant-excluded-verified-404",
+      "latestReferenceCount": 4
     },
     {
       "path": "postsermon/index_V7",
@@ -939,7 +1045,8 @@
         "source-reference-review"
       ],
       "count": 4,
-      "review": "historical-variant-candidate-not-yet-excluded"
+      "review": "historical-variant-excluded-verified-404",
+      "latestReferenceCount": 4
     },
     {
       "path": "postsermon/index_V8",
@@ -948,7 +1055,8 @@
         "source-reference-review"
       ],
       "count": 4,
-      "review": "historical-variant-candidate-not-yet-excluded"
+      "review": "historical-variant-excluded-verified-404",
+      "latestReferenceCount": 4
     },
     {
       "path": "postsermon/index__22 notification-read-undread",
@@ -957,7 +1065,8 @@
         "source-reference-review"
       ],
       "count": 4,
-      "review": "historical-variant-candidate-not-yet-excluded"
+      "review": "historical-variant-excluded-verified-404",
+      "latestReferenceCount": 4
     },
     {
       "path": "postsermon/index__fix-audiostopwhen-click-follow",
@@ -966,7 +1075,8 @@
         "source-reference-review"
       ],
       "count": 4,
-      "review": "historical-variant-candidate-not-yet-excluded"
+      "review": "historical-variant-excluded-verified-404",
+      "latestReferenceCount": 4
     },
     {
       "path": "postsermon/index_add-follow-icon+",
@@ -975,7 +1085,8 @@
         "source-reference-review"
       ],
       "count": 4,
-      "review": "historical-variant-candidate-not-yet-excluded"
+      "review": "historical-variant-excluded-verified-404",
+      "latestReferenceCount": 4
     },
     {
       "path": "postsermon/index_before-add-multi-audio",
@@ -984,7 +1095,8 @@
         "potential-runtime-dependency"
       ],
       "count": 9,
-      "review": "historical-variant-candidate-not-yet-excluded"
+      "review": "historical-variant-excluded-verified-404",
+      "latestReferenceCount": 9
     },
     {
       "path": "postsermon/index_hide-notifi-when-unfollow",
@@ -993,7 +1105,8 @@
         "source-reference-review"
       ],
       "count": 4,
-      "review": "historical-variant-candidate-not-yet-excluded"
+      "review": "historical-variant-excluded-verified-404",
+      "latestReferenceCount": 4
     },
     {
       "path": "postsermon/index_v1",
@@ -1002,7 +1115,8 @@
         "source-reference-review"
       ],
       "count": 2,
-      "review": "historical-variant-candidate-not-yet-excluded"
+      "review": "historical-variant-excluded-verified-404",
+      "latestReferenceCount": 2
     },
     {
       "path": "postsermon/index_v12",
@@ -1011,7 +1125,8 @@
         "source-reference-review"
       ],
       "count": 4,
-      "review": "historical-variant-candidate-not-yet-excluded"
+      "review": "historical-variant-excluded-verified-404",
+      "latestReferenceCount": 4
     },
     {
       "path": "postsermon/index_v13_notification-new-post",
@@ -1020,7 +1135,8 @@
         "source-reference-review"
       ],
       "count": 4,
-      "review": "historical-variant-candidate-not-yet-excluded"
+      "review": "historical-variant-excluded-verified-404",
+      "latestReferenceCount": 4
     },
     {
       "path": "postsermon/index_v14_add-followback-and-can-visit profile",
@@ -1029,7 +1145,8 @@
         "source-reference-review"
       ],
       "count": 4,
-      "review": "historical-variant-candidate-not-yet-excluded"
+      "review": "historical-variant-excluded-verified-404",
+      "latestReferenceCount": 4
     },
     {
       "path": "postsermon/index_v16-glassy follow btn",
@@ -1038,7 +1155,8 @@
         "source-reference-review"
       ],
       "count": 4,
-      "review": "historical-variant-candidate-not-yet-excluded"
+      "review": "historical-variant-excluded-verified-404",
+      "latestReferenceCount": 4
     },
     {
       "path": "postsermon/index_v18_fix-follow btn",
@@ -1047,7 +1165,8 @@
         "source-reference-review"
       ],
       "count": 5,
-      "review": "historical-variant-candidate-not-yet-excluded"
+      "review": "historical-variant-excluded-verified-404",
+      "latestReferenceCount": 5
     },
     {
       "path": "postsermon/index_v19-fix-follow icon inline with user name",
@@ -1056,7 +1175,8 @@
         "source-reference-review"
       ],
       "count": 5,
-      "review": "historical-variant-candidate-not-yet-excluded"
+      "review": "historical-variant-excluded-verified-404",
+      "latestReferenceCount": 5
     },
     {
       "path": "postsermon/index_v2",
@@ -1065,7 +1185,8 @@
         "source-reference-review"
       ],
       "count": 2,
-      "review": "historical-variant-candidate-not-yet-excluded"
+      "review": "historical-variant-excluded-verified-404",
+      "latestReferenceCount": 2
     },
     {
       "path": "postsermon/index_v24-add-modern-unread-notifi",
@@ -1074,7 +1195,8 @@
         "source-reference-review"
       ],
       "count": 4,
-      "review": "historical-variant-candidate-not-yet-excluded"
+      "review": "historical-variant-excluded-verified-404",
+      "latestReferenceCount": 4
     },
     {
       "path": "postsermon/index_v26",
@@ -1083,7 +1205,8 @@
         "source-reference-review"
       ],
       "count": 4,
-      "review": "historical-variant-candidate-not-yet-excluded"
+      "review": "historical-variant-excluded-verified-404",
+      "latestReferenceCount": 4
     },
     {
       "path": "postsermon/index_v26_Audio progress fill now has a smooth blue light animation",
@@ -1092,7 +1215,8 @@
         "source-reference-review"
       ],
       "count": 4,
-      "review": "historical-variant-candidate-not-yet-excluded"
+      "review": "historical-variant-excluded-verified-404",
+      "latestReferenceCount": 4
     },
     {
       "path": "postsermon/index_v27-add-fav-and-profile-setting",
@@ -1101,7 +1225,8 @@
         "potential-runtime-dependency"
       ],
       "count": 6,
-      "review": "historical-variant-candidate-not-yet-excluded"
+      "review": "historical-variant-excluded-verified-404",
+      "latestReferenceCount": 6
     },
     {
       "path": "postsermon/index_v27-share-count-and-audiotools",
@@ -1110,7 +1235,8 @@
         "source-reference-review"
       ],
       "count": 4,
-      "review": "historical-variant-candidate-not-yet-excluded"
+      "review": "historical-variant-excluded-verified-404",
+      "latestReferenceCount": 4
     },
     {
       "path": "postsermon/index_v28-update-saved-hover",
@@ -1119,7 +1245,8 @@
         "potential-runtime-dependency"
       ],
       "count": 6,
-      "review": "historical-variant-candidate-not-yet-excluded"
+      "review": "historical-variant-excluded-verified-404",
+      "latestReferenceCount": 6
     },
     {
       "path": "postsermon/index_v28_add-saved-and-fav-icon",
@@ -1128,7 +1255,8 @@
         "potential-runtime-dependency"
       ],
       "count": 6,
-      "review": "historical-variant-candidate-not-yet-excluded"
+      "review": "historical-variant-excluded-verified-404",
+      "latestReferenceCount": 6
     },
     {
       "path": "postsermon/index_v29 add more tab in create post.",
@@ -1137,7 +1265,8 @@
         "potential-runtime-dependency"
       ],
       "count": 6,
-      "review": "historical-variant-candidate-not-yet-excluded"
+      "review": "historical-variant-excluded-verified-404",
+      "latestReferenceCount": 6
     },
     {
       "path": "postsermon/index_v30-update-add-upgrade-tab",
@@ -1146,7 +1275,8 @@
         "potential-runtime-dependency"
       ],
       "count": 6,
-      "review": "historical-variant-candidate-not-yet-excluded"
+      "review": "historical-variant-excluded-verified-404",
+      "latestReferenceCount": 6
     },
     {
       "path": "postsermon/index_v31-add-online",
@@ -1155,7 +1285,8 @@
         "potential-runtime-dependency"
       ],
       "count": 7,
-      "review": "historical-variant-candidate-not-yet-excluded"
+      "review": "historical-variant-excluded-verified-404",
+      "latestReferenceCount": 7
     },
     {
       "path": "postsermon/index_v32-before-add-date",
@@ -1164,7 +1295,8 @@
         "potential-runtime-dependency"
       ],
       "count": 7,
-      "review": "historical-variant-candidate-not-yet-excluded"
+      "review": "historical-variant-excluded-verified-404",
+      "latestReferenceCount": 7
     },
     {
       "path": "postsermon/index_v33_upgradshare",
@@ -1173,7 +1305,8 @@
         "potential-runtime-dependency"
       ],
       "count": 8,
-      "review": "historical-variant-candidate-not-yet-excluded"
+      "review": "historical-variant-excluded-verified-404",
+      "latestReferenceCount": 8
     },
     {
       "path": "postsermon/index_v39-added",
@@ -1182,7 +1315,8 @@
         "potential-runtime-dependency"
       ],
       "count": 9,
-      "review": "historical-variant-candidate-not-yet-excluded"
+      "review": "historical-variant-excluded-verified-404",
+      "latestReferenceCount": 9
     },
     {
       "path": "postsermon/index_v5",
@@ -1191,7 +1325,8 @@
         "source-reference-review"
       ],
       "count": 4,
-      "review": "historical-variant-candidate-not-yet-excluded"
+      "review": "historical-variant-excluded-verified-404",
+      "latestReferenceCount": 4
     },
     {
       "path": "postsermon/index_v9",
@@ -1200,7 +1335,8 @@
         "source-reference-review"
       ],
       "count": 4,
-      "review": "historical-variant-candidate-not-yet-excluded"
+      "review": "historical-variant-excluded-verified-404",
+      "latestReferenceCount": 4
     },
     {
       "path": "postsermon/index_vbefore added upload feature",
@@ -1209,7 +1345,8 @@
         "potential-runtime-dependency"
       ],
       "count": 9,
-      "review": "historical-variant-candidate-not-yet-excluded"
+      "review": "historical-variant-excluded-verified-404",
+      "latestReferenceCount": 9
     },
     {
       "path": "prayinfo2/assets/QT/backup/index.html",
@@ -1217,7 +1354,8 @@
         "potential-runtime-dependency"
       ],
       "count": 1,
-      "review": "historical-variant-candidate-not-yet-excluded"
+      "review": "historical-variant-excluded-verified-404",
+      "latestReferenceCount": 1
     },
     {
       "path": "qt/off-index.html",
@@ -1225,7 +1363,8 @@
         "source-reference-review"
       ],
       "count": 2,
-      "review": "historical-variant-candidate-not-yet-excluded"
+      "review": "historical-variant-excluded-verified-404",
+      "latestReferenceCount": 2
     },
     {
       "path": "qt/v1--index.html",
@@ -1233,7 +1372,8 @@
         "source-reference-review"
       ],
       "count": 1,
-      "review": "historical-variant-candidate-not-yet-excluded"
+      "review": "historical-variant-excluded-verified-404",
+      "latestReferenceCount": 1
     },
     {
       "path": "qt/v10_index.html",
@@ -1241,7 +1381,8 @@
         "potential-runtime-dependency"
       ],
       "count": 1,
-      "review": "historical-variant-candidate-not-yet-excluded"
+      "review": "historical-variant-excluded-verified-404",
+      "latestReferenceCount": 1
     },
     {
       "path": "qt/v11_index.html",
@@ -1249,7 +1390,8 @@
         "potential-runtime-dependency"
       ],
       "count": 1,
-      "review": "historical-variant-candidate-not-yet-excluded"
+      "review": "historical-variant-excluded-verified-404",
+      "latestReferenceCount": 1
     },
     {
       "path": "qt/v12_index.html",
@@ -1257,7 +1399,8 @@
         "potential-runtime-dependency"
       ],
       "count": 1,
-      "review": "historical-variant-candidate-not-yet-excluded"
+      "review": "historical-variant-excluded-verified-404",
+      "latestReferenceCount": 1
     },
     {
       "path": "qt/v13_index.html",
@@ -1265,7 +1408,8 @@
         "potential-runtime-dependency"
       ],
       "count": 1,
-      "review": "historical-variant-candidate-not-yet-excluded"
+      "review": "historical-variant-excluded-verified-404",
+      "latestReferenceCount": 1
     },
     {
       "path": "qt/v14_index.html",
@@ -1273,7 +1417,8 @@
         "potential-runtime-dependency"
       ],
       "count": 1,
-      "review": "historical-variant-candidate-not-yet-excluded"
+      "review": "historical-variant-excluded-verified-404",
+      "latestReferenceCount": 1
     },
     {
       "path": "qt/v15_index.html",
@@ -1281,7 +1426,8 @@
         "potential-runtime-dependency"
       ],
       "count": 1,
-      "review": "historical-variant-candidate-not-yet-excluded"
+      "review": "historical-variant-excluded-verified-404",
+      "latestReferenceCount": 1
     },
     {
       "path": "qt/v16_index.html",
@@ -1289,7 +1435,8 @@
         "potential-runtime-dependency"
       ],
       "count": 1,
-      "review": "historical-variant-candidate-not-yet-excluded"
+      "review": "historical-variant-excluded-verified-404",
+      "latestReferenceCount": 1
     },
     {
       "path": "qt/v17_index",
@@ -1297,7 +1444,8 @@
         "source-reference-review"
       ],
       "count": 1,
-      "review": "historical-variant-candidate-not-yet-excluded"
+      "review": "historical-variant-excluded-verified-404",
+      "latestReferenceCount": 1
     },
     {
       "path": "qt/v1index - Copy.html",
@@ -1305,7 +1453,8 @@
         "source-reference-review"
       ],
       "count": 1,
-      "review": "historical-variant-candidate-not-yet-excluded"
+      "review": "historical-variant-excluded-verified-404",
+      "latestReferenceCount": 1
     },
     {
       "path": "qt/v3index - Copy.html",
@@ -1313,7 +1462,8 @@
         "potential-runtime-dependency"
       ],
       "count": 1,
-      "review": "historical-variant-candidate-not-yet-excluded"
+      "review": "historical-variant-excluded-verified-404",
+      "latestReferenceCount": 1
     },
     {
       "path": "qt/v4index - Copy.html",
@@ -1321,7 +1471,8 @@
         "potential-runtime-dependency"
       ],
       "count": 1,
-      "review": "historical-variant-candidate-not-yet-excluded"
+      "review": "historical-variant-excluded-verified-404",
+      "latestReferenceCount": 1
     },
     {
       "path": "qt/v5index - Copy.html",
@@ -1329,7 +1480,8 @@
         "potential-runtime-dependency"
       ],
       "count": 1,
-      "review": "historical-variant-candidate-not-yet-excluded"
+      "review": "historical-variant-excluded-verified-404",
+      "latestReferenceCount": 1
     },
     {
       "path": "qt/v6index - Copy.html",
@@ -1337,7 +1489,8 @@
         "potential-runtime-dependency"
       ],
       "count": 1,
-      "review": "historical-variant-candidate-not-yet-excluded"
+      "review": "historical-variant-excluded-verified-404",
+      "latestReferenceCount": 1
     },
     {
       "path": "qt/v7-workedindex.html",
@@ -1345,7 +1498,8 @@
         "potential-runtime-dependency"
       ],
       "count": 1,
-      "review": "historical-variant-candidate-not-yet-excluded"
+      "review": "historical-variant-excluded-verified-404",
+      "latestReferenceCount": 1
     },
     {
       "path": "qt/v8_index.html",
@@ -1353,7 +1507,8 @@
         "potential-runtime-dependency"
       ],
       "count": 1,
-      "review": "historical-variant-candidate-not-yet-excluded"
+      "review": "historical-variant-excluded-verified-404",
+      "latestReferenceCount": 1
     },
     {
       "path": "qt/v9_index.html",
@@ -1361,7 +1516,8 @@
         "potential-runtime-dependency"
       ],
       "count": 2,
-      "review": "historical-variant-candidate-not-yet-excluded"
+      "review": "historical-variant-excluded-verified-404",
+      "latestReferenceCount": 2
     },
     {
       "path": "sundaykidpro/ADMIN-USERS-APPROVAL.md",
@@ -1369,7 +1525,8 @@
         "documentation-review"
       ],
       "count": 1,
-      "review": "documentation-preserve-review-before-use"
+      "review": "documentation-preserve-review-before-use",
+      "latestReferenceCount": 1
     },
     {
       "path": "sundaykidpro/README-UPGRADE.md",
@@ -1377,7 +1534,8 @@
         "documentation-review"
       ],
       "count": 1,
-      "review": "documentation-preserve-review-before-use"
+      "review": "documentation-preserve-review-before-use",
+      "latestReferenceCount": 1
     },
     {
       "path": "sundaykidpro/RESTORE-INFO.md",
@@ -1385,7 +1543,8 @@
         "documentation-review"
       ],
       "count": 3,
-      "review": "documentation-preserve-review-before-use"
+      "review": "documentation-preserve-review-before-use",
+      "latestReferenceCount": 3
     },
     {
       "path": "tahoe84/effect/README-TAHOE.md",
@@ -1393,7 +1552,8 @@
         "documentation-review"
       ],
       "count": 1,
-      "review": "documentation-preserve-review-before-use"
+      "review": "documentation-preserve-review-before-use",
+      "latestReferenceCount": 1
     },
     {
       "path": "tahoe84/index.html",
@@ -1401,7 +1561,8 @@
         "source-reference-review"
       ],
       "count": 1,
-      "review": "source-correction-committed"
+      "review": "source-correction-verified-absent",
+      "latestReferenceCount": 0
     },
     {
       "path": "test/index.html",
@@ -1410,7 +1571,23 @@
         "potential-runtime-dependency"
       ],
       "count": 11,
-      "review": "source-correction-committed"
+      "review": "source-correction-verified-absent",
+      "latestReferenceCount": 0
     }
-  ]
+  ],
+  "latestReview": {
+    "hostingCommit": "3171f34eb94f712ce4529de701b4b732b03e83ee",
+    "hostingWorkflow": 48051243159,
+    "installerCommit": "76a21d0e453771fe27a67fa4665ec1e1420d9aca",
+    "installerWorkflow": 48506286361,
+    "installerVerificationJob": 149054278767,
+    "verifiedInstallerCount": 10,
+    "remainingReferenceFiles": 151,
+    "activeOriginalHostingDependenciesInReviewedText": 0,
+    "attributionEvidence": {
+      "account/index.html": "Comment, description metadata, title and copyright text.",
+      "analytic/index.html": "Developer attribution footer."
+    },
+    "originalInventoryReconciliation": "165 original; 4 corrected before baseline, 10 corrected since baseline, 130 historical excluded, 19 documentation, 2 attribution."
+  }
 }
