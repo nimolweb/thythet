@@ -6,6 +6,8 @@ on:
       - '.github/workflows/independent-installers.yml'
       - '.github/cleanup/collect-installers.py'
       - '.github/cleanup/verify-installers.py'
+      - '_config.yml'
+      - '.github/workflows/hosting-isolation.yml'
       - 'tahoe83/**'
       - 'powerslidesuper/**'
       - 'bibleapp/**'
